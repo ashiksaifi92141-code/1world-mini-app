@@ -1173,7 +1173,8 @@ function searchPeople(){
     results.appendChild(card);
   });
 }
-
+document.getElementById('peopleSearchInput')
+  .addEventListener('input', searchPeople);
 function showPage(id,button){
 document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 document.getElementById(id).classList.add('active');
