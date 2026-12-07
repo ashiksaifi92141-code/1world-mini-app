@@ -310,6 +310,190 @@ nav button.active {
   background: rgba(82,120,255,.3);
 }
 
+/* =================================
+   1WORLD — PREMIUM UI UPGRADE
+================================= */
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  letter-spacing: -0.2px;
+  -webkit-font-smoothing: antialiased;
+}
+
+header {
+  background: rgba(9, 14, 27, 0.94) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.logo {
+  letter-spacing: -1.2px;
+  font-weight: 850;
+}
+
+.welcome {
+  padding-top: 28px;
+  padding-bottom: 22px;
+}
+
+.welcome h2 {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+
+.welcome p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.section-title {
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+  margin-bottom: 15px;
+}
+
+/* Premium cards */
+
+.quick-card,
+.explore-item {
+  background: #151f32 !important;
+  border: 1px solid rgba(130,160,220,0.16) !important;
+  border-radius: 23px !important;
+  transition: transform .25s ease,
+    border-color .25s ease,
+    box-shadow .25s ease;
+}
+
+.quick-card:active,
+.explore-item:active,
+.post:active {
+  transform: scale(0.985);
+}
+
+/* Post composer */
+
+.composer {
+  background: #151f32 !important;
+  border: 1px solid rgba(130,160,220,0.18) !important;
+  border-radius: 24px !important;
+  padding: 19px !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.12);
+}
+
+.composer input {
+  color: #f4f7ff !important;
+  font-size: 15px;
+}
+
+.composer input::placeholder {
+  color: #8996ad;
+}
+
+.compose-actions {
+  margin-top: 15px;
+}
+
+/* Post cards */
+
+.post {
+  background: #151f32 !important;
+  border: 1px solid rgba(130,160,220,0.16) !important;
+  border-radius: 24px !important;
+  padding: 19px !important;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+
+.post-name {
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: -0.3px;
+}
+
+.post-text {
+  font-size: 15px;
+  line-height: 1.7;
+  letter-spacing: -0.2px;
+}
+
+.post-image {
+  border-radius: 17px !important;
+}
+
+.post-actions {
+  gap: 20px;
+}
+
+.post-actions button {
+  transition: color .2s ease, transform .2s ease;
+}
+
+.post-actions button:active {
+  transform: scale(0.94);
+}
+
+/* Profile */
+
+.profile {
+  background: #151f32 !important;
+  border: 1px solid rgba(130,160,220,0.16) !important;
+  border-radius: 24px !important;
+  color: #f4f7ff !important;
+}
+
+.profile p,
+.profile small,
+.stats small {
+  color: #96a3b9 !important;
+}
+
+/* Primary buttons */
+
+.primary {
+  border-radius: 14px !important;
+  font-weight: 700;
+  transition: transform .2s ease, opacity .2s ease;
+}
+
+.primary:active {
+  transform: scale(0.96);
+}
+
+/* Bottom navigation */
+
+nav {
+  background: rgba(12,19,34,0.94) !important;
+  border-top: 1px solid rgba(130,160,220,0.17);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+nav button {
+  transition: color .2s ease, transform .2s ease;
+}
+
+nav button:active {
+  transform: scale(0.93);
+}
+
+/* Smooth scrolling */
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 </style>
 </head>
 <body>
