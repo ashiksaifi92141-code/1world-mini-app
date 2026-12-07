@@ -807,6 +807,76 @@ html {
   0%,100% { transform: translateY(0); }
   50% { transform: translateY(-5px); }
 }
+
+/* PEOPLE SEARCH BUTTON */
+#people .people-search-box input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 14px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #f1f5ff;
+  font-size: 15px;
+}
+
+#people .people-search-button {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: #315bff;
+  color: white;
+  cursor: pointer;
+  transition: transform .18s ease, background .18s ease;
+}
+
+#people .people-search-button:active {
+  transform: scale(.93);
+  background: #2449df;
+}
+
+/* SEARCH RESULT CARDS */
+#people .people-result-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px;
+  margin-bottom: 10px;
+  border: 1px solid #253651;
+  border-radius: 16px;
+  background: #111b2d;
+}
+
+#people .people-result-avatar {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg,#82b4ff,#315bff);
+  color: white;
+  font-weight: 700;
+}
+
+#people .people-result-name {
+  color: #f1f5ff;
+  font-weight: 650;
+}
+
+#people .people-result-handle,
+#people .people-result-note {
+  display: block;
+  margin-top: 3px;
+  color: #91a0ba;
+  font-size: 12px;
+}
+
 </style>
 </head>
 <body>
@@ -896,14 +966,23 @@ html {
 
   <div class="people-search-wrap">
     <div class="people-search-box">
-      <span>⌕</span>
-      <input
-        type="search"
-        id="peopleSearchInput"
-        placeholder="Search name or username..."
-        autocomplete="off"
-      >
-    </div>
+  <input
+    type="search"
+    id="peopleSearchInput"
+    placeholder="Search name or username..."
+    autocomplete="off"
+    onkeydown="if(event.key==='Enter') searchPeople()"
+  >
+  <button class="people-search-button" type="button"
+    onclick="searchPeople()" aria-label="Search people">
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none">
+      <circle cx="10.8" cy="10.8" r="6.8"
+        stroke="currentColor" stroke-width="2"/>
+      <path d="m16 16 5 5" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </button>
+</div>
     <div id="peopleSearchResults" class="people-search-results">
       <div class="people-empty-state">
         <div class="people-empty-icon">✦</div>
@@ -1022,6 +1101,79 @@ if(tg){tg.ready();tg.expand();}
 function openPeopleFinder(){
   showPage('people', null);
 }
+
+function searchPeople(){
+  const input = document.getElementById('peopleSearchInput');
+  const results = document.getElementById('peopleSearchResults');
+  const query = input.value.trim().toLowerCase();
+
+  if (!query) {
+    results.innerHTML = `
+      <div class="people-empty-state">
+        <div class="people-empty-icon">✦</div>
+        <h3>Discover your world</h3>
+        <p>Enter a name or username to search.</p>
+      </div>`;
+    input.focus();
+    return;
+  }
+
+  // Temporary demo profiles for testing
+  const demoPeople = [
+    {name:'Aarav Sharma', username:'aarav', city:'Delhi, India'},
+    {name:'Maya Chen', username:'mayachen', city:'Singapore'},
+    {name:'Sofia Reyes', username:'sofia', city:'Madrid, Spain'},
+    {name:'Adam Wilson', username:'adamw', city:'London, UK'}
+  ];
+
+  const matches = demoPeople.filter(person =>
+    person.name.toLowerCase().includes(query) ||
+    person.username.toLowerCase().includes(query)
+  );
+
+  results.replaceChildren();
+
+  if (matches.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'people-empty-state';
+    empty.innerHTML = '<h3>No profiles found</h3><p>Try another name or username.</p>';
+    results.appendChild(empty);
+    return;
+  }
+
+  matches.forEach(person => {
+    const card = document.createElement('div');
+    card.className = 'people-result-card';
+
+    const avatar = document.createElement('div');
+    avatar.className = 'people-result-avatar';
+    avatar.textContent = person.name
+      .split(' ')
+      .map(part => part[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase();
+
+    const details = document.createElement('div');
+
+    const name = document.createElement('div');
+    name.className = 'people-result-name';
+    name.textContent = person.name;
+
+    const username = document.createElement('span');
+    username.className = 'people-result-handle';
+    username.textContent = '@' + person.username;
+
+    const location = document.createElement('span');
+    location.className = 'people-result-note';
+    location.textContent = person.city + ' · Demo profile';
+
+    details.append(name, username, location);
+    card.append(avatar, details);
+    results.appendChild(card);
+  });
+}
+
 function showPage(id,button){
 document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 document.getElementById(id).classList.add('active');
