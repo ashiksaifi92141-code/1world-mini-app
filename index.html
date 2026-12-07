@@ -321,7 +321,7 @@ function loadWorldMap(){
 
   const mapBox=document.createElement('div');
   mapBox.id='worldMap';
-  mapBox.style.cssText='height:460px;width:100%;position:relative;overflow:hidden;border-radius:18px;background:#050914;';
+  mapBox.style.cssText='height:calc(100dvh - 180px);width:100%;position:relative;overflow:hidden;border-radius:18px;background:#050914;';
   world.appendChild(mapBox);
 
   const script=document.createElement('script');
@@ -330,7 +330,7 @@ function loadWorldMap(){
   script.onload=()=>{
     const globe=Globe()(mapBox)
       .width(mapBox.clientWidth)
-      .height(460)
+      ..height(mapBox.clientHeight)
       .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
       .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
       .backgroundColor('#050914')
