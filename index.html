@@ -1614,7 +1614,10 @@ button:active,.quick-card:active,.explore-item:active{transform:scale(.965)!impo
 <input id="postInput" placeholder="Share something with the world...">
 </div>
 <div class="compose-actions">
-<label style="color:#747b89;font-size:13px">📷 Photo / Text</label>
+<label class="photo-upload-btn">
+  ＋ Add Photo
+  <input type="file" id="postPhotoInput" accept="image/*" hidden>
+</label>
 <button onclick="addPost()">Post →</button>
 </div>
 </div>
