@@ -2119,15 +2119,6 @@ function renderSavedPost(data) {
     img.style.cssText = 'width:100%;max-height:420px;object-fit:cover;border-radius:14px;margin-top:12px;';
     post.querySelector('.post-actions').before(img);
   }
-const savedPosts = JSON.parse(localStorage.getItem(POSTS_KEY) || '[]');
-
-savedPosts.push({
-  caption: value,
-  photo: selectedPostPhoto,
-  date: 'Just now · Local demo'
-});
-
-localStorage.setItem(POSTS_KEY, JSON.stringify(savedPosts));
   document.getElementById('feed').prepend(post);
 }
 
@@ -2178,6 +2169,19 @@ window.addEventListener('load', loadSavedPosts);
     img.src = selectedPostPhoto;
     img.style.cssText = 'width:100%;max-height:420px;object-fit:cover;border-radius:14px;margin-top:12px;';
     post.querySelector('.post-actions').before(img);
+  }
+
+  try {
+    const savedPosts = JSON.parse(localStorage.getItem(POSTS_KEY) || '[]');
+    savedPosts.push({
+      caption: value,
+      photo: selectedPostPhoto,
+      date: 'Just now · Local demo'
+    });
+    localStorage.setItem(POSTS_KEY, JSON.stringify(savedPosts));
+  } catch (error) {
+    console.error('Could not save post locally', error);
+    alert('Post could not be saved on this device. Try a smaller photo.');
   }
 
   document.getElementById('feed').prepend(post);
