@@ -127,19 +127,47 @@ nav button.active{color:#4267eb;font-weight:750}
 </div>
 </section>
 
+
 <section id="profile" class="page">
 <div class="profile">
-<div class="avatar">1W</div>
-<h2>Welcome to 1WORLD</h2>
-<p>Your global identity starts here.</p>
+<div class="avatar" id="profileAvatar">1W</div>
+<h2 id="profileName">Welcome to 1WORLD</h2>
+<p id="profileHandle">@yourusername</p>
+<p id="profileBio">Your global identity starts here.</p>
+<p id="profileLocation"></p>
+
 <div class="stats">
-<div><b>0</b><small>Posts</small></div>
+<div><b id="profilePostCount">0</b><small>Posts</small></div>
 <div><b>0</b><small>Followers</small></div>
 <div><b>0</b><small>Following</small></div>
 </div>
-<button class="primary" onclick="alert('Profile setup will be available after account connection.')">Set up profile</button>
+
+<button class="primary" id="editProfileButton" onclick="openProfileEditor()">Edit Profile</button>
+
+<div id="profileEditor" style="display:none;text-align:left;margin-top:20px">
+<label>Display Name</label>
+<input id="profileNameInput" placeholder="Your name" maxlength="40">
+
+<label>Username</label>
+<input id="profileUsernameInput" placeholder="Your username" maxlength="24">
+
+<label>Bio</label>
+<textarea id="profileBioInput" placeholder="Tell the world about yourself" maxlength="160"></textarea>
+
+<label>City</label>
+<input id="profileCityInput" placeholder="Your city">
+
+<label>Country</label>
+<input id="profileCountryInput" placeholder="Your country">
+
+<br><br>
+<button class="primary" onclick="saveProfile()">Save Profile</button>
+<button onclick="closeProfileEditor()">Cancel</button>
+<p id="profileMessage"></p>
+</div>
 </div>
 </section>
+
 
 </div>
 
