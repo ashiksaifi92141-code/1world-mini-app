@@ -313,6 +313,7 @@ if(button) button.classList.add('active');
 if(id==='world')loadWorldMap();
 window.scrollTo(0,0);
 }
+
 function loadWorldMap(){
   const world=document.getElementById('world');
   if(world.dataset.mapReady)return;
@@ -320,24 +321,36 @@ function loadWorldMap(){
 
   const mapBox=document.createElement('div');
   mapBox.id='worldMap';
-  mapBox.style='height:420px;width:100%;border-radius:16px;overflow:hidden;margin:20px 0;';
+  mapBox.style.cssText='height:460px;width:100%;position:relative;overflow:hidden;border-radius:18px;background:#050914;';
   world.appendChild(mapBox);
 
-  const css=document.createElement('link');
-  css.rel='stylesheet';
-  css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-  document.head.appendChild(css);
-
   const script=document.createElement('script');
-  script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  script.src='https://unpkg.com/globe.gl';
+
   script.onload=()=>{
-    const map=L.map('worldMap').setView([20,0],2);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-      attribution:'© OpenStreetMap'
-    }).addTo(map);
-  setTimeout(()=>map.invalidateSize(),300);};
+    const globe=Globe()(mapBox)
+      .width(mapBox.clientWidth)
+      .height(460)
+      .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
+      .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
+      .backgroundColor('#050914')
+      .showAtmosphere(true)
+      .atmosphereColor('#4f9cff')
+      .atmosphereAltitude(0.18);
+
+    globe.pointOfView({lat:20,lng:0,altitude:2.5},0);
+    globe.controls().autoRotate=true;
+    globe.controls().autoRotateSpeed=0.35;
+    globe.controls().enableDamping=true;
+
+    window.addEventListener('resize',()=>{
+      globe.width(mapBox.clientWidth);
+    });
+  };
+
   document.head.appendChild(script);
 }
+
 function addPost(){
 const input=document.getElementById('postInput');
 const value=input.value.trim();
