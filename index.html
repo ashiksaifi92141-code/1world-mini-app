@@ -629,7 +629,95 @@ html {
 #profileEditor #profilePhotoInput {
   display: none !important;
 }
+/* 1WORLD Profile Three-Dot Menu */
+.profile {
+  position: relative;
+}
 
+.profile-menu-wrap {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 20;
+}
+
+.profile-menu-button {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid #293954;
+  border-radius: 50%;
+  background: #101a2b;
+  cursor: pointer;
+  transition: background .25s ease, transform .25s ease;
+}
+
+.profile-menu-button:active {
+  transform: scale(.90);
+}
+
+.profile-menu-button span {
+  width: 4px;
+  height: 4px;
+  display: block;
+  border-radius: 50%;
+  background: #eaf0ff;
+  animation: menuDot 1.4s ease-in-out infinite;
+}
+
+.profile-menu-button span:nth-child(2) {
+  animation-delay: .15s;
+}
+
+.profile-menu-button span:nth-child(3) {
+  animation-delay: .3s;
+}
+
+@keyframes menuDot {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-3px); }
+}
+
+.profile-menu {
+  display: none;
+  position: absolute;
+  top: 52px;
+  right: 0;
+  min-width: 155px;
+  padding: 7px;
+  border: 1px solid #293954;
+  border-radius: 13px;
+  background: #101a2b;
+  box-shadow: 0 12px 30px rgba(0,0,0,.35);
+  animation: menuOpen .2s ease;
+}
+
+.profile-menu.show {
+  display: block;
+}
+
+.profile-menu button {
+  width: 100%;
+  padding: 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #f1f5ff;
+  text-align: left;
+  font-size: 13px;
+}
+
+.profile-menu button:active {
+  background: #1c2b45;
+}
+
+@keyframes menuOpen {
+  from { opacity: 0; transform: translateY(-7px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 </style>
 </head>
 <body>
@@ -718,7 +806,17 @@ html {
 <div><b>0</b><small>Following</small></div>
 </div>
 
-<button class="primary" id="editProfileButton" onclick="openProfileEditor()">Edit Profile</button>
+<div class="profile-menu-wrap">
+  <button class="profile-menu-button" onclick="toggleProfileMenu()" aria-label="Profile options">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <div class="profile-menu" id="profileMenu">
+    <button onclick="openProfileFromMenu()">Edit Profile</button>
+  </div>
+</div>
 
 <div id="profileEditor" style="display:none;text-align:left;margin-top:20px">
 
