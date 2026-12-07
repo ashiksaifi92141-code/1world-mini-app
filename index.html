@@ -1834,7 +1834,52 @@ if(tg){tg.ready();tg.expand();}
 function openPeopleFinder(){
   showPage('people', null);
 }
-
+const demoProfiles = [
+  {
+    id: 1,
+    name: "Aarav Sharma",
+    username: "aarav",
+    city: "Delhi, India",
+    photo: "https://randomuser.me/api/portraits/men/32.jpg",
+    bio: "Exploring the world, one story at a time.",
+    posts: [
+      "Every journey begins with a single step. 🌍"
+    ]
+  },
+  {
+    id: 2,
+    name: "Maya Chen",
+    username: "mayachen",
+    city: "Singapore",
+    photo: "https://randomuser.me/api/portraits/women/44.jpg",
+    bio: "Finding beauty in everyday moments.",
+    posts: [
+      "A new day, a new perspective. ✨"
+    ]
+  },
+  {
+    id: 3,
+    name: "Sofia Reyes",
+    username: "sofia",
+    city: "Madrid, Spain",
+    photo: "https://randomuser.me/api/portraits/women/68.jpg",
+    bio: "Collecting memories around the world.",
+    posts: [
+      "The world is full of beautiful places. ❤️"
+    ]
+  },
+  {
+    id: 4,
+    name: "Adam Wilson",
+    username: "adamw",
+    city: "London, UK",
+    photo: "https://randomuser.me/api/portraits/men/75.jpg",
+    bio: "Sharing thoughts and discovering people.",
+    posts: [
+      "Make every moment count. 🌎"
+    ]
+  }
+];
 function searchPeople(){
   const input = document.getElementById('peopleSearchInput');
   const results = document.getElementById('peopleSearchResults');
