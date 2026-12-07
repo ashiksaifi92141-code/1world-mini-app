@@ -308,9 +308,34 @@ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 document.getElementById(id).classList.add('active');
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 button.classList.add('active');
+if(id==='world')loadWorldMap();
 window.scrollTo(0,0);
 }
+function loadWorldMap(){
+  const world=document.getElementById('world');
+  if(world.dataset.mapReady)return;
+  world.dataset.mapReady='yes';
 
+  const mapBox=document.createElement('div');
+  mapBox.id='worldMap';
+  mapBox.style='height:420px;width:100%;border-radius:16px;overflow:hidden;margin:20px 0;';
+  world.appendChild(mapBox);
+
+  const css=document.createElement('link');
+  css.rel='stylesheet';
+  css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+  document.head.appendChild(css);
+
+  const script=document.createElement('script');
+  script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  script.onload=()=>{
+    const map=L.map('worldMap').setView([20,0],2);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+      attribution:'© OpenStreetMap'
+    }).addTo(map);
+  };
+  document.head.appendChild(script);
+}
 function addPost(){
 const input=document.getElementById('postInput');
 const value=input.value.trim();
