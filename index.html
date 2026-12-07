@@ -550,6 +550,86 @@ html {
     min-height: 145px;
 }
 
+/* 1WORLD PROFILE PHOTO */
+.profile-photo-field {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  margin-bottom: 22px;
+  background: #101a2b;
+  border: 1px solid #29364b;
+  border-radius: 16px;
+}
+
+.profile-photo-preview {
+  width: 76px;
+  height: 76px;
+  min-width: 76px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #91a4c7;
+  background: #1b2940;
+  border: 2px solid #34445f;
+  transition: border-color .25s ease;
+}
+
+.profile-photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-photo-details {
+  text-align: left;
+  min-width: 0;
+}
+
+.profile-photo-details strong {
+  color: #f4f6fc;
+  font-size: 14px;
+}
+
+.profile-photo-details p {
+  color: #929db0 !important;
+  font-size: 11px !important;
+  margin: 5px 0 10px !important;
+}
+
+#profileEditor .profile-photo-upload {
+  display: inline-block;
+  width: auto;
+  margin: 0;
+  padding: 8px 13px;
+  border-radius: 9px;
+  background: #5278ff;
+  color: white;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.profile-photo-upload:active {
+  transform: scale(.96);
+}
+
+#profileEditor .profile-photo-remove {
+  display: block;
+  margin: 7px 0 0;
+  padding: 0;
+  background: none;
+  border: none;
+  color: #9aa8c0;
+  font-size: 11px;
+}
+
+#profileEditor #profilePhotoInput {
+  display: none !important;
+}
+
 </style>
 </head>
 <body>
@@ -641,6 +721,30 @@ html {
 <button class="primary" id="editProfileButton" onclick="openProfileEditor()">Edit Profile</button>
 
 <div id="profileEditor" style="display:none;text-align:left;margin-top:20px">
+
+<div class="profile-photo-field">
+  <div class="profile-photo-preview" id="profilePhotoPreview">
+    <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8" r="3.5"/>
+      <path d="M5 20c.7-3.4 3.2-5.2 7-5.2s6.3 1.8 7 5.2"/>
+    </svg>
+  </div>
+
+  <div class="profile-photo-details">
+    <strong>Profile photo</strong>
+    <p>Choose a photo for your identity.</p>
+
+    <label class="profile-photo-upload" for="profilePhotoInput">
+      Choose photo
+    </label>
+    <input type="file" id="profilePhotoInput" accept="image/*" hidden>
+
+    <button type="button" class="profile-photo-remove" onclick="removeProfilePhoto()">
+      Remove photo
+    </button>
+  </div>
+</div>
+
 <label>Display Name</label>
 <input id="profileNameInput" placeholder="Your name" maxlength="40">
 
@@ -748,6 +852,71 @@ else{alert('1WORLD — The World in Real Time');}
 }
   const PROFILE_KEY='1world_profile_v1';
 
+let pendingProfilePhoto = null;
+
+function setPhotoPreview(src) {
+  const preview = document.getElementById('profilePhotoPreview');
+  preview.innerHTML = '';
+
+  if (src) {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = 'Profile photo preview';
+    preview.appendChild(img);
+  } else {
+    preview.innerHTML = `
+      <svg viewBox="0 0 24 24" width="30" height="30"
+        fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="12" cy="8" r="3.5"/>
+        <path d="M5 20c.7-3.4 3.2-5.2 7-5.2s6.3 1.8 7 5.2"/>
+      </svg>`;
+  }
+}
+
+function previewProfilePhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')) {
+    alert('Please choose an image.');
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    const image = new Image();
+
+    image.onload = function() {
+      const canvas = document.createElement('canvas');
+      const size = 512;
+      const scale = Math.min(1, size / Math.max(image.width, image.height));
+
+      canvas.width = Math.round(image.width * scale);
+      canvas.height = Math.round(image.height * scale);
+
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      pendingProfilePhoto = canvas.toDataURL('image/jpeg', 0.78);
+      setPhotoPreview(pendingProfilePhoto);
+    };
+
+    image.src = e.target.result;
+  };
+
+  reader.readAsDataURL(file);
+}
+
+function removeProfilePhoto() {
+  pendingProfilePhoto = '';
+  document.getElementById('profilePhotoInput').value = '';
+  setPhotoPreview(null);
+}
+
+document.getElementById('profilePhotoInput')
+  .addEventListener('change', previewProfilePhoto);
+
 function getProfile(){
   try{return JSON.parse(localStorage.getItem(PROFILE_KEY))||{};}
   catch(e){return {};}
@@ -759,7 +928,22 @@ function renderProfile(){
   document.getElementById('profileHandle').textContent='@'+(p.username||'yourusername');
   document.getElementById('profileBio').textContent=p.bio||'Your global identity starts here.';
   document.getElementById('profileLocation').textContent=[p.city,p.country].filter(Boolean).join(', ');
-  document.getElementById('profileAvatar').textContent=p.name?p.name.trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase():'1W';
+  
+const avatar = document.getElementById('profileAvatar');
+avatar.innerHTML = '';
+
+if (p.photo) {
+  const img = document.createElement('img');
+  img.src = p.photo;
+  img.alt = 'Profile photo';
+  img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;';
+  avatar.appendChild(img);
+} else {
+  avatar.textContent = p.name
+    ? p.name.trim().split(/\s+/).map(x => x[0]).slice(0,2).join('').toUpperCase()
+    : '1W';
+}
+
 }
 
 function openProfileEditor(){
@@ -770,6 +954,11 @@ function openProfileEditor(){
   document.getElementById('profileCityInput').value=p.city||'';
   document.getElementById('profileCountryInput').value=p.country||'';
   document.getElementById('profileMessage').textContent='';
+  
+pendingProfilePhoto = null;
+document.getElementById('profilePhotoInput').value = '';
+setPhotoPreview(p.photo || null);
+
   document.getElementById('profileEditor').style.display='block';
 }
 
@@ -792,7 +981,18 @@ function saveProfile(){
   }
 
   try{
-    localStorage.setItem(PROFILE_KEY,JSON.stringify({name,username,bio,city,country}));
+    
+const existing = getProfile();
+const photo = pendingProfilePhoto === null
+  ? (existing.photo || '')
+  : pendingProfilePhoto;
+
+localStorage.setItem(
+  PROFILE_KEY,
+  JSON.stringify({name, username, bio, city, country, photo})
+);
+pendingProfilePhoto = null;
+
     renderProfile();
     msg.textContent='Profile saved!';
     setTimeout(closeProfileEditor,700);
