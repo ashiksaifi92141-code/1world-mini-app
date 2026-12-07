@@ -1748,22 +1748,68 @@ function searchPeople(){
 }
 document.getElementById('peopleSearchInput')
   .addEventListener('input', searchPeople);
+
 function showPage(id,button){
+  const nextPage = document.getElementById(id);
+  if(!nextPage) return;
 
   try {
     window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light');
   } catch(e) {}
 
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+  const currentPage = document.querySelector('.page.active');
 
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  if(button) button.classList.add('active');
+  if(currentPage === nextPage) return;
 
-  if(id==='world')loadWorldMap();
+  document.querySelectorAll('.page').forEach(p=>{
+    p.classList.remove('active');
+  });
 
-  window.scrollTo(0,0);
+  nextPage.classList.add('active');
+
+  nextPage.animate(
+    [
+      {
+        opacity:0,
+        transform:'translateY(16px) scale(.992)',
+        filter:'blur(3px)'
+      },
+      {
+        opacity:1,
+        transform:'translateY(0) scale(1)',
+        filter:'blur(0)'
+      }
+    ],
+    {
+      duration:360,
+      easing:'cubic-bezier(.22,1,.36,1)'
+    }
+  );
+
+  document.querySelectorAll('nav button').forEach(b=>{
+    b.classList.remove('active');
+  });
+
+  if(button){
+    button.classList.add('active');
+    button.animate(
+      [
+        {transform:'scale(.92)'},
+        {transform:'scale(1.05)'},
+        {transform:'scale(1)'}
+      ],
+      {
+        duration:300,
+        easing:'cubic-bezier(.2,.8,.2,1)'
+      }
+    );
+  }
+
+  if(id==='world') loadWorldMap();
+
+  window.scrollTo({top:0,behavior:'smooth'});
 }
+
 
 function loadWorldMap(){
   const world=document.getElementById('world');
