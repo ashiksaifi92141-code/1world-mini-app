@@ -2088,15 +2088,47 @@ function clearPostPhoto() {
   document.getElementById('postPhotoPreview').style.display = 'none';
 }
 function addPost(){
-const input=document.getElementById('postInput');
-const value=input.value.trim();
-if(!value){alert('Write something first.');return;}
-const post=document.createElement('article');
-post.className='post';
-post.innerHTML='<div class="post-head"><div class="avatar">1W</div><div><div class="post-name">You</div><div class="post-meta">Just now · Local demo</div></div></div><p class="post-text"></p><div class="post-actions"><button onclick="like(this)">♡ Like</button><button onclick="alert(\'Comments will be available later.\')">◯ Comment</button><button onclick="sharePost()">↗ Share</button></div>';
-post.querySelector('.post-text').textContent=value;
-document.getElementById('feed').prepend(post);
-input.value='';
+  const input = document.getElementById('postInput');
+  const value = input.value.trim();
+
+  if (!value && !selectedPostPhoto) {
+    alert('Add a photo or write something first.');
+    return;
+  }
+
+  const post = document.createElement('article');
+  post.className = 'post';
+
+  post.innerHTML = `
+    <div class="post-head">
+      <div class="avatar">1W</div>
+      <div>
+        <div class="post-name">You</div>
+        <div class="post-meta">Just now · Local demo</div>
+      </div>
+    </div>
+    <p class="post-text"></p>
+    <div class="post-actions">
+      <button onclick="like(this)">♡ Like</button>
+      <button onclick="alert('Comments coming next!')">◯ Comment</button>
+      <button onclick="sharePost()">↗ Share</button>
+    </div>
+  `;
+
+  post.querySelector('.post-text').textContent = value;
+
+  if (!value) post.querySelector('.post-text').remove();
+
+  if (selectedPostPhoto) {
+    const img = document.createElement('img');
+    img.src = selectedPostPhoto;
+    img.style.cssText = 'width:100%;max-height:420px;object-fit:cover;border-radius:14px;margin-top:12px;';
+    post.querySelector('.post-actions').before(img);
+  }
+
+  document.getElementById('feed').prepend(post);
+  input.value = '';
+  clearPostPhoto();
 }
 
 function like(button){
