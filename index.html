@@ -335,7 +335,7 @@ function loadWorldMap(){
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
       attribution:'© OpenStreetMap'
     }).addTo(map);
-  };
+  setTimeout(()=>map.invalidateSize(),300);};
   document.head.appendChild(script);
 }
 function addPost(){
