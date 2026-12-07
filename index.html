@@ -2059,7 +2059,34 @@ function loadWorldMap(){
 
   document.head.appendChild(script);
 }
+let selectedPostPhoto = null;
 
+document.addEventListener('change', function(event) {
+  if (event.target && event.target.id === 'postPhotoInput') {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert('Please choose an image.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      selectedPostPhoto = e.target.result;
+      document.getElementById('postPreviewImg').src = selectedPostPhoto;
+      document.getElementById('postPhotoPreview').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+});
+
+function clearPostPhoto() {
+  selectedPostPhoto = null;
+  document.getElementById('postPhotoInput').value = '';
+  document.getElementById('postPreviewImg').src = '';
+  document.getElementById('postPhotoPreview').style.display = 'none';
+}
 function addPost(){
 const input=document.getElementById('postInput');
 const value=input.value.trim();
