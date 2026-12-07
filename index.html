@@ -176,6 +176,140 @@ nav button.active{color:#4267eb;font-weight:750}
   font-size:14px;
 }
 
+/* ===== 1WORLD PREMIUM UI ===== */
+
+:root {
+  --bg: #080d18;
+  --surface: #111827;
+  --card: #151e2e;
+  --border: #263248;
+  --blue: #5278ff;
+  --text: #f4f6fc;
+  --muted: #929db0;
+}
+
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  font-family: Inter, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.2px;
+}
+
+.container {
+  width: 100% !important;
+  max-width: 600px;
+  background: var(--bg);
+  min-height: 100vh;
+}
+
+header {
+  background: rgba(8,13,24,0.94) !important;
+  color: var(--text) !important;
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.logo {
+  color: #f4f6fc !important;
+  font-weight: 850 !important;
+  letter-spacing: -1.2px;
+}
+
+.logo span {
+  color: var(--blue) !important;
+}
+
+.welcome h2,
+.section-title {
+  color: var(--text) !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.6px;
+}
+
+.welcome p,
+.quick-card small {
+  color: var(--muted) !important;
+}
+
+.quick-card,
+.composer,
+.post,
+.profile,
+#profileEditor {
+  background: var(--card) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.12);
+}
+
+.quick-card {
+  transition: transform .2s ease, border-color .2s ease;
+}
+
+.quick-card:active {
+  transform: scale(.97);
+}
+
+.composer input,
+.composer textarea,
+input,
+textarea {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+  border-radius: 13px;
+}
+
+button,
+.primary {
+  transition: all .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.primary {
+  background: var(--blue) !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 13px !important;
+  font-weight: 700;
+}
+
+nav {
+  background: rgba(12,18,30,.96) !important;
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+nav button {
+  color: var(--muted) !important;
+}
+
+nav button.active {
+  color: var(--blue) !important;
+}
+
+.page {
+  color: var(--text);
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: rgba(82,120,255,.3);
+}
+
 </style>
 </head>
 <body>
