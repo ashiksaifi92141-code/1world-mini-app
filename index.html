@@ -212,6 +212,62 @@ function sharePost(){
 if(navigator.share){navigator.share({title:'1WORLD',text:'Discover the world with 1WORLD'});}
 else{alert('1WORLD — The World in Real Time');}
 }
+  const PROFILE_KEY='1world_profile_v1';
+
+function getProfile(){
+  try{return JSON.parse(localStorage.getItem(PROFILE_KEY))||{};}
+  catch(e){return {};}
+}
+
+function renderProfile(){
+  const p=getProfile();
+  document.getElementById('profileName').textContent=p.name||'Welcome to 1WORLD';
+  document.getElementById('profileHandle').textContent='@'+(p.username||'yourusername');
+  document.getElementById('profileBio').textContent=p.bio||'Your global identity starts here.';
+  document.getElementById('profileLocation').textContent=[p.city,p.country].filter(Boolean).join(', ');
+  document.getElementById('profileAvatar').textContent=p.name?p.name.trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase():'1W';
+}
+
+function openProfileEditor(){
+  const p=getProfile();
+  document.getElementById('profileNameInput').value=p.name||'';
+  document.getElementById('profileUsernameInput').value=p.username||'';
+  document.getElementById('profileBioInput').value=p.bio||'';
+  document.getElementById('profileCityInput').value=p.city||'';
+  document.getElementById('profileCountryInput').value=p.country||'';
+  document.getElementById('profileMessage').textContent='';
+  document.getElementById('profileEditor').style.display='block';
+}
+
+function closeProfileEditor(){
+  document.getElementById('profileEditor').style.display='none';
+}
+
+function saveProfile(){
+  const name=document.getElementById('profileNameInput').value.trim();
+  const username=document.getElementById('profileUsernameInput').value.trim().replace(/^@/,'').toLowerCase();
+  const bio=document.getElementById('profileBioInput').value.trim();
+  const city=document.getElementById('profileCityInput').value.trim();
+  const country=document.getElementById('profileCountryInput').value.trim();
+  const msg=document.getElementById('profileMessage');
+
+  if(!name){msg.textContent='Please enter your name.';return;}
+  if(!/^[a-z0-9_.]{3,24}$/.test(username)){
+    msg.textContent='Username must be 3–24 characters.';
+    return;
+  }
+
+  try{
+    localStorage.setItem(PROFILE_KEY,JSON.stringify({name,username,bio,city,country}));
+    renderProfile();
+    msg.textContent='Profile saved!';
+    setTimeout(closeProfileEditor,700);
+  }catch(e){
+    msg.textContent='Could not save. Try again.';
+  }
+}
+
+renderProfile();
 </script>
 </body>
 </html>
