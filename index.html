@@ -1618,15 +1618,16 @@ button:active,.quick-card:active,.explore-item:active{transform:scale(.965)!impo
   ＋ Add Photo
   <input type="file" id="postPhotoInput" accept="image/*" hidden>
 </label>
-  <div id="postPhotoPreview" style="display:none;margin-top:12px;">
+  
+<button onclick="addPost()">Post →</button>
+</div>
+<div id="postPhotoPreview" style="display:none;margin-top:12px;">
   <img id="postPreviewImg" style="width:100%;max-height:280px;object-fit:cover;border-radius:14px;">
   <button onclick="clearPostPhoto()" type="button">✕ Remove Photo</button>
 </div>
-<button onclick="addPost()">Post →</button>
 </div>
-</div>
-
 <div class="section-title" style="padding:12px 18px 0">Discoveries from the world</div>
+  
 <div id="feed">
 <article class="post">
 <div class="post-head">
