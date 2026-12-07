@@ -56,6 +56,126 @@ nav button.active{color:#4267eb;font-weight:750}
 .stats small{color:#9297a1}
 .primary{background:#4267eb;color:white;border:0;border-radius:12px;padding:12px 20px;font-weight:700}
 .empty{text-align:center;padding:40px 20px;color:#9297a1;font-size:14px}
+
+/* 1WORLD PROFILE REDESIGN */
+
+.profile{
+  text-align:center;
+  padding:28px 18px 35px;
+  max-width:500px;
+  margin:20px auto;
+  background:#ffffff;
+  border:1px solid #e9ecf3;
+  border-radius:24px;
+  box-shadow:0 8px 30px rgba(25,40,80,.06);
+}
+
+.profile .avatar{
+  width:92px;
+  height:92px;
+  margin:auto;
+  font-size:30px;
+  border:5px solid #f0f3ff;
+}
+
+.profile h2{
+  margin-top:17px;
+  font-size:25px;
+  font-weight:800;
+  letter-spacing:-.7px;
+}
+
+.profile p{
+  color:#858b99;
+  font-size:14px;
+  line-height:1.5;
+  margin-top:8px;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin:28px 0;
+}
+
+.stats div{
+  background:#f6f8ff;
+  border-radius:15px;
+  padding:14px 5px;
+}
+
+.stats b{
+  display:block;
+  font-size:21px;
+  color:#202433;
+}
+
+.stats small{
+  display:block;
+  color:#858b99;
+  margin-top:5px;
+  font-size:12px;
+}
+
+#profileEditor{
+  background:#f8f9fc;
+  border:1px solid #e9ecf3;
+  border-radius:18px;
+  padding:18px !important;
+  margin-top:22px !important;
+}
+
+#profileEditor label{
+  display:block;
+  text-align:left;
+  font-size:13px;
+  font-weight:700;
+  color:#333b4c;
+  margin:15px 0 7px;
+}
+
+#profileEditor input,
+#profileEditor textarea{
+  display:block;
+  width:100%;
+  min-width:0;
+  padding:13px 14px;
+  border:1px solid #e1e5ed;
+  border-radius:12px;
+  background:white;
+  font-size:15px;
+  outline:none;
+  margin:0;
+}
+
+#profileEditor textarea{
+  min-height:90px;
+  resize:vertical;
+}
+
+#profileEditor input:focus,
+#profileEditor textarea:focus{
+  border-color:#4267eb;
+}
+
+#profileEditor button{
+  margin-top:15px;
+  padding:13px 18px;
+  border-radius:12px;
+}
+
+#profileEditor #profileMessage{
+  font-size:13px;
+  margin-top:12px;
+}
+
+.profile > .primary{
+  padding:14px 28px;
+  border-radius:14px;
+  font-size:14px;
+}
+
 </style>
 </head>
 <body>
