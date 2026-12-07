@@ -770,9 +770,59 @@ html {
 <div class="welcome"><h2>Explore</h2><p>Find people, places and stories.</p></div>
 <div class="section">
 <div class="explore-item" onclick="showPage('world',null)">🌏 Discover places<small>Explore real-world discoveries</small></div>
-<div class="explore-item" onclick="alert('Finding people will be available after accounts are connected.')">👥 Find people<small>Connect with people around the world</small></div>
+
+<div class="explore-item people-explore-card" onclick="openPeopleFinder()">
+  <span class="people-3d-icon">
+    <svg viewBox="0 0 64 64" width="48" height="48" fill="none">
+      <defs>
+        <linearGradient id="peopleBlue" x1="10" y1="5" x2="54" y2="60">
+          <stop stop-color="#82B4FF"/>
+          <stop offset="1" stop-color="#315BFF"/>
+        </linearGradient>
+      </defs>
+      <circle cx="32" cy="18" r="10" fill="url(#peopleBlue)"/>
+      <path d="M12 52c0-12 8-20 20-20s20 8 20 20v3H12v-3Z" fill="url(#peopleBlue)"/>
+      <circle cx="11" cy="25" r="7" fill="#6D91FF" opacity=".8"/>
+      <path d="M2 49c0-8 4-13 11-13 3 0 6 1 8 3" stroke="#6D91FF" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="53" cy="25" r="7" fill="#91B8FF" opacity=".8"/>
+      <path d="M62 49c0-8-4-13-11-13-3 0-6 1-8 3" stroke="#91B8FF" stroke-width="6" stroke-linecap="round"/>
+    </svg>
+  </span>
+  <span class="people-explore-copy">
+    <strong>Find people</strong>
+    <small>Connect with people around the world</small>
+  </span>
+  <span class="people-explore-arrow">→</span>
+</div>
+
 <div class="explore-item">📸 Photo stories<small>See life through different perspectives</small></div>
 </div>
+</section>
+
+<section id="people" class="page">
+  <div class="welcome">
+    <h2>Find People</h2>
+    <p>Discover people from around the world.</p>
+  </div>
+
+  <div class="people-search-wrap">
+    <div class="people-search-box">
+      <span>⌕</span>
+      <input
+        type="search"
+        id="peopleSearchInput"
+        placeholder="Search name or username..."
+        autocomplete="off"
+      >
+    </div>
+    <div id="peopleSearchResults" class="people-search-results">
+      <div class="people-empty-state">
+        <div class="people-empty-icon">✦</div>
+        <h3>Discover your world</h3>
+        <p>Search for people by their name or username.</p>
+      </div>
+    </div>
+  </div>
 </section>
 
 <section id="world" class="page">
