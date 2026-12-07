@@ -309,7 +309,7 @@ function showPage(id,button){
 document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 document.getElementById(id).classList.add('active');
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-button.classList.add('active');
+if(button) button.classList.add('active');
 if(id==='world')loadWorldMap();
 window.scrollTo(0,0);
 }
