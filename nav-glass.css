@@ -426,3 +426,14 @@
   }
   .bottom-nav .nav-item{z-index:2!important}
 }
+
+
+/* Remove the raised Live arch; restore one continuous rounded dock edge. */
+@media(max-width:700px){
+  .bottom-nav::after{content:none!important;display:none!important}
+  .bottom-nav{border-top-color:rgba(255,255,255,.20)!important}
+  .bottom-nav::before{
+    border:0!important;
+    border-radius:28px!important;
+  }
+}
