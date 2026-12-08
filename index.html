@@ -2732,6 +2732,9 @@ body.profile-post-view-open{overflow:hidden!important;overscroll-behavior:none!i
 body.profile-settings-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.profile-settings-backdrop,.profile-settings-drawer{transition:none!important}}
 
+
+/* 1WORLD GAME HUB */
+.game-hub{padding:20px 16px 110px;max-width:600px;margin:auto;color:#f4f7ff}.game-hero{position:relative;overflow:hidden;min-height:310px;border:1px solid #b1e8ee33;border-radius:27px;padding:24px 21px;display:flex;flex-direction:column;justify-content:flex-end;background:radial-gradient(ellipse at 75% 20%,#68bdc755,transparent 35%),linear-gradient(145deg,#1b3948,#142738 48%,#091522);box-shadow:0 22px 55px #0005}.game-hero:before{content:'';position:absolute;width:230px;height:230px;right:-28px;top:12px;border-radius:50%;border:1px solid #bcf5f440;box-shadow:0 0 0 18px #bcf5f409,0 0 0 42px #bcf5f406;animation:game-orbit 18s linear infinite}@keyframes game-orbit{to{transform:rotate(360deg)}}.game-hero h1{font-size:clamp(43px,12vw,65px);letter-spacing:-.085em;line-height:.9;margin:13px 0;font-weight:900}.game-hero p{font-size:12px;line-height:1.65;color:#b7cbd4;max-width:310px}.game-kicker{font-size:9px;letter-spacing:.24em;font-weight:850;color:#9bdfe5}.game-tags{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0 19px}.game-tags span{font-size:8px;letter-spacing:.13em;border:1px solid #d5f7f02d;border-radius:30px;padding:7px 9px;color:#d8ecee}.game-launch{width:100%;border:0;border-radius:14px;padding:15px;background:linear-gradient(100deg,#b8efeb,#77c5ce);color:#07151e;font-size:10px;font-weight:900;letter-spacing:.15em}.game-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:13px 0 23px}.game-meta div,.game-info-card{border:1px solid #97b7d326;background:linear-gradient(145deg,#17263a,#101b2b);border-radius:16px;padding:13px}.game-meta b{display:block;font-size:17px}.game-meta span{font-size:8px;letter-spacing:.12em;color:#91a4b9}.game-section-title{font-size:15px;font-weight:850;margin:20px 2px 10px}.game-info-card{display:flex;gap:12px;align-items:flex-start;margin-bottom:9px}.game-info-icon{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:#8bdfe21b;color:#a5edef;font-size:19px}.game-info-card b{display:block;font-size:12px;margin:1px 0 5px}.game-info-card p{font-size:10px;line-height:1.55;color:#98aabd}.game-stage{position:fixed;z-index:50;inset:0;background:#050d16;display:none}.game-stage.is-open{display:block;animation:game-stage-in .28s ease both}@keyframes game-stage-in{from{opacity:0}to{opacity:1}}.game-stage iframe{width:100%;height:100%;border:0;display:block}.game-stage-close{position:absolute;z-index:2;top:max(9px,env(safe-area-inset-top));left:12px;border:1px solid #ffffff35;border-radius:11px;padding:9px 12px;background:#071522d9;color:#f5ffff;font-size:10px;font-weight:800}.game-status-note{font-size:9px;line-height:1.5;color:#8095a9;text-align:center;margin:13px 8px 0}@media(prefers-reduced-motion:reduce){.game-hero:before{animation:none}}
 </style>
 </head>
 <body>
@@ -3018,12 +3021,16 @@ body.profile-settings-open{overflow:hidden}
 </section>
 
 
+<section id="games" class="page"><div class="game-hub"><div class="game-kicker">1WORLD ORIGINAL · GAME UNIVERSE</div><div class="game-hero"><div class="game-kicker">WORLD 01 / THE SANCTUARY</div><h1>BEYOND</h1><p>A quiet island. A forgotten signal. Five fragments waiting to be found. Step into the first 1WORLD original adventure.</p><div class="game-tags"><span>STYLIZED 3D</span><span>EXPLORATION</span><span>CHAPTER ONE</span></div><button class="game-launch" type="button" onclick="launchBeyond()">ENTER THE SANCTUARY ↗</button></div><div class="game-meta"><div><b>01</b><span>WORLD</span></div><div><b>05</b><span>FRAGMENTS</span></div><div><b>3D</b><span>EXPERIENCE</span></div></div><div class="game-section-title">Your first journey</div><div class="game-info-card"><div class="game-info-icon">⌖</div><div><b>Explore the island</b><p>Move through the Sanctuary, discover ancient ruins and follow the path towards the gateway.</p></div></div><div class="game-info-card"><div class="game-info-icon">✧</div><div><b>Recover five light fragments</b><p>Search the island and bring the forgotten signal back to life.</p></div></div><div class="game-info-card"><div class="game-info-icon">◎</div><div><b>More worlds are planned</b><p>Multiplayer rooms, connected player profiles and future islands will be added in later development stages.</p></div></div><p class="game-status-note">Prototype preview · This first build is a single-player experience. Multiplayer, cloud saves and membership benefits are not connected yet.</p></div></section>
+<div class="game-stage" id="beyondStage" aria-hidden="true"><button class="game-stage-close" type="button" onclick="closeBeyond()">← BACK TO 1WORLD</button><iframe id="beyondFrame" title="1WORLD Beyond — The Sanctuary" allow="fullscreen; gamepad" loading="lazy"></iframe></div>
+
+
 </div>
 
 <nav>
 <button class="active" onclick="showPage('home',this)"><span>⌂</span>Home</button>
 <button onclick="showPage('explore',this)"><span>⌕</span>Explore</button>
-<button onclick="showPage('world',this)"><span>▷</span>Clips</button>
+<button onclick="showPage('games',this)"><span>▷</span>Clips</button>
 <button onclick="showPage('trending',this)"><span>↗</span>Trending</button>
 <button onclick="showPage('profile',this)"><span>♙</span>Profile</button>
 </nav>
@@ -4105,5 +4112,10 @@ renderLanguagePicker();
 applyAppLanguage(getSelectedLanguage());
 </script>
 
+
+/* 1WORLD: BEYOND game hub controls */
+function launchBeyond(){const stage=document.getElementById('beyondStage'),frame=document.getElementById('beyondFrame');if(!stage||!frame)return;if(!frame.getAttribute('src'))frame.setAttribute('src','game/index.html');stage.classList.add('is-open');stage.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';try{window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('medium')}catch(e){}}
+function closeBeyond(){const stage=document.getElementById('beyondStage');if(!stage)return;stage.classList.remove('is-open');stage.setAttribute('aria-hidden','true');document.body.style.overflow='';try{window.Telegram?.WebApp?.HapticFeedback?.selectionChanged()}catch(e){}}
+window.addEventListener('message',event=>{if(event.origin!==location.origin)return;if(event.data?.type==='1WORLD_GAME_EXIT')closeBeyond()});
 </body>
 </html>
