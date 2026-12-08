@@ -60,8 +60,8 @@
 #page-profile .profile-cover{
   position:absolute!important;
   z-index:0!important;
-  top:0!important;left:0!important;right:0!important;bottom:0!important;
-  width:auto!important;height:auto!important;min-height:100%!important;
+  top:0!important;left:0!important;right:0!important;bottom:auto!important;
+  width:auto!important;height:640px!important;min-height:0!important;
   margin:0!important;padding:0!important;
   border:0!important;border-radius:0!important;
   background-color:transparent!important;
@@ -81,14 +81,14 @@
   background-size:cover!important;
   filter:blur(25px)!important;
   opacity:.72!important;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 38%,rgba(0,0,0,.25) 55%,#000 100%)!important;
-  mask-image:linear-gradient(to bottom,transparent 38%,rgba(0,0,0,.25) 55%,#000 100%)!important;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 12%,#000 48%,rgba(0,0,0,.65) 76%,transparent 100%)!important;
+  mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 12%,#000 48%,rgba(0,0,0,.65) 76%,transparent 100%)!important;
   pointer-events:none!important;
 }
 #page-profile .profile-cover::after{
   content:""!important;
   position:absolute!important;inset:0!important;
-  background:linear-gradient(180deg,rgba(10,13,22,.12) 0%,rgba(12,14,21,.35) 36%,rgba(16,17,22,.82) 78%,#101116 100%)!important;
+  background:linear-gradient(180deg,rgba(10,13,22,.12) 0%,rgba(12,14,21,.28) 40%,rgba(16,17,22,.72) 78%,#101116 100%)!important;
   pointer-events:none!important;
 }
 #page-profile .profile-cover .cover-edit{
@@ -106,5 +106,5 @@
 }
 @media(max-width:700px){
   #page-profile{padding-top:180px!important}
-  #page-profile .profile-cover{height:auto!important}
+  #page-profile .profile-cover{height:620px!important}
 }
