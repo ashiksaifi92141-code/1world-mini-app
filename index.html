@@ -2311,6 +2311,65 @@ header{align-items:center!important}
   .profile-hero-glow.profile-cover-area{transition:none!important}
 }
 
+
+/* PROFILE IDENTITY STACK — AVATAR FIRST, NAME BELOW */
+.profile-hero-card{
+  padding:0 22px 20px!important;
+  background:linear-gradient(180deg,rgba(17,18,23,0) 0px,rgba(17,18,23,.2) 32px,rgba(17,18,23,.78) 86px,#111217 145px)!important;
+}
+.profile-hero-head{
+  display:flex!important;flex-direction:column!important;
+  align-items:stretch!important;gap:0!important;
+  margin-top:-62px!important;padding:0!important;
+}
+.profile-hero-avatar{
+  display:grid!important;place-items:center!important;
+  flex:none!important;width:104px!important;height:104px!important;
+  margin:0!important;align-self:flex-start!important;
+  border:4px solid #111217!important;
+  box-shadow:0 0 0 1px rgba(255,255,255,.16),0 8px 22px rgba(0,0,0,.32)!important;
+  z-index:3!important;
+}
+.profile-hero-identity{
+  display:block!important;flex:none!important;
+  width:100%!important;min-width:0!important;
+  padding:22px 0 0!important;margin:0!important;
+}
+.profile-hero-identity h2{
+  display:block!important;width:calc(100% - 48px)!important;
+  font-family:"Space Grotesk","Manrope",sans-serif!important;
+  font-size:clamp(27px,7vw,34px)!important;
+  font-weight:700!important;line-height:1.12!important;
+  letter-spacing:-.055em!important;overflow-wrap:anywhere!important;
+  color:#f7f7fa!important;
+}
+.profile-hero-identity>p{
+  margin-top:5px!important;font-family:"Manrope",sans-serif!important;
+  font-size:16px!important;line-height:1.35!important;
+  font-weight:500!important;letter-spacing:-.025em!important;
+  color:#9295a1!important;
+}
+.profile-hero-badges{margin-top:13px!important;gap:8px!important}
+.profile-hero-badges span{font-size:10px!important;padding:7px 11px!important}
+.profile-menu-wrap{
+  position:absolute!important;top:124px!important;right:0!important;
+  z-index:4!important;
+}
+.profile-menu-button{
+  width:42px!important;height:42px!important;
+  border-radius:50%!important;
+}
+.profile-hero-bio{margin-top:24px!important}
+@media(max-width:380px){
+  .profile-hero-card{padding-left:17px!important;padding-right:17px!important}
+  .profile-hero-head{margin-top:-58px!important}
+  .profile-hero-avatar{width:96px!important;height:96px!important}
+  .profile-hero-identity{padding-top:19px!important}
+  .profile-hero-identity h2{font-size:29px!important;width:calc(100% - 45px)!important}
+  .profile-hero-identity>p{font-size:15px!important}
+  .profile-menu-wrap{top:112px!important}
+}
+
 </style>
 </head>
 <body>
