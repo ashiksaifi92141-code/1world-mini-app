@@ -2137,6 +2137,35 @@ body.profile-banner-viewer-open{overflow:hidden!important}
  .profile-menu,.profile-menu button,.profile-menu .profile-menu-action{animation:none!important;transition:none!important}
 }
 
+
+/* PROFILE COVER + IDENTITY — SOFT SLOPED BLEND */
+.profile-hero-shell{overflow:hidden!important}
+.profile-hero-glow.profile-cover-area{
+  position:relative!important;height:145px!important;min-height:145px!important;
+  clip-path:ellipse(138% 100% at 50% 0%)!important;border-radius:0!important;
+  background-position:center 46%!important;
+  transition:clip-path .45s cubic-bezier(.2,.8,.2,1),background-position .35s ease!important;
+}
+.profile-hero-glow.profile-cover-area:after{
+  content:""!important;position:absolute!important;left:-8%!important;right:-8%!important;
+  bottom:-1px!important;height:34px!important;z-index:0!important;
+  background:linear-gradient(180deg,rgba(12,15,24,0),rgba(12,15,24,.3))!important;
+  border-radius:50% 50% 0 0 / 100% 100% 0 0!important;pointer-events:none!important;
+}
+.profile-hero-card{
+  position:relative!important;z-index:1!important;margin-top:-22px!important;
+  padding-top:22px!important;border-radius:34px 34px 26px 26px!important;
+  overflow:visible!important;background:linear-gradient(155deg,rgba(25,26,32,.985),#111217 78%)!important;
+}
+.profile-hero-head{margin-top:-57px!important}
+.profile-hero-identity{padding-top:83px!important}
+.profile-hero-avatar{position:relative;z-index:2}
+@media(max-width:380px){
+  .profile-hero-card{border-radius:29px 29px 24px 24px!important}
+  .profile-hero-identity{padding-top:76px!important}
+}
+@media(prefers-reduced-motion:reduce){.profile-hero-glow.profile-cover-area{transition:none!important}}
+
 </style>
 </head>
 <body>
