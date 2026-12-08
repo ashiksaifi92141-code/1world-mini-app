@@ -1587,6 +1587,8 @@ button:active,.quick-card:active,.explore-item:active{transform:scale(.965)!impo
 .clip-card{position:relative;margin:0 auto 18px;max-width:440px;border-radius:20px;overflow:hidden;background:#05080e;border:1px solid #263248}
 .clip-card video{width:100%;max-height:68vh;aspect-ratio:9/16;object-fit:cover;display:block;background:#05080e}
 .clip-card-info{padding:12px 14px;background:#111a29}.clip-card-info p{font-size:12px;line-height:1.5;color:#e7ebf5}.clip-card-actions{display:flex;gap:18px;margin-top:10px}.clip-card-actions button{border:0;background:none;color:#aebbd2;font-size:12px}
+
+.clip-demo-label{display:inline-block;margin-bottom:7px;padding:4px 7px;border-radius:6px;background:#26365b;color:#a9beff;font-size:8px;font-weight:850;letter-spacing:1.1px}
 </style>
 </head>
 <body>
@@ -2441,6 +2443,13 @@ pendingProfilePhoto = null;
 renderProfile();
 
 const localClips=[];
+const demoClips=[
+ {url:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',caption:'A little escape from the everyday ✨',demo:true},
+ {url:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',caption:'Make room for more fun 🎬',demo:true},
+ {url:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',caption:'Chasing the next adventure 🌍',demo:true},
+ {url:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4',caption:'Big moments, bold stories.',demo:true},
+ {url:'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',caption:'A fun sample clip for the 1WORLD feed 🐰',demo:true}
+];
 let pendingClipUrl='';
 function loadClips(){renderClips();}
 function handleClipSelection(event){
@@ -2471,12 +2480,13 @@ function publishLocalClip(){
 }
 function renderClips(){
  const feed=document.getElementById('clipsFeed');if(!feed)return;
- if(!localClips.length){feed.innerHTML='<div class="clips-empty"><div>✦</div><strong>Your next moment belongs here</strong><span>Be the first to share a Clip.</span></div>';return;}
- feed.innerHTML=localClips.map((clip,i)=>'<article class="clip-card"><video src="'+clip.url+'" controls playsinline loop preload="metadata"></video><div class="clip-card-info"><p>'+escapeClipText(clip.caption||'A moment shared on 1WORLD')+'</p><div class="clip-card-actions"><button onclick="toggleClipLike(this)">♡ Like</button><button onclick="shareClip('+i+')">↗ Share</button></div></div></article>').join('');
+ const allClips=[...localClips,...demoClips];
+ if(!allClips.length){feed.innerHTML='<div class="clips-empty"><div>✦</div><strong>Your next moment belongs here</strong><span>Be the first to share a Clip.</span></div>';return;}
+ feed.innerHTML=allClips.map((clip,i)=>'<article class="clip-card"><video src="'+clip.url+'" controls playsinline loop preload="none"></video><div class="clip-card-info">'+(clip.demo?'<span class="clip-demo-label">DEMO CLIP</span>':'')+'<p>'+escapeClipText(clip.caption||'A moment shared on 1WORLD')+'</p><div class="clip-card-actions"><button onclick="toggleClipLike(this)">♡ Like</button><button onclick="shareClip('+i+')">↗ Share</button></div></div></article>').join('');
 }
 function escapeClipText(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function toggleClipLike(button){button.classList.toggle('liked');button.textContent=button.classList.contains('liked')?'♥ Liked':'♡ Like';}
-function shareClip(index){const clip=localClips[index];if(!clip)return; if(navigator.share){navigator.share({title:'1WORLD Clip',text:clip.caption||'Watch this Clip on 1WORLD'}).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(clip.caption||'A Clip on 1WORLD');}}
+function shareClip(index){const clip=[...localClips,...demoClips][index];if(!clip)return; if(navigator.share){navigator.share({title:'1WORLD Clip',text:clip.caption||'Watch this Clip on 1WORLD'}).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(clip.caption||'A Clip on 1WORLD');}}
 </script>
 </body>
 </html>
