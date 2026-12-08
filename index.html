@@ -2731,16 +2731,12 @@ body.profile-settings-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.profile-settings-backdrop,.profile-settings-drawer{transition:none!important}}
 
 
-/* 1WORLD GAME HUB */
-.game-hub{padding:20px 16px 110px;max-width:600px;margin:auto;color:#f4f7ff}.game-hero{position:relative;overflow:hidden;min-height:310px;border:1px solid #b1e8ee33;border-radius:27px;padding:24px 21px;display:flex;flex-direction:column;justify-content:flex-end;background:radial-gradient(ellipse at 75% 20%,#68bdc755,transparent 35%),linear-gradient(145deg,#1b3948,#142738 48%,#091522);box-shadow:0 22px 55px #0005}.game-hero:before{content:'';position:absolute;width:230px;height:230px;right:-28px;top:12px;border-radius:50%;border:1px solid #bcf5f440;box-shadow:0 0 0 18px #bcf5f409,0 0 0 42px #bcf5f406;animation:game-orbit 18s linear infinite}@keyframes game-orbit{to{transform:rotate(360deg)}}.game-hero h1{font-size:clamp(43px,12vw,65px);letter-spacing:-.085em;line-height:.9;margin:13px 0;font-weight:900}.game-hero p{font-size:12px;line-height:1.65;color:#b7cbd4;max-width:310px}.game-kicker{font-size:9px;letter-spacing:.24em;font-weight:850;color:#9bdfe5}.game-tags{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0 19px}.game-tags span{font-size:8px;letter-spacing:.13em;border:1px solid #d5f7f02d;border-radius:30px;padding:7px 9px;color:#d8ecee}.game-launch{width:100%;border:0;border-radius:14px;padding:15px;background:linear-gradient(100deg,#b8efeb,#77c5ce);color:#07151e;font-size:10px;font-weight:900;letter-spacing:.15em}.game-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:13px 0 23px}.game-meta div,.game-info-card{border:1px solid #97b7d326;background:linear-gradient(145deg,#17263a,#101b2b);border-radius:16px;padding:13px}.game-meta b{display:block;font-size:17px}.game-meta span{font-size:8px;letter-spacing:.12em;color:#91a4b9}.game-section-title{font-size:15px;font-weight:850;margin:20px 2px 10px}.game-info-card{display:flex;gap:12px;align-items:flex-start;margin-bottom:9px}.game-info-icon{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:#8bdfe21b;color:#a5edef;font-size:19px}.game-info-card b{display:block;font-size:12px;margin:1px 0 5px}.game-info-card p{font-size:10px;line-height:1.55;color:#98aabd}.game-stage{position:fixed;z-index:50;inset:0;background:#050d16;display:none}.game-stage.is-open{display:block;animation:game-stage-in .28s ease both}@keyframes game-stage-in{from{opacity:0}to{opacity:1}}.game-stage iframe{width:100%;height:100%;border:0;display:block}.game-stage-close{position:absolute;z-index:2;top:max(9px,env(safe-area-inset-top));left:12px;border:1px solid #ffffff35;border-radius:11px;padding:9px 12px;background:#071522d9;color:#f5ffff;font-size:10px;font-weight:800}.game-status-note{font-size:9px;line-height:1.5;color:#8095a9;text-align:center;margin:13px 8px 0}@media(prefers-reduced-motion:reduce){.game-hero:before{animation:none}}
-
 /* Compact six-item dock for small screens */
 nav button{min-width:0!important;flex:1 1 0;font-size:9px!important;gap:3px!important}nav button span{font-size:20px!important}
 
 /* 1WORLD brand typography + bespoke navigation icon system */
 :root{--brand-ink:#151923;--brand-muted:#77808d;--brand-accent:#4767df;--brand-line:rgba(22,31,48,.09)}
 body{font-family:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;letter-spacing:-.012em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-h1,h2,h3,.section-title,.welcome h2,.game-hero h1,.logo,.profile-hero-identity h2,.post-name{font-family:'Outfit','Space Grotesk',sans-serif!important;letter-spacing:-.045em}
 .welcome h2,.section-title,.profile-hero-identity h2{font-weight:750}
 .logo{font-weight:850;letter-spacing:-.075em}
 body p,body small,body input,body button{font-family:'Manrope',sans-serif}
@@ -2766,9 +2762,6 @@ button{ -webkit-tap-highlight-color:transparent}
 }
 html,body{font-family:var(--font-ui)!important;background:var(--surface-0)!important;color:var(--ink)!important}
 body{letter-spacing:-.018em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-h1,h2,h3,h4,h5,h6,.welcome h2,.section-title,.logo,.clips-top h2,.game-hero h1,.profile-hero-identity h2,.post-name,.profile-create-heading strong{
- font-family:var(--font-display)!important;letter-spacing:-.055em!important;font-optical-sizing:auto
-}
 h1,h2,h3,.welcome h2,.section-title{font-weight:750!important}
 p,small,input,textarea,select{font-family:var(--font-ui)!important}
 header{min-height:62px;padding:12px 19px!important;background:rgba(9,12,18,.88)!important;border-bottom:1px solid var(--line-soft)!important;box-shadow:none!important}
@@ -2829,13 +2822,6 @@ header{min-height:62px;padding:12px 19px!important;background:rgba(9,12,18,.88)!
 .profile-create-heading strong{font-size:23px!important;letter-spacing:-.06em!important}
 .profile-posts-section{margin-top:6px}
 .profile-posts-empty{border:1px dashed rgba(166,185,220,.2)!important;border-radius:17px!important;background:rgba(255,255,255,.018)!important;color:#8f9bb0!important}
-.game-hub{max-width:620px!important;padding:24px 16px 118px!important}
-.game-hero{border-radius:25px!important;min-height:340px!important;padding:25px!important;background:radial-gradient(ellipse at 76% 14%,rgba(119,203,211,.27),transparent 37%),linear-gradient(150deg,#1a3441,#111f2e 56%,#0a121d)!important;box-shadow:0 20px 55px rgba(0,0,0,.23)!important}
-.game-hero h1{font-size:clamp(54px,14vw,76px)!important;font-weight:850!important;letter-spacing:-.095em!important}
-.game-hero p{font-size:12px!important;line-height:1.75!important}
-.game-section-title{font:750 22px var(--font-display)!important;letter-spacing:-.06em!important}
-.game-info-card{border:0!important;border-bottom:1px solid var(--line-soft)!important;border-radius:0!important;background:transparent!important;padding:15px 4px!important}
-.game-info-icon{border-radius:14px!important;background:#1b2a39!important}
 nav{background:rgba(10,14,21,.94)!important;border-top:1px solid var(--line-soft)!important;box-shadow:0 -12px 35px rgba(0,0,0,.16)!important;backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important}
 nav button{color:#78869c!important}
 nav button.active{color:#a9bcff!important}
@@ -2843,14 +2829,12 @@ nav button.active svg{filter:drop-shadow(0 0 7px rgba(131,157,255,.28))}
 .profile-settings-drawer{background:#0e1521!important;border-color:var(--line-soft)!important}
 .profile-settings-card{background:#141d2b!important;border-color:var(--line-soft)!important;box-shadow:none!important}
 .profile-setting-row{font-family:var(--font-ui)!important}
-button,.explore-item,.post,.game-info-card{ -webkit-tap-highlight-color:transparent}
 button{transition:transform .18s var(--ease-brand),background-color .2s,color .2s}
 button:focus-visible{outline:2px solid #9aafff!important;outline-offset:3px}
 @media(max-width:390px){
  .welcome{padding:25px 17px 15px!important}
  .welcome h2{font-size:29px!important}
  .post{padding:15px!important}
- .game-hub{padding-left:12px!important;padding-right:12px!important}
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -2870,13 +2854,7 @@ header{background:#05070b!important;border-bottom:1px solid rgba(160,179,215,.1)
 .logo span{color:#8b9eff!important}
 .page{background:transparent!important}
 .container{background:transparent!important}
-.welcome h2,.section-title,.profile-hero-identity h2,.game-hero h1{color:#f4f6fb!important}
 .welcome p,.post-meta,.profile-hero-identity>p,.profile-hero-location{color:#9aa7bd!important}
-.post,.composer,.game-info-card,.profile-settings-card{
- background:linear-gradient(145deg,#171f2c,#111722)!important;
- border:1px solid rgba(164,184,220,.12)!important;
- box-shadow:0 16px 38px rgba(0,0,0,.18)!important
-}
 .post-actions{border-color:rgba(164,184,220,.12)!important}
 .post-actions button{color:#b6c2d5!important}
 #explore .explore-feature-icon,#explore .people-3d-icon{
@@ -2942,9 +2920,6 @@ header{background:#05070b!important;border-bottom:1px solid rgba(160,179,215,.1)
 .profile-message-button{background:#202a3a!important;color:#dce7fb!important;border:1px solid rgba(137,166,221,.2)!important}
 .profile-create-heading strong{color:#f2f5fb!important}
 .profile-posts-empty{background:#151b26!important;border-color:rgba(164,184,220,.18)!important;color:#a0aec3!important}
-.game-hero{background:radial-gradient(ellipse at 76% 14%,rgba(62,120,238,.34),transparent 38%),linear-gradient(145deg,#172d4c,#101a2c 58%,#0b1220)!important;border-color:rgba(120,157,226,.24)!important}
-.game-launch{background:linear-gradient(100deg,#a9c4ff,#4778ed)!important;color:#071326!important}
-.game-info-icon{background:#1c2c47!important;color:#a9c5ff!important}
 nav{background:rgba(10,15,24,.96)!important;border-top:1px solid rgba(153,176,216,.15)!important}
 nav button{color:#828da2!important}
 nav button.active{color:#9bbaff!important}
@@ -2970,9 +2945,6 @@ input,textarea,select{color:#f1f4fa!important}
 }
 html,body{background:var(--w-bg)!important;color:var(--w-ink)!important}
 body{font-family:'Manrope',-apple-system,BlinkMacSystemFont,sans-serif!important;letter-spacing:0!important;-webkit-font-smoothing:antialiased}
-h1,h2,h3,.logo,.section-title,.post-name,.profile-hero-identity h2,.game-hero h1{
- font-family:'Outfit','Manrope',sans-serif!important;letter-spacing:-.045em!important
-}
 button,input,textarea{font-family:'Manrope',sans-serif}
 .container{max-width:640px!important;background:var(--w-bg)!important}
 header{background:rgba(11,17,27,.94)!important;border-bottom:1px solid var(--w-line)!important;box-shadow:none!important}
@@ -3024,7 +2996,6 @@ nav button:active svg{transform:scale(.92)}
 .profile-menu button,.profile-menu label{color:#e7edf6!important}
 #profileEditor{background:var(--w-surface)!important;border-color:var(--w-line)!important}
 .explore-item,.people-empty-state{background:var(--w-surface)!important;border-color:var(--w-line)!important}
-.game-hero{border:1px solid #344963!important;box-shadow:0 18px 40px rgba(0,0,0,.22)!important}
 button:focus-visible{outline:2px solid var(--w-blue-strong)!important;outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){
  .post,.quick-card,.explore-item,nav button svg{transition:transform .2s ease,border-color .2s ease,color .2s ease}
@@ -3317,17 +3288,12 @@ button:focus-visible{outline:2px solid var(--w-blue-strong)!important;outline-of
 </section>
 
 
-<section id="games" class="page"><div class="game-hub"><div class="game-kicker">1WORLD ORIGINAL · GAME UNIVERSE</div><div class="game-hero"><div class="game-kicker">WORLD 01 / THE SANCTUARY</div><h1>BEYOND</h1><p>A quiet island. A forgotten signal. Five fragments waiting to be found. Step into the first 1WORLD original adventure.</p><div class="game-tags"><span>STYLIZED 3D</span><span>EXPLORATION</span><span>CHAPTER ONE</span></div><button class="game-launch" type="button" onclick="launchBeyond()">ENTER THE SANCTUARY ↗</button></div><div class="game-meta"><div><b>01</b><span>WORLD</span></div><div><b>05</b><span>FRAGMENTS</span></div><div><b>3D</b><span>EXPERIENCE</span></div></div><div class="game-section-title">Your first journey</div><div class="game-info-card"><div class="game-info-icon">⌖</div><div><b>Explore the island</b><p>Move through the Sanctuary, discover ancient ruins and follow the path towards the gateway.</p></div></div><div class="game-info-card"><div class="game-info-icon">✧</div><div><b>Recover five light fragments</b><p>Search the island and bring the forgotten signal back to life.</p></div></div><div class="game-info-card"><div class="game-info-icon">◎</div><div><b>More worlds are planned</b><p>Multiplayer rooms, connected player profiles and future islands will be added in later development stages.</p></div></div><p class="game-status-note">Prototype preview · This first build is a single-player experience. Multiplayer, cloud saves and membership benefits are not connected yet.</p></div></section>
-<div class="game-stage" id="beyondStage" aria-hidden="true"><button class="game-stage-close" type="button" onclick="closeBeyond()">← BACK TO 1WORLD</button><iframe id="beyondFrame" title="1WORLD Beyond — The Sanctuary" allow="fullscreen; gamepad" loading="lazy"></iframe></div>
-
-
 </div>
 
 <nav aria-label="Main navigation">
 <button class="active" onclick="showPage('home',this)" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-4v6H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg><span>Home</span></button>
 <button onclick="showPage('explore',this)" aria-label="Explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3M8.2 12.8l1.8-4.4 4.4-1.8-1.8 4.4z"/></svg><span>Explore</span></button>
 <button onclick="showPage('world',this)" aria-label="Clips"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3zM7 2.8l2 2.2m5-2.2 2 2.2"/></svg><span>Clips</span></button>
-<button onclick="showPage('games',this)" aria-label="Games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 8 9 0 4.1 8.2a2.4 2.4 0 0 1-3.6 3l-3-2.2h-4l-3 2.2a2.4 2.4 0 0 1-3.6-3z"/><path d="M8 11v4m-2-2h4m6-1h.01M18 14h.01"/></svg><span>Games</span></button>
 <button onclick="showPage('trending',this)" aria-label="Trending"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 10 12l3.5 3.5L21 7"/><path d="M14.5 7H21v6.5"/></svg><span>Trending</span></button>
 <button onclick="showPage('profile',this)" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 21c.5-4.2 3.1-6.5 7.5-6.5s7 2.3 7.5 6.5z"/></svg><span>Profile</span></button>
 </nav>
@@ -4407,10 +4373,7 @@ function selectAppLanguage(code){
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeLanguagePicker()});
 renderLanguagePicker();
 applyAppLanguage(getSelectedLanguage());
-/* 1WORLD: BEYOND game hub controls */
-function launchBeyond(){const stage=document.getElementById('beyondStage'),frame=document.getElementById('beyondFrame');if(!stage||!frame)return;if(!frame.getAttribute('src'))frame.setAttribute('src','game/index.html');stage.classList.add('is-open');stage.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';try{window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('medium')}catch(e){}}
-function closeBeyond(){const stage=document.getElementById('beyondStage');if(!stage)return;stage.classList.remove('is-open');stage.setAttribute('aria-hidden','true');document.body.style.overflow='';try{window.Telegram?.WebApp?.HapticFeedback?.selectionChanged()}catch(e){}}
-window.addEventListener('message',event=>{if(event.origin!==location.origin)return;if(event.data?.type==='1WORLD_GAME_EXIT')closeBeyond()});
+
 
 </script>
 
