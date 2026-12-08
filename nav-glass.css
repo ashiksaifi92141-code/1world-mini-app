@@ -192,3 +192,24 @@
   }
   .bottom-nav .nav-item{height:60px!important;min-height:60px!important}
 }
+
+
+/* Slightly larger Live button with a softer, matching dock curve */
+@media(max-width:700px){
+  .bottom-nav{
+    border-radius:28px!important;
+  }
+  .bottom-nav .nav-item.live-nav b{
+    width:44px!important;
+    height:44px!important;
+    min-height:44px!important;
+    flex:0 0 44px!important;
+    margin-top:-8px!important;
+    border-radius:50%!important;
+    box-shadow:
+      inset 0 2px 2px rgba(255,255,255,.94),
+      inset 0 -3px 4px rgba(35,48,81,.34),
+      0 5px 11px rgba(0,0,0,.46),
+      0 0 0 3px rgba(255,255,255,.07)!important;
+  }
+}
