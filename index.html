@@ -2046,6 +2046,42 @@ nav button.active span{filter:drop-shadow(0 0 7px rgba(176,83,255,.6))}
 .profile-cover-area.has-cover:focus-visible .profile-cover-prompt{opacity:1;transform:translateY(0)}
 .profile-cover-area:focus-visible{outline:2px solid rgba(255,255,255,.65);outline-offset:-4px}
 
+
+/* FULL-SCREEN PROFILE BANNER PREVIEW */
+#profileBannerInput{
+  position:fixed!important;left:-100px!important;top:-100px!important;
+  width:1px!important;height:1px!important;opacity:0!important;
+  pointer-events:none!important;z-index:-1!important;
+}
+.profile-cover-area{cursor:zoom-in!important}
+.profile-cover-area.has-cover .profile-cover-prompt{pointer-events:none}
+.profile-banner-viewer{
+  position:fixed;inset:0;z-index:999999;
+  display:flex;align-items:center;justify-content:center;
+  padding:54px 12px 28px;
+  background:rgba(0,0,0,.96);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .22s ease,visibility .22s ease;
+  box-sizing:border-box;
+}
+.profile-banner-viewer.is-open{
+  opacity:1;visibility:visible;pointer-events:auto;
+}
+.profile-banner-viewer img{
+  display:block;max-width:100%;max-height:100%;
+  width:auto;height:auto;object-fit:contain;
+  border-radius:8px;
+  user-select:none;-webkit-user-drag:none;
+}
+.profile-banner-viewer-close{
+  position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;
+  width:42px;height:42px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.2);
+  background:rgba(40,40,44,.82);color:#fff;
+  font-size:27px;line-height:1;
+}
+body.profile-banner-viewer-open{overflow:hidden!important}
+
 </style>
 </head>
 <body>
@@ -2814,6 +2850,36 @@ function renderProfileBanner(){
   }
 }
 
+
+function openProfileBannerViewer(){
+  const profile=getProfile();
+  if(!profile.cover){openBannerPicker();return;}
+  const viewer=document.getElementById('profileBannerViewer');
+  const image=document.getElementById('profileBannerViewerImage');
+  if(!viewer||!image)return;
+  image.src=profile.cover;
+  viewer.classList.add('is-open');
+  viewer.setAttribute('aria-hidden','false');
+  document.body.classList.add('profile-banner-viewer-open');
+  try{window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light')}catch(e){}
+}
+function closeProfileBannerViewer(){
+  const viewer=document.getElementById('profileBannerViewer');
+  if(!viewer)return;
+  viewer.classList.remove('is-open');
+  viewer.setAttribute('aria-hidden','true');
+  document.body.classList.remove('profile-banner-viewer-open');
+}
+document.getElementById('profileCoverArea')?.addEventListener('click',function(event){
+  if(event.target.closest('#profileCoverRemove'))return;
+  if(event.target.closest('#profileBannerInput'))return;
+  event.preventDefault();
+  openProfileBannerViewer();
+});
+document.addEventListener('keydown',function(event){
+  if(event.key==='Escape')closeProfileBannerViewer();
+});
+
 function previewProfileBanner(event){
   const file=event.target.files&&event.target.files[0];
   if(!file) return;
@@ -3015,5 +3081,11 @@ function commentClip(index){const clip=[...localClips,...demoClips][index];if(!c
 function setupClipPlayback(){const videos=[...document.querySelectorAll('#clipsFeed .clip-card video')];if(!('IntersectionObserver'in window)){videos.forEach(v=>v.play().catch(()=>{}));return;}if(window.clipObserver)window.clipObserver.disconnect();window.clipObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{const video=entry.target;if(entry.isIntersecting&&entry.intersectionRatio>.72){video.play().catch(()=>{});}else{video.pause();}}),{root:document.getElementById('clipsFeed'),threshold:[.2,.72,.9]});videos.forEach(video=>window.clipObserver.observe(video));}
 function shareClip(index){const clip=[...localClips,...demoClips][index];if(!clip)return; if(navigator.share){navigator.share({title:'1WORLD Clip',text:clip.caption||'Watch this Clip on 1WORLD'}).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(clip.caption||'A Clip on 1WORLD');alert('Clip caption copied.');}}
 </script>
+
+<div id="profileBannerViewer" class="profile-banner-viewer" aria-hidden="true" onclick="if(event.target===this)closeProfileBannerViewer()">
+  <button type="button" class="profile-banner-viewer-close" onclick="closeProfileBannerViewer()" aria-label="Close full image">×</button>
+  <img id="profileBannerViewerImage" alt="Full profile banner image">
+</div>
+
 </body>
 </html>
