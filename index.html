@@ -2628,9 +2628,9 @@ header{align-items:center!important}
 .profile-grid-menu[hidden]{display:none}
 .profile-grid-menu button{width:100%;padding:9px;border:0;border-radius:7px;background:transparent;color:#ffb8c0;text-align:left;font-size:12px}
 .profile-posts-empty{grid-column:1/-1;margin:0 14px;padding:25px 18px;text-align:center;border:1px dashed rgba(130,155,200,.24);border-radius:18px;color:#8e9db7;font-size:13px;line-height:1.6}
-.profile-post-viewer{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(0,0,0,.94);backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease;overscroll-behavior:contain}
+.profile-post-viewer{position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100vw!important;height:100vh!important;height:100dvh!important;box-sizing:border-box!important;padding:12px!important;margin:0!important;background:rgba(0,0,0,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease;overscroll-behavior:contain;overflow:hidden}
 .profile-post-viewer.is-open{opacity:1;visibility:visible}
-.profile-post-viewer-card{position:relative;display:flex;flex-direction:column;width:min(100%,680px);height:min(94dvh,900px);max-height:94dvh;overflow:hidden;border:1px solid rgba(160,180,220,.16);border-radius:16px;background:#080b12;transform:scale(.985);transition:transform .25s ease}
+.profile-post-viewer-card{position:relative!important;display:flex!important;flex-direction:column!important;flex:0 1 auto!important;width:min(100%,680px)!important;height:min(90vh,90dvh,900px)!important;max-height:calc(100dvh - 24px)!important;min-height:0!important;margin:auto!important;overflow:hidden!important;border:1px solid rgba(160,180,220,.2);border-radius:16px;background:#080b12;transform:scale(.985);transition:transform .25s ease}
 .profile-post-viewer.is-open .profile-post-viewer-card{transform:scale(1)}
 .profile-post-viewer-close{position:absolute;top:10px;right:10px;z-index:3;margin:0;width:36px;height:36px;border:1px solid #ffffff55;border-radius:50%;background:#070b16cc;color:white;font-size:24px;backdrop-filter:blur(12px)}
 .profile-post-viewer-media{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
@@ -3402,6 +3402,9 @@ function showProfileViewerPost(index, direction) {
 function openProfilePost(data) {
   const modal = document.getElementById('profilePostViewer');
   if (!modal) return;
+  // Keep the fixed viewer outside profile/page containers so scrolling or transforms
+  // on an ancestor cannot shift it away from the viewport center.
+  if (modal.parentElement !== document.body) document.body.appendChild(modal);
   try {
     profileViewerPosts = (JSON.parse(localStorage.getItem(POSTS_KEY) || '[]'))
       .slice().sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
