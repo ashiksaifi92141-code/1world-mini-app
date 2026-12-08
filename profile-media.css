@@ -210,3 +210,7 @@
 /* The profile uses the rectangular cover only; remove the circular profile image completely. */
 #page-profile .profile-avatar{display:none!important;width:0!important;height:0!important;margin:0!important;padding:0!important;border:0!important;outline:0!important;box-shadow:none!important}
 #page-profile .profile-identity h1{margin-top:0!important}
+
+/* Give the profile cover container a little more vertical breathing room. */
+#page-profile .profile-hero{padding-bottom:52px!important}
+@media(max-width:700px){#page-profile .profile-hero{padding-bottom:58px!important}}
