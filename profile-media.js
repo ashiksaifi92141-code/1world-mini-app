@@ -30,19 +30,22 @@ function showCoverPreview(){
 }
 const profileHero=$('#page-profile .profile-hero');
 if(profileHero){
- profileHero.style.setProperty('cursor','zoom-in','important');
- // The identity/avatar layer sits above the cover background. Listen on the
- // hero in capture phase so taps on the visible cover still open its image.
- profileHero.addEventListener('click',e=>{
-  if(e.target.closest('.profile-avatar,.stats,button,input,a'))return;
-  const stats=profileHero.querySelector('.stats');
-  if(stats && e.clientY>=stats.getBoundingClientRect().top)return;
-  showCoverPreview();
- },true);
+ // A dedicated transparent hit-area sits above the cover artwork and below
+ // the identity/stats layers, so taps on uncovered parts are always received.
+ let hit=profileHero.querySelector('#coverPreviewTap');
+ if(!hit){
+  hit=document.createElement('button');
+  hit.id='coverPreviewTap';
+  hit.type='button';
+  hit.setAttribute('aria-label','View cover image');
+  hit.style.cssText='position:absolute!important;inset:0!important;z-index:1!important;display:block!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;opacity:1!important;cursor:zoom-in!important;touch-action:manipulation!important;';
+  profileHero.appendChild(hit);
+ }
+ hit.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();showCoverPreview()});
 }
 if(cover){
- cover.setAttribute('role','button');
- cover.setAttribute('aria-label','View cover image');
+ cover.setAttribute('role','img');
+ cover.setAttribute('aria-label','Profile cover image');
 }
 function openPicker(input){if(!input)return;input.removeAttribute('hidden');input.style.cssText='position:fixed!important;left:-10000px!important;width:1px!important;height:1px!important;opacity:0!important;';try{input.click()}catch(e){console.error('Image picker could not open',e)}}
 const coverBtnEl=$('#editCover'),avatarBtnEl=$('#editAvatar');
