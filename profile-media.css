@@ -1,0 +1,50 @@
+/* Profile cover and circular avatar media controls */
+#page-profile .profile-cover{
+  position:relative!important;
+  width:100%!important;
+  height:190px!important;
+  margin:0 0 18px!important;
+  overflow:hidden!important;
+  border-radius:18px!important;
+  border:1px solid rgba(181,198,239,.18)!important;
+  background:linear-gradient(135deg,#1a2234,#252b3b 52%,#171923)!important;
+  background-position:center!important;
+  background-size:cover!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.12)!important;
+}
+#page-profile .profile-cover::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(4,7,14,.02),rgba(4,7,14,.28));
+}
+#page-profile .cover-edit{
+  position:absolute!important;right:12px!important;bottom:12px!important;z-index:2!important;
+  display:flex!important;align-items:center!important;gap:7px!important;
+  min-height:36px!important;padding:0 12px!important;border-radius:20px!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+  background:rgba(12,16,26,.62)!important;color:#f5f6fb!important;
+  -webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;
+  font-size:11px!important;font-weight:650!important;
+}
+#page-profile .profile-avatar{
+  position:relative!important;isolation:isolate!important;overflow:visible!important;
+  width:112px!important;height:112px!important;flex:0 0 112px!important;
+  border-radius:50%!important;outline:2px solid #9baeff!important;
+}
+#page-profile .profile-avatar>span,
+#page-profile .profile-avatar>img{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  border-radius:50%!important;object-fit:cover!important;
+}
+#page-profile .profile-avatar>span{display:grid;place-items:center}
+#page-profile .profile-avatar>img[hidden]{display:none!important}
+#page-profile .avatar-edit{
+  position:absolute!important;right:-2px!important;bottom:0!important;z-index:4!important;
+  width:32px!important;height:32px!important;min-height:32px!important;
+  display:grid!important;place-items:center!important;border-radius:50%!important;
+  border:2px solid #101116!important;background:#91aaff!important;color:#101a31!important;
+  font-size:21px!important;font-weight:500!important;box-shadow:0 4px 12px rgba(0,0,0,.35)!important;
+}
+@media(max-width:700px){
+ #page-profile .profile-cover{height:150px!important;margin-bottom:17px!important;border-radius:15px!important}
+ #page-profile .profile-avatar{width:104px!important;height:104px!important;flex-basis:104px!important}
+}
