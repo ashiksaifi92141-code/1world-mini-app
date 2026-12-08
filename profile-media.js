@@ -29,6 +29,6 @@ async function handle(input,key,max,quality,apply,label){
  catch{alert('Could not load this image. Please try another one.')}
  finally{input.value=''}
 }
-coverInput?.addEventListener('change',()=>handle(coverInput,COVER_KEY,1600,.82,applyCover,'cover'));
+coverInput?.addEventListener('change',()=>handle(coverInput,COVER_KEY,2200,.9,applyCover,'cover'));
 avatarInput?.addEventListener('change',()=>handle(avatarInput,AVATAR_KEY,700,.86,applyAvatar,'avatar'));
 })();
