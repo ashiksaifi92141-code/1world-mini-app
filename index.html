@@ -485,6 +485,22 @@ header {
 
 /* Bottom navigation */
 
+/* Hide the app dock while a photo is open; restore it when the viewer closes */
+body.profile-post-view-open nav{
+  transform:translate3d(0,115%,0)!important;
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transition:transform .42s cubic-bezier(.22,.8,.25,1),opacity .28s ease,visibility .42s!important;
+  will-change:transform,opacity;
+}
+body:not(.profile-post-view-open) nav{
+  transform:translate3d(0,0,0);opacity:1;visibility:visible;
+  transition:transform .42s cubic-bezier(.22,.8,.25,1),opacity .28s ease,visibility .42s;
+}
+@media(prefers-reduced-motion:reduce){
+ body.profile-post-view-open nav,body:not(.profile-post-view-open) nav{transition:none!important}
+}
+
+
 nav {
   background: rgba(12,19,34,0.94) !important;
   border-top: 1px solid rgba(130,160,220,0.17);
