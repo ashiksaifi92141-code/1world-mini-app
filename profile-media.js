@@ -95,7 +95,8 @@ async function resizeImage(file,max,quality,square=false){
   c.drawImage(img,0,0,canvas.width,canvas.height);
  }
  if(img.close)img.close();
- return canvas.toDataURL('image/jpeg',quality);
+ // Keep avatar PNG: JPEG turns transparent PNG pixels black.
+ return square?canvas.toDataURL('image/png'):canvas.toDataURL('image/jpeg',quality);
 }
 async function handle(input,key,max,quality,apply,label){
  const file=input.files?.[0];if(!file)return;
