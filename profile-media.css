@@ -113,3 +113,41 @@
 }
 #page-profile .profile-avatar>img[hidden]{display:none!important}
 #page-profile .avatar-edit{clip-path:none!important}
+
+
+/* Reliable cover-picker hit target + refined premium profile typography */
+#page-profile .profile-cover{pointer-events:none!important}
+#page-profile .profile-cover::before,
+#page-profile .profile-cover::after{pointer-events:none!important}
+#page-profile .cover-edit{
+  pointer-events:auto!important;touch-action:manipulation!important;
+  z-index:20!important;isolation:isolate!important;
+  font-family:'Plus Jakarta Sans',sans-serif!important;
+  font-size:12px!important;font-weight:700!important;letter-spacing:-.2px!important;
+  line-height:1!important;min-height:40px!important;padding:0 16px!important;
+  color:#f7f8ff!important;
+  background:linear-gradient(135deg,rgba(20,27,43,.78),rgba(10,14,24,.64))!important;
+  border:1px solid rgba(218,228,255,.30)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.16)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(155%)!important;
+  backdrop-filter:blur(18px) saturate(155%)!important;
+}
+#page-profile .cover-edit:active{transform:scale(.98)!important}
+#page-profile .profile-identity h1,
+#page-profile .profile-identity p,
+#page-profile .profile-identity>small,
+#page-profile .stats b,
+#page-profile .stats small,
+#page-profile .profile-actions button,
+#page-profile .section-head h2{
+  font-family:'Plus Jakarta Sans',sans-serif!important;
+}
+#page-profile .profile-identity h1{
+  font-size:clamp(22px,5.8vw,27px)!important;
+  font-weight:800!important;letter-spacing:-1.05px!important;
+}
+#page-profile .profile-identity p{font-size:12px!important;letter-spacing:-.18px!important}
+#page-profile .profile-identity>small{font-size:10px!important;font-weight:600!important;letter-spacing:-.15px!important}
+#page-profile .stats b{font-size:19px!important;font-weight:800!important;letter-spacing:-.45px!important}
+#page-profile .stats small{font-size:10px!important;font-weight:600!important}
+#page-profile .profile-actions button{font-size:11px!important;font-weight:750!important;letter-spacing:-.2px!important}
