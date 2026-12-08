@@ -89,7 +89,7 @@ async function resizeImage(file,max,quality,square=false){
   const safe=side/Math.sqrt(2),fit=Math.min(safe/iw,safe/ih);
   const w=iw*fit,h=ih*fit;
   ctx.drawImage(img,(side-w)/2,(side-h)/2,w,h);
-  return canvas.toDataURL('image/png');
+  const output=canvas.toDataURL('image/png');if(img.close)img.close();return output;
  }
  const scale=Math.min(1,max/Math.max(iw,ih)),w=iw*scale,h=ih*scale;
  canvas.width=Math.max(1,Math.round(w));canvas.height=Math.max(1,Math.round(h));
