@@ -92,8 +92,8 @@
   pointer-events:none!important;
 }
 #page-profile .profile-cover .cover-edit{
-  position:fixed!important;
-  top:calc(env(safe-area-inset-top,0px) + 92px)!important;
+  position:absolute!important;
+  top:14px!important;
   right:18px!important;bottom:auto!important;
   pointer-events:auto!important;
   opacity:.92!important;
