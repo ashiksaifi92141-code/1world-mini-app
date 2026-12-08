@@ -81,36 +81,54 @@ async function resizeImage(file,max,quality,square=false){
   if(img.close)img.close();
   return canvas.toDataURL('image/jpeg',quality);
  }
- // First rasterize the source, then trim only empty/dark outer margins.
- // This preserves the complete visible logo/photo while removing large blank
- // canvas padding (e.g. a centered logo on a tall black gallery image).
- const scan=document.createElement('canvas');scan.width=iw;scan.height=ih;
- const sc=scan.getContext('2d',{willReadFrequently:true});
- sc.drawImage(img,0,0,iw,ih);
- let bounds={left:0,top:0,right:iw-1,bottom:ih-1};
- try{
-  const pixels=sc.getImageData(0,0,iw,ih).data;
-  let l=iw,t=ih,r=-1,b=-1;
-  const step=Math.max(1,Math.floor(Math.max(iw,ih)/1400));
-  for(let y=0;y<ih;y+=step)for(let x=0;x<iw;x+=step){
-   const k=(y*iw+x)*4,alpha=pixels[k+3],bright=Math.max(pixels[k],pixels[k+1],pixels[k+2]);
-   if(alpha>18&&bright>34){if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y}
-  }
-  if(r>=l&&b>=t){
-   const pad=Math.round(Math.max(r-l+1,b-t+1)*.035);
-   bounds={left:Math.max(0,l-pad),top:Math.max(0,t-pad),right:Math.min(iw-1,r+pad),bottom:Math.min(ih-1,b+pad)};
-  }
- }catch{}
- const sw=bounds.right-bounds.left+1,sh=bounds.bottom-bounds.top+1;
- const out=document.createElement('canvas');out.width=side;out.height=side;
- const ctx=out.getContext('2d');if(!ctx)throw new Error('Canvas unavailable');
- ctx.fillStyle='#050505';ctx.fillRect(0,0,side,side);
+ let crop=null;
+ // Detect a centered, bright circular logo on a dark portrait canvas.
+ // Its bright outline gives a near-square bounding box; trim the large black
+ // gallery margins around that outline, not the dark interior of the globe.
+ if(ih>iw*1.15){
+  try{
+   const scan=document.createElement('canvas');scan.width=iw;scan.height=ih;
+   const sc=scan.getContext('2d',{willReadFrequently:true});sc.drawImage(img,0,0,iw,ih);
+   const data=sc.getImageData(0,0,iw,ih).data;
+   let l=iw,t=ih,rr=-1,b=-1,count=0;
+   const step=Math.max(1,Math.floor(Math.max(iw,ih)/1600));
+   for(let y=0;y<ih;y+=step)for(let x=0;x<iw;x+=step){
+    const k=(y*iw+x)*4,bright=Math.max(data[k],data[k+1],data[k+2]);
+    if(data[k+3]>30&&bright>105){
+     if(x<l)l=x;if(x>rr)rr=x;if(y<t)t=y;if(y>b)b=y;count++;
+    }
+   }
+   const bw=rr-l+1,bh=b-t+1,ratio=bw/bh;
+   const cx=(l+rr)/2,cy=(t+b)/2;
+   if(rr>=l&&b>=t&&ratio>.88&&ratio<1.12&&bw>iw*.25&&bw<iw*.9&&bh<ih*.75&&Math.abs(cx-iw/2)<iw*.12){
+    const sideCrop=Math.max(bw,bh)*1.08;
+    const sx=Math.max(0,Math.min(iw-sideCrop,cx-sideCrop/2));
+    const sy=Math.max(0,Math.min(ih-sideCrop,cy-sideCrop/2));
+    crop={x:sx,y:sy,w:Math.min(sideCrop,iw-sx,ih-sy)};
+   }
+  }catch{}
+ }
+ canvas.width=side;canvas.height=side;
+ const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas unavailable');
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- const safe=side/Math.sqrt(2),scale=Math.min(safe/sw,safe/sh);
- const w=sw*scale,h=sh*scale;
- ctx.drawImage(img,bounds.left,bounds.top,sw,sh,(side-w)/2,(side-h)/2,w,h);
+ if(crop){
+  ctx.fillStyle='#000';ctx.fillRect(0,0,side,side);
+  // Put the detected logo circle at ~92% of avatar diameter, leaving a clean rim.
+  const inset=side*.04;
+  ctx.drawImage(img,crop.x,crop.y,crop.w,crop.w,inset,inset,side-2*inset,side-2*inset);
+ }else{
+  const bg=ctx.createLinearGradient(0,0,side,side);
+  bg.addColorStop(0,'#28334c');bg.addColorStop(1,'#111722');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,side,side);
+  const coverScale=Math.max(side/iw,side/ih),bw=iw*coverScale,bh=ih*coverScale;
+  ctx.save();ctx.filter='blur(22px) brightness(.72)';
+  ctx.drawImage(img,(side-bw)/2,(side-bh)/2,bw,bh);ctx.restore();
+  const safe=side/Math.sqrt(2),fit=Math.min(safe/iw,safe/ih);
+  const w=iw*fit,h=ih*fit;
+  ctx.drawImage(img,(side-w)/2,(side-h)/2,w,h);
+ }
  if(img.close)img.close();
- return out.toDataURL('image/png');
+ return canvas.toDataURL('image/png');
 }
 async function handle(input,key,max,quality,apply,label){
  const file=input.files?.[0];if(!file)return;
