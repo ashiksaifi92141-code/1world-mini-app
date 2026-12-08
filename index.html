@@ -2166,6 +2166,33 @@ body.profile-banner-viewer-open{overflow:hidden!important}
 }
 @media(prefers-reduced-motion:reduce){.profile-hero-glow.profile-cover-area{transition:none!important}}
 
+
+/* SEAMLESS BANNER-TO-PROFILE FADE — NO HARD EDGE */
+.profile-hero-shell{overflow:hidden!important;isolation:isolate!important;border-radius:30px!important;background:#111217!important}
+.profile-hero-glow.profile-cover-area{
+  height:205px!important;min-height:205px!important;margin:0!important;
+  clip-path:none!important;border-radius:28px 28px 0 0!important;
+  background-position:center 42%!important;background-repeat:no-repeat!important;background-size:cover!important;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 48%,rgba(0,0,0,.88) 63%,rgba(0,0,0,.38) 82%,transparent 100%)!important;
+  mask-image:linear-gradient(to bottom,#000 0%,#000 48%,rgba(0,0,0,.88) 63%,rgba(0,0,0,.38) 82%,transparent 100%)!important;
+}
+.profile-hero-glow.profile-cover-area:after{display:none!important}
+.profile-hero-card{
+  z-index:1!important;margin-top:-78px!important;padding-top:0!important;
+  border:0!important;border-radius:0 0 26px 26px!important;
+  background:linear-gradient(to bottom,rgba(17,18,23,.06) 0%,rgba(17,18,23,.76) 12%,#111217 34%,#111217 100%)!important;
+  box-shadow:none!important;
+}
+.profile-hero-head{margin-top:-2px!important}
+.profile-hero-identity{padding-top:0!important}
+.profile-hero-avatar{z-index:3!important}
+@media(max-width:380px){
+ .profile-hero-shell{border-radius:26px!important}
+ .profile-hero-glow.profile-cover-area{height:190px!important;min-height:190px!important}
+ .profile-hero-card{margin-top:-72px!important;border-radius:0 0 24px 24px!important}
+}
+@media(prefers-reduced-motion:reduce){.profile-hero-glow.profile-cover-area{transition:none!important}}
+
 </style>
 </head>
 <body>
