@@ -1,0 +1,72 @@
+/* 1WORLD Home: refined spacing and layered glass surfaces */
+#page-home{isolation:isolate}
+#page-home .heading{
+ position:relative!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ min-height:176px!important;
+ margin:10px 0 28px!important;
+ padding:48px 18px 22px!important;
+ border:1px solid rgba(193,207,255,.15)!important;
+ border-radius:22px!important;
+ background:linear-gradient(145deg,rgba(49,61,91,.42),rgba(24,28,41,.52) 55%,rgba(29,34,49,.34))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 14px 34px rgba(0,0,0,.18),0 0 28px rgba(114,139,222,.06)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+ backdrop-filter:blur(22px) saturate(145%)!important;
+ text-align:center!important;
+ overflow:hidden;
+}
+#page-home .heading::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse at 50% -15%,rgba(154,177,255,.16),transparent 62%);
+}
+#page-home .heading>div{width:100%!important;max-width:440px!important;min-width:0!important;flex:1 1 auto!important}
+#page-home .heading>div>small{display:block!important;color:#a9b9e9!important;font-size:10px!important;letter-spacing:1.8px!important}
+#page-home .heading h1{max-width:100%!important;margin:9px 0 8px!important;font-size:clamp(29px,7.7vw,38px)!important;line-height:1.13!important;letter-spacing:-1.65px!important;text-wrap:balance}
+#page-home .heading p{max-width:360px!important;margin:0 auto!important;color:rgba(226,231,245,.72)!important;font-size:13px!important;line-height:1.55!important}
+#page-home .heading .round{
+ position:absolute!important;top:12px!important;right:12px!important;
+ width:36px!important;height:36px!important;min-width:36px!important;
+ border-radius:12px!important;color:#eaf0ff!important;
+ border:1px solid rgba(214,225,255,.2)!important;
+ background:linear-gradient(145deg,rgba(255,255,255,.17),rgba(113,133,191,.12))!important;
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.2),0 5px 14px rgba(0,0,0,.2)!important;
+ -webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;
+}
+#page-home .section-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:22px 2px 14px!important}
+#page-home .section-head h2{font-size:16px!important;letter-spacing:-.45px!important}
+#page-home .section-head button{color:#d0dcff!important}
+#page-home .stories{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;align-items:start!important;justify-items:center!important;gap:0!important;width:100%!important;padding:4px 0 17px!important;overflow:visible!important}
+#page-home .story{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important}
+#page-home .story-ring{display:grid!important;place-items:center!important;width:clamp(46px,13.4vw,56px)!important;height:clamp(46px,13.4vw,56px)!important;min-width:0!important;min-height:0!important;max-width:56px!important;max-height:56px!important;flex:0 0 auto!important;aspect-ratio:1!important;padding:2px!important;margin:0 auto!important;border-radius:50%!important;border:1.7px solid rgba(150,174,255,.92)!important;background:linear-gradient(145deg,rgba(111,135,205,.28),rgba(22,29,46,.9))!important;box-shadow:inset 0 1px 3px rgba(255,255,255,.22),0 4px 14px rgba(95,124,219,.12)!important}
+#page-home .story-face{display:grid!important;place-items:center!important;width:100%!important;height:100%!important;border-radius:50%!important;background:linear-gradient(145deg,rgba(104,121,165,.62),rgba(32,43,66,.95))!important;color:#f5f7ff!important;font-size:17px!important;font-weight:700!important;box-shadow:inset 0 1px 3px rgba(255,255,255,.18)!important}
+#page-home .story-name{display:block!important;width:100%!important;margin:7px 0 0!important;padding:0 1px!important;text-align:center!important;white-space:nowrap!important;font-size:9px!important;line-height:1.25!important;color:rgba(235,239,250,.78)!important}
+#page-home .composer.glass,#page-home .post-card{
+ position:relative!important;
+ border:1px solid rgba(191,205,245,.16)!important;
+ border-radius:18px!important;
+ background:linear-gradient(145deg,rgba(40,45,60,.72),rgba(23,26,36,.78))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 12px 30px rgba(0,0,0,.18)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(150%)!important;
+ backdrop-filter:blur(24px) saturate(150%)!important;
+}
+#page-home .composer.glass{padding:15px!important;margin:5px 0 25px!important}
+#page-home .composer-row{display:flex!important;align-items:center!important;gap:11px!important}
+#page-home .composer-row .avatar{flex:0 0 42px!important;width:42px!important;height:42px!important;display:grid!important;place-items:center!important}
+#page-home .composer-row button{min-width:0!important;min-height:44px!important;border:1px solid rgba(197,209,242,.14)!important;border-radius:24px!important;background:rgba(9,12,20,.34)!important;padding:0 14px!important;text-align:left!important;color:rgba(235,239,250,.72)!important}
+#page-home .composer-tools{display:flex!important;justify-content:space-around!important;gap:8px!important;border-top:1px solid rgba(194,207,244,.12)!important;padding-top:12px!important;margin-top:13px!important}
+#page-home .composer-tools button{flex:1;min-width:0;color:rgba(225,232,249,.82)!important;font-size:10px!important}
+#page-home .feed{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:16px!important;width:100%!important}
+#page-home .post-card{width:100%!important;min-width:0!important;padding:16px!important;overflow:hidden}
+#page-home .post-head .avatar{box-shadow:0 4px 12px rgba(0,0,0,.22),inset 0 1px 2px rgba(255,255,255,.25)}
+#page-home .post-copy{color:rgba(239,242,251,.9)!important;line-height:1.65!important}
+#page-home .post-visual{border-radius:13px!important;overflow:hidden!important}
+#page-home .post-actions{border-top:1px solid rgba(194,207,244,.1)!important;margin-top:12px!important;padding-top:11px!important}
+@media(max-width:380px){
+ #page-home .heading{min-height:165px!important;padding:46px 13px 19px!important}
+ #page-home .heading h1{font-size:28px!important}
+ #page-home .story-ring{width:46px!important;height:46px!important}
+ #page-home .story-name{font-size:8px!important}
+ #page-home .composer.glass,#page-home .post-card{border-radius:15px!important}
+}
