@@ -10,11 +10,11 @@
     display:block!important;width:46px!important;height:46px!important;
     overflow:visible!important;fill:none!important;stroke:none!important;
     filter:drop-shadow(0 0 5px rgba(255,63,108,.26))!important;
-    animation:worldLiveSpin 2.15s linear infinite!important;
+    animation:none!important;
     transform-origin:50% 50%!important;
   }
   .bottom-nav .nav-item.live-nav.active b{transform:none!important}
-  .bottom-nav .nav-item.live-nav.active b svg{filter:drop-shadow(0 0 7px rgba(255,72,116,.42))!important}
+  .bottom-nav .nav-item.live-nav.active b svg{filter:drop-shadow(0 0 7px rgba(255,72,116,.42))!important;animation:none!important}
 }
 @keyframes worldLiveSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){
