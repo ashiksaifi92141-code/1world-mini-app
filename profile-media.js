@@ -140,40 +140,49 @@ async function handle(input,key,max,quality,apply,label){
 coverInput?.addEventListener('change',()=>handle(coverInput,COVER_KEY,2200,.9,applyCover,'cover'));
 
 async function openAvatarCrop(file){
- let source;
- try{if('createImageBitmap' in window)source=await createImageBitmap(file,{imageOrientation:'from-image'})}catch{}
- if(!source)source=await loadImage(file);
- const iw=source.width||source.naturalWidth,ih=source.height||source.naturalHeight;
- if(!iw||!ih){alert('Could not read this photo.');return}
+ const source=await loadImage(file);
+ const iw=source.naturalWidth,ih=source.naturalHeight;
+ if(!iw||!ih)throw new Error('Invalid image dimensions');
  const overlay=document.createElement('div');
  overlay.className='avatar-crop-overlay';
- Object.assign(overlay.style,{position:'fixed',inset:'0',zIndex:'1000000',display:'flex',alignItems:'center',justifyContent:'center',padding:'24px 18px',background:'rgba(4,7,14,.96)',backdropFilter:'blur(20px)',WebkitBackdropFilter:'blur(20px)',color:'#fff',fontFamily:'-apple-system,BlinkMacSystemFont,sans-serif'});
- overlay.innerHTML='<section style="width:min(100%,390px);display:flex;flex-direction:column;align-items:center;gap:18px"><div style="width:100%;display:flex;align-items:center;justify-content:space-between"><button type="button" data-cancel style="border:0;background:transparent;color:#cbd4ee;font-size:16px;padding:10px">Cancel</button><b style="font-size:17px">Adjust profile photo</b><span style="width:48px"></span></div><p style="margin:0;color:#aeb8d0;font-size:13px;text-align:center">Move the photo and zoom in or out to fit the circle</p><div data-stage style="width:min(78vw,320px);height:min(78vw,320px);border-radius:50%;overflow:hidden;position:relative;background:#111827;border:2px solid rgba(255,255,255,.82);box-shadow:0 12px 45px rgba(0,0,0,.45);touch-action:none"><img data-photo draggable="false" style="position:absolute;max-width:none;max-height:none;user-select:none;-webkit-user-drag:none;pointer-events:none"></div><div style="width:100%;display:flex;align-items:center;gap:12px;color:#b9c4df"><span>−</span><input data-zoom type="range" min=".35" max="3" step=".01" value="1" style="flex:1;accent-color:#91aaff"><span>＋</span></div><p style="margin:0;color:#8792aa;font-size:11px">Preview shows exactly what will appear in your profile circle</p><button data-save type="button" style="width:100%;height:50px;border:0;border-radius:15px;background:linear-gradient(135deg,#a8baff,#718ce8);color:#10182c;font-size:15px;font-weight:800">Use this photo</button></section>';
+ Object.assign(overlay.style,{position:'fixed',inset:'0',zIndex:'1000000',display:'flex',alignItems:'center',justifyContent:'center',padding:'max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))',background:'rgba(4,7,14,.97)',backdropFilter:'blur(20px)',WebkitBackdropFilter:'blur(20px)',color:'#fff',fontFamily:'-apple-system,BlinkMacSystemFont,sans-serif',overflowY:'auto'});
+ overlay.innerHTML='<section style="width:min(100%,390px);margin:auto;display:flex;flex-direction:column;align-items:center;gap:16px"><div style="width:100%;display:flex;align-items:center;justify-content:space-between"><button type="button" data-cancel style="border:0;background:transparent;color:#cbd4ee;font-size:16px;padding:10px">Cancel</button><b style="font-size:17px">Adjust profile photo</b><span style="width:48px"></span></div><p style="margin:0;color:#aeb8d0;font-size:13px;text-align:center">Drag to position · Use the slider to zoom</p><div data-stage style="width:min(78vw,320px);height:min(78vw,320px);flex:0 0 auto;border-radius:50%;overflow:hidden;position:relative;background:#172033;border:2px solid rgba(255,255,255,.82);box-shadow:0 12px 45px rgba(0,0,0,.45);touch-action:none"><canvas data-preview width="700" height="700" style="display:block;width:100%;height:100%;touch-action:none"></canvas></div><div style="width:100%;display:flex;align-items:center;gap:12px;color:#b9c4df"><span>−</span><input data-zoom type="range" min=".15" max="4" step=".01" value="1" style="flex:1;min-width:0;accent-color:#91aaff"><span>＋</span></div><div style="width:100%;display:flex;justify-content:space-between"><button type="button" data-reset style="border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:9px 15px;background:rgba(255,255,255,.07);color:#dce5ff">Reset position</button><span style="align-self:center;color:#8792aa;font-size:11px">Circle preview = saved photo</span></div><button data-save type="button" style="width:100%;height:50px;border:0;border-radius:15px;background:linear-gradient(135deg,#a8baff,#718ce8);color:#10182c;font-size:15px;font-weight:800">Use this photo</button></section>';
  document.body.appendChild(overlay);
- const stage=overlay.querySelector('[data-stage]'),photo=overlay.querySelector('[data-photo]'),zoom=overlay.querySelector('[data-zoom]');
+ const stage=overlay.querySelector('[data-stage]'),preview=overlay.querySelector('[data-preview]'),zoom=overlay.querySelector('[data-zoom]'),ctx=preview.getContext('2d');
+ if(!ctx)throw new Error('Canvas unavailable');
+ const SIZE=700;
+ let factor=1,dx=0,dy=0,base=0,drawW=0,drawH=0,drag=null;
  const stageSize=()=>stage.getBoundingClientRect().width;
- let factor=1,dx=0,dy=0,base=0,renderW=0,renderH=0,drag=null;
- function clamp(){const s=stageSize();renderW=iw*base*factor;renderH=ih*base*factor;dx=renderW<=s?0:Math.max(-(renderW-s)/2,Math.min((renderW-s)/2,dx));dy=renderH<=s?0:Math.max(-(renderH-s)/2,Math.min((renderH-s)/2,dy))}
- function paint(){const s=stageSize();base=Math.max(s/iw,s/ih);clamp();photo.style.width=renderW+'px';photo.style.height=renderH+'px';photo.style.left=((s-renderW)/2+dx)+'px';photo.style.top=((s-renderH)/2+dy)+'px'}
- photo.src=URL.createObjectURL(file);
- await new Promise((resolve,reject)=>{if(photo.complete&&photo.naturalWidth)resolve();else{photo.onload=resolve;photo.onerror=reject}});
- paint();
- zoom.addEventListener('input',()=>{factor=Number(zoom.value);paint()});
- stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,dx,dy};stage.setPointerCapture(e.pointerId)});
- stage.addEventListener('pointermove',e=>{if(!drag)return;dx=drag.dx+e.clientX-drag.x;dy=drag.dy+e.clientY-drag.y;paint()});
- const stop=()=>{drag=null};stage.addEventListener('pointerup',stop);stage.addEventListener('pointercancel',stop);
- const cleanup=()=>{URL.revokeObjectURL(photo.src);overlay.remove();if(source.close)source.close()};
+ function geometry(){
+  const s=stageSize();
+  base=Math.max(s/iw,s/ih);
+  drawW=iw*base*factor;drawH=ih*base*factor;
+  const minX=Math.min(0,s-drawW),maxX=0,minY=Math.min(0,s-drawH),maxY=0;
+  dx=Math.max(minX,Math.min(maxX,dx));dy=Math.max(minY,Math.min(maxY,dy));
+ }
+ function render(){
+  const s=stageSize();geometry();
+  ctx.clearRect(0,0,SIZE,SIZE);
+  const bg=ctx.createLinearGradient(0,0,SIZE,SIZE);bg.addColorStop(0,'#202b43');bg.addColorStop(1,'#101522');ctx.fillStyle=bg;ctx.fillRect(0,0,SIZE,SIZE);
+  const scale=SIZE/s;
+  ctx.drawImage(source,0,0,iw,ih,dx*scale,dy*scale,drawW*scale,drawH*scale);
+ }
+ function resizeAndRender(){render()}
+ render();
+ zoom.addEventListener('input',()=>{const previous=factor;factor=Number(zoom.value);const s=stageSize();const cx=s/2,cy=s/2;dx=cx-(cx-dx)*(factor/previous);dy=cy-(cy-dy)*(factor/previous);render()});
+ stage.addEventListener('pointerdown',e=>{e.preventDefault();drag={x:e.clientX,y:e.clientY,dx,dy};try{stage.setPointerCapture(e.pointerId)}catch{}});
+ stage.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();const s=stageSize();dx=drag.dx+(e.clientX-drag.x);dy=drag.dy+(e.clientY-drag.y);render()});
+ const stop=()=>{drag=null};stage.addEventListener('pointerup',stop);stage.addEventListener('pointercancel',stop);stage.addEventListener('lostpointercapture',stop);
+ const cleanup=()=>{overlay.remove();window.removeEventListener('resize',resizeAndRender)};
  overlay.querySelector('[data-cancel]').addEventListener('click',cleanup);
+ overlay.querySelector('[data-reset]').addEventListener('click',()=>{factor=1;dx=0;dy=0;zoom.value='1';render()});
  overlay.querySelector('[data-save]').addEventListener('click',()=>{
-  const s=stageSize(),left=(s-renderW)/2+dx,top=(s-renderH)/2+dy;
-  const out=document.createElement('canvas');out.width=700;out.height=700;
-  const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  const bg=ctx.createLinearGradient(0,0,700,700);bg.addColorStop(0,'#202b43');bg.addColorStop(1,'#101522');ctx.fillStyle=bg;ctx.fillRect(0,0,700,700);
-  ctx.drawImage(source,0,0,iw,ih,left/s*700,top/s*700,renderW/s*700,renderH/s*700);
-  const data=out.toDataURL('image/jpeg',.92);
-  try{localStorage.setItem(AVATAR_KEY,data)}catch{alert('Photo is too large to save on this device.');return}
+  render();
+  let data;try{data=preview.toDataURL('image/jpeg',.94)}catch(err){alert('Could not prepare this photo. Please choose another image.');return}
+  try{localStorage.setItem(AVATAR_KEY,data)}catch{alert('Photo is too large to save on this device. Try another photo.');return}
   applyAvatar(data);cleanup();
  });
+ window.addEventListener('resize',resizeAndRender);
 }
 avatarInput?.addEventListener('change',async()=>{const file=avatarInput.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Please choose an image file.');avatarInput.value='';return}try{await openAvatarCrop(file)}catch(err){console.error(err);alert('Could not open this photo. Please try another one.')}finally{avatarInput.value=''}});
 })();
