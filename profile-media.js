@@ -73,30 +73,44 @@ async function resizeImage(file,max,quality,square=false){
  const iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;
  if(!iw||!ih)throw new Error('Invalid image dimensions');
  const side=Math.min(max,700),canvas=document.createElement('canvas');
- canvas.width=side;canvas.height=side;
- const ctx=canvas.getContext('2d');
- if(!ctx)throw new Error('Canvas unavailable');
- ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- if(square){
-  // Blur-fill the full circle area, then place the complete original photo
-  // inside the circle-safe center square so none of its edges are clipped.
-  const base=ctx.createLinearGradient(0,0,side,side);
-  base.addColorStop(0,'#28334c');base.addColorStop(1,'#111722');
-  ctx.fillStyle=base;ctx.fillRect(0,0,side,side);
-  const coverScale=Math.max(side/iw,side/ih),bw=iw*coverScale,bh=ih*coverScale;
-  ctx.save();ctx.filter='blur(22px) brightness(.72)';
-  ctx.drawImage(img,(side-bw)/2,(side-bh)/2,bw,bh);ctx.restore();
-  const safe=side/Math.sqrt(2),fit=Math.min(safe/iw,safe/ih);
-  const w=iw*fit,h=ih*fit;
-  ctx.drawImage(img,(side-w)/2,(side-h)/2,w,h);
-  const output=canvas.toDataURL('image/png');if(img.close)img.close();return output;
+ if(!square){
+  const scale=Math.min(1,max/Math.max(iw,ih)),w=iw*scale,h=ih*scale;
+  canvas.width=Math.max(1,Math.round(w));canvas.height=Math.max(1,Math.round(h));
+  const c=canvas.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  c.drawImage(img,0,0,canvas.width,canvas.height);
+  if(img.close)img.close();
+  return canvas.toDataURL('image/jpeg',quality);
  }
- const scale=Math.min(1,max/Math.max(iw,ih)),w=iw*scale,h=ih*scale;
- canvas.width=Math.max(1,Math.round(w));canvas.height=Math.max(1,Math.round(h));
- const c=canvas.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
- c.drawImage(img,0,0,canvas.width,canvas.height);
+ // First rasterize the source, then trim only empty/dark outer margins.
+ // This preserves the complete visible logo/photo while removing large blank
+ // canvas padding (e.g. a centered logo on a tall black gallery image).
+ const scan=document.createElement('canvas');scan.width=iw;scan.height=ih;
+ const sc=scan.getContext('2d',{willReadFrequently:true});
+ sc.drawImage(img,0,0,iw,ih);
+ let bounds={left:0,top:0,right:iw-1,bottom:ih-1};
+ try{
+  const pixels=sc.getImageData(0,0,iw,ih).data;
+  let l=iw,t=ih,r=-1,b=-1;
+  const step=Math.max(1,Math.floor(Math.max(iw,ih)/1400));
+  for(let y=0;y<ih;y+=step)for(let x=0;x<iw;x+=step){
+   const k=(y*iw+x)*4,alpha=pixels[k+3],bright=Math.max(pixels[k],pixels[k+1],pixels[k+2]);
+   if(alpha>18&&bright>34){if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y}
+  }
+  if(r>=l&&b>=t){
+   const pad=Math.round(Math.max(r-l+1,b-t+1)*.035);
+   bounds={left:Math.max(0,l-pad),top:Math.max(0,t-pad),right:Math.min(iw-1,r+pad),bottom:Math.min(ih-1,b+pad)};
+  }
+ }catch{}
+ const sw=bounds.right-bounds.left+1,sh=bounds.bottom-bounds.top+1;
+ const out=document.createElement('canvas');out.width=side;out.height=side;
+ const ctx=out.getContext('2d');if(!ctx)throw new Error('Canvas unavailable');
+ ctx.fillStyle='#050505';ctx.fillRect(0,0,side,side);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ const safe=side/Math.sqrt(2),scale=Math.min(safe/sw,safe/sh);
+ const w=sw*scale,h=sh*scale;
+ ctx.drawImage(img,bounds.left,bounds.top,sw,sh,(side-w)/2,(side-h)/2,w,h);
  if(img.close)img.close();
- return canvas.toDataURL('image/jpeg',quality);
+ return out.toDataURL('image/png');
 }
 async function handle(input,key,max,quality,apply,label){
  const file=input.files?.[0];if(!file)return;
