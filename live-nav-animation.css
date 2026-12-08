@@ -20,3 +20,16 @@
 @media(prefers-reduced-motion:reduce){
   .bottom-nav .nav-item.live-nav b svg{animation:none!important}
 }
+
+/* Hard stop: the Live mark is intentionally static in every state. */
+.bottom-nav .nav-item.live-nav b,
+.bottom-nav .nav-item.live-nav b svg,
+.bottom-nav .nav-item.live-nav.active b,
+.bottom-nav .nav-item.live-nav.active b svg,
+.bottom-nav .nav-item.live-nav.glass-pop b,
+.bottom-nav .nav-item.live-nav.glass-pop b svg{
+  animation:none!important;
+  animation-name:none!important;
+  animation-duration:0s!important;
+  transform:none!important;
+}
