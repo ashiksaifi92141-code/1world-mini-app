@@ -182,3 +182,40 @@ html,body{max-width:100%;overflow-x:clip}
     line-height:1.25!important;
   }
 }
+
+
+/* Floating, fully rounded glass dock: reveal scrolling content beneath it */
+@media(max-width:700px){
+  body{
+    padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;
+  }
+  .bottom-nav{
+    position:fixed!important;
+    left:12px!important;
+    right:12px!important;
+    bottom:calc(10px + env(safe-area-inset-bottom))!important;
+    width:auto!important;
+    max-width:none!important;
+    height:76px!important;
+    min-height:76px!important;
+    margin:0!important;
+    padding:6px 8px!important;
+    border-radius:25px!important;
+    overflow:hidden!important;
+    background:linear-gradient(145deg,rgba(24,26,32,.82),rgba(5,6,9,.76))!important;
+    background-color:rgba(7,8,12,.78)!important;
+    border:1px solid rgba(255,255,255,.19)!important;
+    -webkit-backdrop-filter:blur(26px) saturate(165%)!important;
+    backdrop-filter:blur(26px) saturate(165%)!important;
+    box-shadow:
+      0 10px 30px rgba(0,0,0,.48),
+      0 2px 8px rgba(0,0,0,.22),
+      inset 0 1px 0 rgba(255,255,255,.19),
+      inset 0 -1px 0 rgba(255,255,255,.035)!important;
+  }
+  .bottom-nav::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(120deg,rgba(255,255,255,.075),transparent 42%,rgba(151,174,235,.045));
+  }
+  .bottom-nav .nav-item{height:60px!important;min-height:60px!important}
+}
