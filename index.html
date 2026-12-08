@@ -2612,13 +2612,20 @@ header{align-items:center!important}
 .profile-grid-menu[hidden]{display:none}
 .profile-grid-menu button{width:100%;padding:9px;border:0;border-radius:7px;background:transparent;color:#ffb8c0;text-align:left;font-size:12px}
 .profile-posts-empty{grid-column:1/-1;margin:0 14px;padding:25px 18px;text-align:center;border:1px dashed rgba(130,155,200,.24);border-radius:18px;color:#8e9db7;font-size:13px;line-height:1.6}
-.profile-post-viewer{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.82);backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
+.profile-post-viewer{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(0,0,0,.94);backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease;overscroll-behavior:contain}
 .profile-post-viewer.is-open{opacity:1;visibility:visible}
-.profile-post-viewer-card{position:relative;width:min(100%,520px);max-height:88dvh;overflow:auto;border:1px solid rgba(160,180,220,.2);border-radius:20px;background:#111a2a;transform:translateY(14px) scale(.98);transition:transform .25s ease}
-.profile-post-viewer.is-open .profile-post-viewer-card{transform:translateY(0) scale(1)}
-.profile-post-viewer-close{position:sticky;top:9px;float:right;z-index:2;margin:9px 9px -42px 0;width:34px;height:34px;border:1px solid #ffffff44;border-radius:50%;background:#070b16cc;color:white;font-size:24px}
-.profile-post-viewer-media img{display:block;width:100%;max-height:68dvh;object-fit:contain;background:#080b12}
-.profile-post-viewer-caption{padding:14px 16px;color:#eef2ff;font-size:14px;line-height:1.5;white-space:pre-wrap}
+.profile-post-viewer-card{position:relative;display:flex;flex-direction:column;width:min(100%,680px);height:min(94dvh,900px);max-height:94dvh;overflow:hidden;border:1px solid rgba(160,180,220,.16);border-radius:16px;background:#080b12;transform:scale(.985);transition:transform .25s ease}
+.profile-post-viewer.is-open .profile-post-viewer-card{transform:scale(1)}
+.profile-post-viewer-close{position:absolute;top:10px;right:10px;z-index:3;margin:0;width:36px;height:36px;border:1px solid #ffffff55;border-radius:50%;background:#070b16cc;color:white;font-size:24px;backdrop-filter:blur(12px)}
+.profile-post-viewer-media{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.profile-post-viewer-media img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;background:#080b12;pointer-events:none;-webkit-user-drag:none}
+.profile-viewer-text{max-width:100%;padding:28px;color:#f5f7ff;text-align:center;font-size:clamp(18px,5vw,30px);font-weight:700;overflow-wrap:anywhere}
+.profile-post-viewer-caption{flex:0 0 auto;max-height:16dvh;overflow-y:auto;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));color:#eef2ff;font-size:14px;line-height:1.5;white-space:pre-wrap;background:#080b12}
+.profile-post-viewer-media.viewer-slide-next{animation:profileViewerNext .2s ease}
+.profile-post-viewer-media.viewer-slide-prev{animation:profileViewerPrev .2s ease}
+@keyframes profileViewerNext{from{opacity:.55;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes profileViewerPrev{from{opacity:.55;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+body.profile-post-view-open{overflow:hidden!important;overscroll-behavior:none!important;touch-action:pan-x}
 @keyframes profileComposerReveal{0%{opacity:0;transform:translateY(14px) scale(.985);filter:blur(5px)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){.profile-grid-image,.profile-post-viewer-card,.profile-post-viewer{transition:none}.profile-grid-tile:active .profile-grid-image{transform:none}}
 
@@ -3345,22 +3352,55 @@ function renderSavedPost(data) {
   refreshPostTimes();
 }
 
-function openProfilePost(data) {
-  const modal = document.getElementById('profilePostViewer');
+let profileViewerPosts = [];
+let profileViewerIndex = 0;
+let profileSwipeStartX = 0;
+let profileSwipeStartY = 0;
+
+function showProfileViewerPost(index, direction) {
+  if (!profileViewerPosts.length) return;
+  profileViewerIndex = (index + profileViewerPosts.length) % profileViewerPosts.length;
+  const data = profileViewerPosts[profileViewerIndex];
   const media = document.getElementById('profilePostViewerMedia');
   const caption = document.getElementById('profilePostViewerCaption');
-  if (!modal || !media || !caption) return;
+  if (!media || !caption) return;
   media.innerHTML = '';
   if (data.photo) {
     const img = document.createElement('img');
     img.src = data.photo;
     img.alt = data.caption || 'Post image';
+    img.draggable = false;
     media.appendChild(img);
+  } else {
+    const text = document.createElement('div');
+    text.className = 'profile-viewer-text';
+    text.textContent = data.caption || 'A moment from 1WORLD';
+    media.appendChild(text);
   }
   caption.textContent = data.caption || '';
+  media.classList.remove('viewer-slide-next','viewer-slide-prev');
+  void media.offsetWidth;
+  if (direction) media.classList.add(direction > 0 ? 'viewer-slide-next' : 'viewer-slide-prev');
+}
+
+function openProfilePost(data) {
+  const modal = document.getElementById('profilePostViewer');
+  if (!modal) return;
+  try {
+    profileViewerPosts = (JSON.parse(localStorage.getItem(POSTS_KEY) || '[]'))
+      .slice().sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+  } catch (e) { profileViewerPosts = [data]; }
+  const found = profileViewerPosts.findIndex(item => item.id === data.id);
+  profileViewerIndex = found >= 0 ? found : 0;
+  showProfileViewerPost(profileViewerIndex);
   modal.classList.add('is-open');
   modal.setAttribute('aria-hidden','false');
   document.body.classList.add('profile-post-view-open');
+}
+
+function changeProfileViewerPost(direction) {
+  if (!profileViewerPosts.length) return;
+  showProfileViewerPost(profileViewerIndex + direction, direction);
 }
 
 function closeProfilePost() {
@@ -3370,6 +3410,46 @@ function closeProfilePost() {
   modal.setAttribute('aria-hidden','true');
   document.body.classList.remove('profile-post-view-open');
 }
+
+(function bindProfilePostSwipe(){
+  const media = document.getElementById('profilePostViewerMedia');
+  if (!media || media.dataset.swipeBound) return;
+  media.dataset.swipeBound = 'true';
+  media.addEventListener('touchstart', function(event) {
+    if (!event.touches || event.touches.length !== 1) return;
+    profileSwipeStartX = event.touches[0].clientX;
+    profileSwipeStartY = event.touches[0].clientY;
+  }, {passive:true});
+  media.addEventListener('touchend', function(event) {
+    if (!event.changedTouches || !event.changedTouches.length) return;
+    const dx = event.changedTouches[0].clientX - profileSwipeStartX;
+    const dy = event.changedTouches[0].clientY - profileSwipeStartY;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      event.preventDefault();
+      changeProfileViewerPost(dx < 0 ? 1 : -1);
+    }
+  }, {passive:false});
+  media.addEventListener('pointerdown', function(event) {
+    if (event.pointerType === 'touch') return;
+    profileSwipeStartX = event.clientX;
+    profileSwipeStartY = event.clientY;
+  });
+  media.addEventListener('pointerup', function(event) {
+    if (event.pointerType === 'touch') return;
+    const dx = event.clientX - profileSwipeStartX;
+    const dy = event.clientY - profileSwipeStartY;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      changeProfileViewerPost(dx < 0 ? 1 : -1);
+    }
+  });
+  document.addEventListener('keydown', function(event) {
+    const modal = document.getElementById('profilePostViewer');
+    if (!modal || !modal.classList.contains('is-open')) return;
+    if (event.key === 'ArrowRight') changeProfileViewerPost(1);
+    if (event.key === 'ArrowLeft') changeProfileViewerPost(-1);
+    if (event.key === 'Escape') closeProfilePost();
+  });
+})();
 function loadSavedPosts() {
   try {
     const posts = JSON.parse(localStorage.getItem(POSTS_KEY)) || [];
