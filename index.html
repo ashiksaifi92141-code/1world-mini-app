@@ -1969,6 +1969,47 @@ nav button.active span{filter:drop-shadow(0 0 7px rgba(176,83,255,.6))}
   .profile-hero-stats small{font-size:8px!important;letter-spacing:.08em}
 }
 
+
+/* PROFILE COVER BANNER UPLOAD */
+.profile-cover-area{
+  position:relative;height:145px;min-height:145px;
+  display:flex;align-items:flex-start;justify-content:flex-end;
+  padding:13px 14px;
+  background:linear-gradient(125deg,#292a32,#353640 52%,#22232b)!important;
+  background-size:cover!important;background-position:center!important;
+  cursor:pointer;overflow:hidden;isolation:isolate;
+  transition:filter .22s ease;
+}
+.profile-cover-area:after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.18));
+  pointer-events:none;
+}
+.profile-cover-area:active{filter:brightness(.88)}
+.profile-cover-prompt{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 11px;border-radius:999px;
+  color:#f4f4f6;background:rgba(12,12,16,.62);
+  border:1px solid rgba(255,255,255,.2);
+  font-size:10px;font-weight:700;letter-spacing:.02em;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:0 3px 12px rgba(0,0,0,.18);
+  transition:opacity .2s ease,transform .2s ease;
+}
+.profile-cover-camera{font-size:13px;line-height:1}
+.profile-cover-remove{
+  position:absolute;top:12px;left:13px;z-index:3;
+  width:27px;height:27px;border-radius:50%;
+  color:#fff;background:rgba(12,12,16,.62);
+  border:1px solid rgba(255,255,255,.22);
+  font-size:19px;line-height:1;backdrop-filter:blur(10px);
+}
+.profile-cover-remove[hidden]{display:none!important}
+.profile-cover-area.has-cover .profile-cover-prompt{opacity:.0;transform:translateY(-4px)}
+.profile-cover-area.has-cover:active .profile-cover-prompt,
+.profile-cover-area.has-cover:focus-visible .profile-cover-prompt{opacity:1;transform:translateY(0)}
+.profile-cover-area:focus-visible{outline:2px solid rgba(255,255,255,.65);outline-offset:-4px}
+
 </style>
 </head>
 <body>
@@ -2149,7 +2190,11 @@ nav button.active span{filter:drop-shadow(0 0 7px rgba(176,83,255,.6))}
 <section id="profile" class="page">
 <div class="profile-screen">
   <div class="profile-hero-shell">
-    <div class="profile-hero-glow"></div>
+    <div class="profile-hero-glow profile-cover-area" id="profileCoverArea" role="button" tabindex="0" aria-label="Upload profile banner" onclick="openBannerPicker()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openBannerPicker()}">
+      <input type="file" id="profileBannerInput" accept="image/*" hidden>
+      <span class="profile-cover-prompt" id="profileCoverPrompt"><span class="profile-cover-camera">＋</span><span>Add cover</span></span>
+      <button type="button" class="profile-cover-remove" id="profileCoverRemove" onclick="event.stopPropagation();removeProfileBanner()" aria-label="Remove cover image" hidden>×</button>
+    </div>
     <div class="profile-hero-card">
       <div class="profile-hero-head">
         <div class="avatar profile-hero-avatar" id="profileAvatar">1W</div>
@@ -2703,12 +2748,83 @@ function removeProfilePhoto() {
 document.getElementById('profilePhotoInput')
   .addEventListener('change', previewProfilePhoto);
 
+function openBannerPicker(){
+  const picker=document.getElementById('profileBannerInput');
+  if(picker) picker.click();
+}
+
+function renderProfileBanner(){
+  const p=getProfile();
+  const area=document.getElementById('profileCoverArea');
+  const prompt=document.getElementById('profileCoverPrompt');
+  const remove=document.getElementById('profileCoverRemove');
+  if(!area) return;
+  if(p.cover){
+    area.style.backgroundImage='linear-gradient(180deg,rgba(0,0,0,.04),rgba(0,0,0,.34)),url("'+p.cover+'")';
+    area.classList.add('has-cover');
+    if(prompt) prompt.innerHTML='<span class="profile-cover-camera">✎</span><span>Change cover</span>';
+    if(remove) remove.hidden=false;
+  }else{
+    area.style.backgroundImage='';
+    area.classList.remove('has-cover');
+    if(prompt) prompt.innerHTML='<span class="profile-cover-camera">＋</span><span>Add cover</span>';
+    if(remove) remove.hidden=true;
+  }
+}
+
+function previewProfileBanner(event){
+  const file=event.target.files&&event.target.files[0];
+  if(!file) return;
+  if(!file.type.startsWith('image/')){alert('Please choose an image.');event.target.value='';return;}
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const image=new Image();
+    image.onload=function(){
+      const maxWidth=1400,maxHeight=560;
+      const scale=Math.min(1,maxWidth/image.width,maxHeight/image.height);
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(image.width*scale));
+      canvas.height=Math.max(1,Math.round(image.height*scale));
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      const cover=canvas.toDataURL('image/jpeg',0.76);
+      try{
+        const profile=getProfile();
+        profile.cover=cover;
+        localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));
+        renderProfileBanner();
+        try{window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success')}catch(e){}
+      }catch(err){
+        alert('This image could not be saved. Please choose a smaller image.');
+      }
+      event.target.value='';
+    };
+    image.onerror=function(){alert('Could not open this image. Please try another one.');event.target.value='';};
+    image.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeProfileBanner(){
+  const profile=getProfile();
+  delete profile.cover;
+  try{
+    localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));
+    renderProfileBanner();
+    const picker=document.getElementById('profileBannerInput');
+    if(picker) picker.value='';
+  }catch(e){alert('Could not remove the banner. Please try again.');}
+}
+
+document.getElementById('profileBannerInput')?.addEventListener('change',previewProfileBanner);
+
 function getProfile(){
   try{return JSON.parse(localStorage.getItem(PROFILE_KEY))||{};}
   catch(e){return {};}
 }
 
 function renderProfile(){
+  renderProfileBanner();
   const p=getProfile();
   document.getElementById('profileName').textContent=p.name||'Welcome to 1WORLD';
   document.getElementById('profileHandle').textContent='@'+(p.username||'yourusername');
