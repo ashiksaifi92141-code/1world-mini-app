@@ -7,7 +7,7 @@ function applyCover(src){if(!cover)return;cover.style.setProperty('background-im
 function applyAvatar(src){
  if(!avatarImg)return;
  avatarImg.hidden=!src;
- if(src){avatarImg.src=src;avatarImg.alt='Profile picture';avatarImg.style.setProperty('display','block','important');avatarImg.style.setProperty('object-fit','contain','important');avatarImg.style.setProperty('object-position','center','important')}
+ if(src){avatarImg.src=src;avatarImg.alt='Profile picture';avatarImg.style.setProperty('display','block','important');avatarImg.style.setProperty('object-fit','cover','important');avatarImg.style.setProperty('object-position','center','important')}
  else{avatarImg.removeAttribute('src')}
  if(avatarFallback)avatarFallback.hidden=!!src;
 }
@@ -72,21 +72,35 @@ async function resizeImage(file,max,quality,square=false){
  if(!img)img=await loadImage(file);
  const iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;
  if(!iw||!ih)throw new Error('Invalid image dimensions');
- let sx=0,sy=0,sw=iw,sh=ih;
- if(square){sw=sh=Math.min(iw,ih);sx=Math.round((iw-sw)/2);sy=Math.round((ih-sh)/2)}
- const scale=Math.min(1,max/Math.max(sw,sh)),w=Math.max(1,Math.round(sw*scale)),h=Math.max(1,Math.round(sh*scale));
- const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
- const ctx=canvas.getContext('2d',{alpha:false});
+ // Avatar: make a square image with the complete original photo inside the
+ // circle-safe center area. A blurred fill avoids empty bars, while the full
+ // photo remains visible instead of being cut off by the circular mask.
+ const side=Math.min(max,700),canvas=document.createElement('canvas');
+ canvas.width=side;canvas.height=side;
+ const ctx=canvas.getContext('2d');
  if(!ctx)throw new Error('Canvas unavailable');
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- ctx.drawImage(img,sx,sy,sw,sh,0,0,w,h);
+ if(square){
+  const scaleBg=Math.max(side/iw,side/ih),bw=iw*scaleBg,bh=ih*scaleBg;
+  ctx.save();ctx.filter='blur(18px) brightness(.72)';
+  ctx.drawImage(img,(side-bw)/2,(side-bh)/2,bw,bh);ctx.restore();
+  // Fit the entire image inside the inscribed square of the avatar circle.
+  const safe=side/Math.sqrt(2),scale=Math.min(safe/iw,safe/ih);
+  const w=iw*scale,h=ih*scale;
+  ctx.drawImage(img,(side-w)/2,(side-h)/2,w,h);
+ }else{
+  const scale=Math.min(1,max/Math.max(iw,ih)),w=iw*scale,h=ih*scale;
+  canvas.width=Math.max(1,Math.round(w));canvas.height=Math.max(1,Math.round(h));
+  const c=canvas.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  c.drawImage(img,0,0,canvas.width,canvas.height);
+ }
  if(img.close)img.close();
  return canvas.toDataURL('image/jpeg',quality);
 }
 async function handle(input,key,max,quality,apply,label){
  const file=input.files?.[0];if(!file)return;
  if(!file.type.startsWith('image/')){alert('Please choose an image file.');input.value='';return}
- try{const data=await resizeImage(file,max,quality,false);try{localStorage.setItem(key,data)}catch{alert('Image is too large to save on this device. Try a smaller image.');return}apply(data)}
+ try{const data=await resizeImage(file,max,quality,label==='avatar');try{localStorage.setItem(key,data)}catch{alert('Image is too large to save on this device. Try a smaller image.');return}apply(data)}
  catch{alert('Could not load this image. Please try another one.')}
  finally{input.value=''}
 }
