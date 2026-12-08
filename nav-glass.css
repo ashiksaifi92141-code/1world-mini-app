@@ -255,3 +255,33 @@
 .bottom-nav .nav-item:hover small{
   color:#fff!important;
 }
+
+
+/* Override the older 3D-nav active tint: keep Home, Inbox and Profile glyphs white.
+   Selection is communicated exclusively by the translucent glass highlight. */
+.bottom-nav .nav-item.active .nav-icon3d,
+.bottom-nav .nav-item:active .nav-icon3d,
+.bottom-nav .nav-item:focus .nav-icon3d,
+.bottom-nav .nav-item:hover .nav-icon3d{
+  color:#fff!important;
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+.bottom-nav .nav-item .nav-icon3d svg,
+.bottom-nav .nav-item.active .nav-icon3d svg,
+.bottom-nav .nav-item:active .nav-icon3d svg,
+.bottom-nav .nav-item:focus .nav-icon3d svg,
+.bottom-nav .nav-item:hover .nav-icon3d svg{
+  fill:none!important;
+  stroke:#fff!important;
+  color:#fff!important;
+}
+.bottom-nav .nav-item .nav-icon3d svg path{
+  fill:none!important;
+  stroke:#fff!important;
+}
+.bottom-nav .nav-item .nav-icon3d .icon-cut{
+  fill:none!important;
+  stroke:#fff!important;
+}
