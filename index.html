@@ -24,7 +24,7 @@
 </head>
 <body>
 <div class="ambient a"></div>
-<header class="topbar glass"><a class="brand"><b>1</b>WORLD</a><div><button id="searchShortcut" aria-label="Search">⌕</button><button id="notificationsBtn" aria-label="Notifications">♧</button><button id="topProfile" aria-label="Profile">A</button></div></header>
+<header class="topbar glass"><a class="brand"><b>1</b>WORLD</a><div><button id="searchShortcut" aria-label="Search">⌕</button><button id="notificationsBtn" aria-label="Notifications">♧</button><button id="topProfile" aria-label="Profile settings" title="Profile settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2v2M12 18.8v2M3.2 12h2m13.6 0h2M5.8 5.8l1.4 1.4m9.6 9.6 1.4 1.4m0-12.4-1.4 1.4m-9.6 9.6-1.4 1.4"/><circle cx="12" cy="12" r="6.3"/><circle cx="12" cy="12" r="2.2"/></svg></button></div></header>
 <div class="layout-shell"><aside class="desktop-sidebar" aria-label="Explore navigation">
 <div class="side-brand">YOUR SPACE</div>
 <button class="side-link active" data-tab="home"><b>⌂</b> Home</button>
@@ -66,11 +66,11 @@
 <div class="profile-cover" id="profileCover" aria-hidden="true"></div>
 <button class="cover-edit" id="editCover" type="button"><span>▧</span> Change cover</button>
 <input id="coverImageInput" type="file" accept="image/*" hidden>
-<div class="profile-top"><small>YOUR PROFILE</small><button id="settingsBtn" aria-label="Settings">⚙</button></div>
-<div class="profile-identity"><div class="profile-avatar" id="profileAvatar"><span>A</span><img id="profileAvatarImage" alt="Profile picture" hidden><button class="avatar-edit" id="editAvatar" type="button" aria-label="Change profile picture">＋</button></div><input id="avatarImageInput" type="file" accept="image/*" hidden><h1 id="profileName">Ashiqq Khan <sup>✓</sup></h1><p id="profileHandle">@ashiqq</p><p id="profileBio">Creating my own little universe. ✦</p><small>⌖ India　 ↗ 1world.me/ashiqq</small></div>
+
+<div class="profile-identity"><div class="profile-avatar" id="profileAvatar"><span>A</span><img id="profileAvatarImage" alt="Profile picture" hidden><button class="avatar-edit" id="editAvatar" type="button" aria-label="Change profile picture">＋</button></div><input id="avatarImageInput" type="file" accept="image/*" hidden><h1 id="profileName">Ashiqq Khan <sup>✓</sup></h1><p id="profileHandle">@ashiqq</p><p id="profileBio">Creating my own little universe. ✦</p><small id="profileExternal">⌖ India　 ↗ 1world.me/ashiqq</small></div>
 <div class="stats"><div><b id="postCount">3</b><small>Posts</small></div><div><b>1.2k</b><small>Followers</small></div><div><b>384</b><small>Following</small></div></div>
 </div>
-<div class="profile-actions"><button id="editProfile">Edit profile</button><button id="shareProfile">Share profile ↗</button></div>
+
 <div class="section-head"><h2>Your posts</h2><small>Posts　 Reels　 Saved</small></div><div class="profile-grid" id="profileGrid"></div>
 <div class="note glass"><small>CREATOR STUDIO</small><h3>Build your community</h3><p>Insights, subscriptions and creator tools.</p><button id="creatorStudio">Open studio ↗</button></div>
 </section>
