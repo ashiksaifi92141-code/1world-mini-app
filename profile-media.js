@@ -6,6 +6,34 @@ const COVER_KEY='1world_profile_cover_v1',AVATAR_KEY='1world_profile_avatar_v1';
 function applyCover(src){if(!cover)return;cover.style.setProperty('background-image',src?'url("'+src+'")':'linear-gradient(180deg,#171d2b 0%,#11131b 58%,#101116 100%)','important');cover.classList.toggle('has-image',!!src)}
 function applyAvatar(src){if(!avatarImg)return;avatarImg.src=src||'';avatarImg.hidden=!src;if(avatarFallback)avatarFallback.hidden=!!src}
 try{applyCover(localStorage.getItem(COVER_KEY));applyAvatar(localStorage.getItem(AVATAR_KEY))}catch{}
+let coverPreview=null;
+function closeCoverPreview(){if(!coverPreview)return;coverPreview.remove();coverPreview=null;document.removeEventListener('keydown',coverPreviewKey)}
+function coverPreviewKey(e){if(e.key==='Escape')closeCoverPreview()}
+function showCoverPreview(){
+ let src='';try{src=localStorage.getItem(COVER_KEY)||''}catch{}
+ if(!src)return;
+ closeCoverPreview();
+ coverPreview=document.createElement('div');
+ coverPreview.className='cover-image-viewer';
+ coverPreview.innerHTML='<button type="button" class="cover-image-close" aria-label="Close image">×</button><img class="cover-image-full" alt="Cover image preview">';
+ coverPreview.querySelector('img').src=src;
+ Object.assign(coverPreview.style,{position:'fixed',inset:'0',zIndex:'99999',display:'flex',alignItems:'center',justifyContent:'center',padding:'24px',background:'rgba(0,0,0,.94)',backdropFilter:'blur(18px)',WebkitBackdropFilter:'blur(18px)'});
+ const image=coverPreview.querySelector('img');
+ Object.assign(image.style,{display:'block',maxWidth:'100%',maxHeight:'88dvh',width:'auto',height:'auto',objectFit:'contain',borderRadius:'12px',boxShadow:'0 18px 60px rgba(0,0,0,.5)'});
+ const closeBtn=coverPreview.querySelector('button');
+ Object.assign(closeBtn.style,{position:'absolute',top:'max(18px,env(safe-area-inset-top))',right:'18px',width:'42px',height:'42px',borderRadius:'50%',border:'1px solid rgba(255,255,255,.28)',background:'rgba(255,255,255,.12)',color:'#fff',fontSize:'30px',lineHeight:'1',cursor:'pointer'});
+ closeBtn.addEventListener('click',closeCoverPreview);
+ coverPreview.addEventListener('click',e=>{if(e.target===coverPreview)closeCoverPreview()});
+ document.body.appendChild(coverPreview);
+ document.addEventListener('keydown',coverPreviewKey);
+}
+if(cover){
+ cover.style.setProperty('pointer-events','auto','important');
+ cover.style.setProperty('cursor','zoom-in','important');
+ cover.setAttribute('role','button');
+ cover.setAttribute('aria-label','View cover image');
+ cover.addEventListener('click',showCoverPreview);
+}
 function openPicker(input){if(!input)return;input.removeAttribute('hidden');input.style.cssText='position:fixed!important;left:-10000px!important;width:1px!important;height:1px!important;opacity:0!important;';try{input.click()}catch(e){console.error('Image picker could not open',e)}}
 const coverBtnEl=$('#editCover'),avatarBtnEl=$('#editAvatar');
 coverBtnEl?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openPicker(coverInput)});
