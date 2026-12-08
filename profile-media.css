@@ -214,3 +214,8 @@
 /* Give the profile cover container a little more vertical breathing room. */
 #page-profile .profile-hero{padding-bottom:52px!important}
 @media(max-width:700px){#page-profile .profile-hero{padding-bottom:58px!important}}
+
+/* Remove the excess blank strip between the app header and the profile cover. */
+#page-profile.page{padding-top:0!important;margin-top:-44px!important}
+#page-profile .profile-hero{margin-top:0!important}
+@media(max-width:700px){#page-profile.page{padding-top:0!important;margin-top:-44px!important}}
