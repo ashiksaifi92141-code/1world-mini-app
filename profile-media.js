@@ -157,19 +157,20 @@ async function openAvatarCrop(file){
   const s=stageSize();
   base=Math.max(s/iw,s/ih);
   drawW=iw*base*factor;drawH=ih*base*factor;
-  const minX=Math.min(0,s-drawW),maxX=0,minY=Math.min(0,s-drawH),maxY=0;
-  dx=Math.max(minX,Math.min(maxX,dx));dy=Math.max(minY,Math.min(maxY,dy));
+  dx=drawW<=s?0:Math.max(-(drawW-s)/2,Math.min((drawW-s)/2,dx));
+  dy=drawH<=s?0:Math.max(-(drawH-s)/2,Math.min((drawH-s)/2,dy));
  }
  function render(){
   const s=stageSize();geometry();
   ctx.clearRect(0,0,SIZE,SIZE);
   const bg=ctx.createLinearGradient(0,0,SIZE,SIZE);bg.addColorStop(0,'#202b43');bg.addColorStop(1,'#101522');ctx.fillStyle=bg;ctx.fillRect(0,0,SIZE,SIZE);
   const scale=SIZE/s;
-  ctx.drawImage(source,0,0,iw,ih,dx*scale,dy*scale,drawW*scale,drawH*scale);
+  const left=(s-drawW)/2+dx,top=(s-drawH)/2+dy;
+  ctx.drawImage(source,0,0,iw,ih,left*scale,top*scale,drawW*scale,drawH*scale);
  }
  function resizeAndRender(){render()}
  render();
- zoom.addEventListener('input',()=>{const previous=factor;factor=Number(zoom.value);const s=stageSize();const cx=s/2,cy=s/2;dx=cx-(cx-dx)*(factor/previous);dy=cy-(cy-dy)*(factor/previous);render()});
+ zoom.addEventListener('input',()=>{const previous=factor;factor=Number(zoom.value);dx*=factor/previous;dy*=factor/previous;render()});
  stage.addEventListener('pointerdown',e=>{e.preventDefault();drag={x:e.clientX,y:e.clientY,dx,dy};try{stage.setPointerCapture(e.pointerId)}catch{}});
  stage.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();const s=stageSize();dx=drag.dx+(e.clientX-drag.x);dy=drag.dy+(e.clientY-drag.y);render()});
  const stop=()=>{drag=null};stage.addEventListener('pointerup',stop);stage.addEventListener('pointercancel',stop);stage.addEventListener('lostpointercapture',stop);
