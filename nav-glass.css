@@ -158,3 +158,37 @@
  .bottom-nav .nav-item b svg{width:28px!important;height:28px!important}
  .bottom-nav .nav-item.live-nav b{width:40px!important;height:40px!important;flex-basis:40px!important}
 }
+
+
+/* Final mobile dock override: floating capsule with all four corners rounded */
+@media(max-width:700px){
+  .bottom-nav{
+    position:fixed!important;
+    left:12px!important;
+    right:12px!important;
+    bottom:calc(10px + env(safe-area-inset-bottom))!important;
+    width:auto!important;
+    height:76px!important;
+    min-height:76px!important;
+    margin:0!important;
+    padding:7px 10px!important;
+    box-sizing:border-box!important;
+    border-radius:25px!important;
+    overflow:hidden!important;
+    background:linear-gradient(145deg,rgba(25,28,36,.82),rgba(5,7,12,.76))!important;
+    background-color:rgba(8,10,15,.78)!important;
+    border:1px solid rgba(255,255,255,.20)!important;
+    -webkit-backdrop-filter:blur(26px) saturate(165%)!important;
+    backdrop-filter:blur(26px) saturate(165%)!important;
+    box-shadow:0 10px 30px rgba(0,0,0,.48),0 2px 8px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(255,255,255,.04)!important;
+  }
+  .bottom-nav::before{
+    content:""!important;
+    position:absolute!important;
+    inset:0!important;
+    border-radius:inherit!important;
+    pointer-events:none!important;
+    background:linear-gradient(120deg,rgba(255,255,255,.075),transparent 42%,rgba(151,174,235,.05))!important;
+  }
+  .bottom-nav .nav-item{height:60px!important;min-height:60px!important}
+}
