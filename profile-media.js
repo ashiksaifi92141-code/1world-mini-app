@@ -7,7 +7,7 @@ function applyCover(src){if(!cover)return;cover.style.setProperty('background-im
 function applyAvatar(src){
  if(!avatarImg)return;
  avatarImg.hidden=!src;
- if(src){avatarImg.src=src;avatarImg.alt='Profile picture';avatarImg.style.setProperty('display','block','important');avatarImg.style.setProperty('object-fit','cover','important');avatarImg.style.setProperty('object-position','center','important')}
+ if(src){avatarImg.src=src;avatarImg.alt='Profile picture';avatarImg.style.setProperty('display','block','important');avatarImg.style.setProperty('object-fit','contain','important');avatarImg.style.setProperty('object-position','center','important')}
  else{avatarImg.removeAttribute('src')}
  if(avatarFallback)avatarFallback.hidden=!!src;
 }
@@ -86,7 +86,7 @@ async function resizeImage(file,max,quality,square=false){
 async function handle(input,key,max,quality,apply,label){
  const file=input.files?.[0];if(!file)return;
  if(!file.type.startsWith('image/')){alert('Please choose an image file.');input.value='';return}
- try{const data=await resizeImage(file,max,quality,label==='avatar');try{localStorage.setItem(key,data)}catch{alert('Image is too large to save on this device. Try a smaller image.');return}apply(data)}
+ try{const data=await resizeImage(file,max,quality,false);try{localStorage.setItem(key,data)}catch{alert('Image is too large to save on this device. Try a smaller image.');return}apply(data)}
  catch{alert('Could not load this image. Please try another one.')}
  finally{input.value=''}
 }
