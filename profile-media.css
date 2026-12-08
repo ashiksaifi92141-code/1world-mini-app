@@ -203,3 +203,6 @@
 }
 
 #page-profile .profile-hero>.profile-follow-button{position:relative!important;z-index:3!important}
+
+/* One shared image: hide the separate avatar edit affordance. */
+#page-profile .avatar-edit{display:none!important}
