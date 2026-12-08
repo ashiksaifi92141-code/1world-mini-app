@@ -2541,6 +2541,25 @@ header{align-items:center!important}
  .profile-follow-button,.profile-message-button{transition:none!important}
 }
 
+
+/* 1WORLD LANGUAGE PICKER */
+.language-picker-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:flex-end;justify-content:center;padding:18px;background:rgba(0,0,0,.62);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.language-picker-overlay.is-open{display:flex;animation:languageFadeIn .2s ease both}
+.language-picker-sheet{width:100%;max-width:520px;max-height:min(78dvh,680px);overflow:auto;padding:22px 18px calc(20px + env(safe-area-inset-bottom));border:1px solid rgba(255,255,255,.12);border-radius:26px;background:linear-gradient(155deg,#211b2b,#111117 75%);box-shadow:0 24px 80px rgba(0,0,0,.5);animation:languageSheetIn .32s cubic-bezier(.2,.8,.2,1) both}
+.language-picker-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.language-picker-head h3{font-size:21px;font-weight:800;color:#fff}
+.language-picker-subtitle{font-size:12px;color:#a4a1af;margin-bottom:17px}
+.language-picker-close{width:36px;height:36px;border:1px solid rgba(255,255,255,.12);border-radius:50%;background:rgba(255,255,255,.06);color:#fff;font-size:22px}
+.language-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 13px;margin:5px 0;border:1px solid rgba(255,255,255,.075);border-radius:14px;background:rgba(255,255,255,.035);color:#f4f1fa;text-align:left;font:600 14px inherit;transition:background .2s,border-color .2s,transform .2s}
+.language-option:active{transform:scale(.985)}
+.language-option.selected{border-color:rgba(180,103,255,.55);background:rgba(157,70,235,.16)}
+.language-option small{display:block;margin-top:3px;color:#a4a1af;font-size:11px;font-weight:500}
+.language-option .language-check{color:#c58aff;font-size:18px;opacity:0}
+.language-option.selected .language-check{opacity:1}
+@keyframes languageFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes languageSheetIn{from{opacity:0;transform:translateY(24px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.language-picker-overlay,.language-picker-sheet{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -2787,7 +2806,7 @@ header{align-items:center!important}
     <div class="profile-settings-heading profile-settings-heading-spaced"><span>WE'RE LISTENING</span><b>More</b></div>
     <div class="profile-settings-card">
       <button class="profile-setting-row" onclick="profileAction('Feedback')"><span class="profile-setting-icon">▤</span><span>Feedback</span><i>›</i></button>
-      <button class="profile-setting-row" onclick="profileAction('Language')"><span class="profile-setting-icon">文</span><span>Language <small class="setting-value">English</small></span><i>›</i></button>
+      <button class="profile-setting-row" type="button" onclick="openLanguagePicker()"><span class="profile-setting-icon">文</span><span>Language <small class="setting-value" id="selectedLanguageLabel">English</small></span><i>›</i></button>
     </div>
   </div>
 </div>
@@ -3577,5 +3596,66 @@ function toggleProfileFollow(){
 }
 document.addEventListener('DOMContentLoaded',syncProfileFollowUI);
 </script>
+
+<div class="language-picker-overlay" id="languagePicker" aria-hidden="true" onclick="if(event.target===this)closeLanguagePicker()">
+  <div class="language-picker-sheet" role="dialog" aria-modal="true" aria-labelledby="languagePickerTitle">
+    <div class="language-picker-head"><h3 id="languagePickerTitle">App language</h3><button class="language-picker-close" type="button" onclick="closeLanguagePicker()" aria-label="Close">×</button></div>
+    <p class="language-picker-subtitle">Choose the language you want to use on 1WORLD.</p>
+    <div id="languageOptions"></div>
+  </div>
+</div>
+<script>
+const LANGUAGE_KEY='1world_language_v1';
+const SUPPORTED_LANGUAGES=[
+ {code:'en',name:'English',native:'English'},
+ {code:'hi',name:'Hindi',native:'हिन्दी'},
+ {code:'es',name:'Spanish',native:'Español'},
+ {code:'fr',name:'French',native:'Français'},
+ {code:'ar',name:'Arabic',native:'العربية'},
+ {code:'bn',name:'Bengali',native:'বাংলা'},
+ {code:'pt',name:'Portuguese',native:'Português'},
+ {code:'ru',name:'Russian',native:'Русский'},
+ {code:'zh',name:'Chinese',native:'中文'},
+ {code:'ja',name:'Japanese',native:'日本語'}
+];
+function getSelectedLanguage(){
+ try{const saved=localStorage.getItem(LANGUAGE_KEY)||'en';return SUPPORTED_LANGUAGES.some(item=>item.code===saved)?saved:'en';}
+ catch(e){return 'en';}
+}
+function renderLanguagePicker(){
+ const selected=getSelectedLanguage(),list=document.getElementById('languageOptions');
+ if(!list)return;
+ list.replaceChildren();
+ SUPPORTED_LANGUAGES.forEach(language=>{
+  const button=document.createElement('button');
+  button.type='button';button.className='language-option'+(language.code===selected?' selected':'');
+  button.setAttribute('aria-pressed',String(language.code===selected));
+  const copy=document.createElement('span'),strong=document.createElement('strong'),small=document.createElement('small'),check=document.createElement('span');
+  strong.textContent=language.native;small.textContent=language.name;copy.append(strong,small);
+  check.className='language-check';check.textContent='✓';
+  button.append(copy,check);button.addEventListener('click',()=>selectAppLanguage(language.code));list.appendChild(button);
+ });
+ const label=document.getElementById('selectedLanguageLabel');
+ if(label)label.textContent=SUPPORTED_LANGUAGES.find(item=>item.code===selected)?.name||'English';
+}
+function openLanguagePicker(){
+ renderLanguagePicker();const picker=document.getElementById('languagePicker');if(!picker)return;
+ picker.classList.add('is-open');picker.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+ try{window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light')}catch(e){}
+}
+function closeLanguagePicker(){
+ const picker=document.getElementById('languagePicker');if(!picker)return;
+ picker.classList.remove('is-open');picker.setAttribute('aria-hidden','true');document.body.style.overflow='';
+}
+function selectAppLanguage(code){
+ if(!SUPPORTED_LANGUAGES.some(item=>item.code===code))return;
+ try{localStorage.setItem(LANGUAGE_KEY,code)}catch(e){alert('Could not save your language. Please try again.');return;}
+ renderLanguagePicker();try{window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success')}catch(e){}
+ closeLanguagePicker();
+}
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeLanguagePicker()});
+renderLanguagePicker();
+</script>
+
 </body>
 </html>
