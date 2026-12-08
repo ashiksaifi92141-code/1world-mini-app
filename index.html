@@ -1907,6 +1907,68 @@ nav button.active span{filter:drop-shadow(0 0 7px rgba(176,83,255,.6))}
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 
+
+/* PROFILE — QUIET MONOCHROME FINISH */
+.profile-hero-glow{
+  background:linear-gradient(120deg,#24252d,#30313a 52%,#20212a)!important;
+  filter:none!important;opacity:.96;
+}
+.profile-hero-card{
+  background:linear-gradient(155deg,#191a20,#111217 78%)!important;
+  border:1px solid rgba(255,255,255,.09)!important;
+  box-shadow:0 16px 38px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.045)!important;
+}
+.profile-hero-avatar{
+  border-color:#191a20!important;
+  box-shadow:0 0 0 1px rgba(255,255,255,.16),0 8px 20px rgba(0,0,0,.35)!important;
+}
+.profile-hero-stats{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:0!important;margin:22px 0 0!important;padding:15px 0 4px!important;
+  border-top:1px solid rgba(255,255,255,.09)!important;
+}
+.profile-hero-stats>div{
+  display:flex!important;flex-direction:column;align-items:center;gap:5px!important;
+  padding:5px 2px;background:transparent!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;
+}
+.profile-hero-stats>div+div{border-left:1px solid rgba(255,255,255,.09)!important}
+.profile-hero-stats b{
+  color:#f5f5f7!important;font-size:23px!important;font-weight:800;
+  letter-spacing:-.04em;font-family:var(--font-display,"Outfit",sans-serif)!important;
+}
+.profile-hero-stats small{
+  color:#92939d!important;font-size:9px!important;font-weight:700;letter-spacing:.11em;
+}
+.profile-hero-actions{
+  display:flex!important;flex-direction:column!important;gap:10px!important;
+  margin-top:17px!important;
+}
+.profile-edit-cta{
+  width:100%!important;min-height:52px;border-radius:15px!important;
+  background:#292630!important;color:#f7f5fa!important;
+  border:1px solid rgba(255,255,255,.13)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important;
+  font-size:14px!important;font-weight:700!important;
+}
+.profile-secondary-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.profile-secondary-actions .profile-icon-cta{
+  width:100%!important;height:42px!important;border-radius:13px!important;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  background:#202127!important;color:#c9c9d0!important;
+  border:1px solid rgba(255,255,255,.08)!important;font-size:15px!important;
+}
+.profile-secondary-actions .profile-icon-cta span{
+  background:none!important;color:#c9c9d0!important;font-size:11px;font-weight:600;
+}
+.profile-edit-cta:active,.profile-secondary-actions .profile-icon-cta:active{
+  transform:scale(.98);background:#34323c!important;
+}
+@media(max-width:380px){
+  .profile-hero-stats b{font-size:21px!important}
+  .profile-hero-stats small{font-size:8px!important;letter-spacing:.08em}
+}
+
 </style>
 </head>
 <body>
@@ -2103,15 +2165,17 @@ nav button.active span{filter:drop-shadow(0 0 7px rgba(176,83,255,.6))}
       </div>
       <p id="profileBio" class="profile-hero-bio">Your global identity starts here.</p>
       <p id="profileLocation" class="profile-hero-location"></p>
+      <div class="stats profile-hero-stats" aria-label="Profile statistics">
+        <div><b id="profilePostCount">0</b><small>POSTS</small></div>
+        <div><b>0</b><small>FOLLOWERS</small></div>
+        <div><b>0</b><small>FOLLOWING</small></div>
+      </div>
       <div class="profile-hero-actions">
         <button class="profile-edit-cta" onclick="openProfileEditor()">✎ &nbsp; Edit profile</button>
-        <button class="profile-icon-cta" onclick="profileAction('Share profile')" aria-label="Share profile">↗</button>
-        <button class="profile-icon-cta" onclick="profileAction('Profile link')" aria-label="Profile link">⌁</button>
-      </div>
-      <div class="stats profile-hero-stats">
-        <div><b id="profilePostCount">0</b><small>Posts</small></div>
-        <div><b>0</b><small>Followers</small></div>
-        <div><b>0</b><small>Following</small></div>
+        <div class="profile-secondary-actions">
+          <button class="profile-icon-cta" onclick="profileAction('Share profile')" aria-label="Share profile">↗ <span>Share</span></button>
+          <button class="profile-icon-cta" onclick="profileAction('Profile link')" aria-label="Profile link">⌁ <span>Link</span></button>
+        </div>
       </div>
     </div>
   </div>
