@@ -15,13 +15,59 @@
 <body>
 <div class="ambient a"></div>
 <header class="topbar glass"><a class="brand"><b>1</b>WORLD</a><div><button id="searchShortcut" aria-label="Search">⌕</button><button id="notificationsBtn" aria-label="Notifications">♧</button><button id="topProfile" aria-label="Profile">A</button></div></header>
+<aside class="desktop-sidebar" aria-label="Explore navigation">
+<div class="side-brand">YOUR SPACE</div>
+<button class="side-link active" data-tab="home"><b>⌂</b> Home</button>
+<button class="side-link" data-tab="discover"><b>⌕</b> Discover</button>
+<button class="side-link" data-tab="live"><b>◉</b> Live rooms</button>
+<button class="side-link" data-tab="inbox"><b>▤</b> Messages</button>
+<button class="side-link" data-tab="profile"><b>◉</b> My profile</button>
+<div class="side-divider"></div><div class="side-brand">YOUR COMMUNITY</div>
+<button class="side-link" data-goto="discover"><b>♧</b> Following</button>
+<button class="side-link" data-goto="discover"><b>✦</b> Trending topics</button>
+<button class="side-link" data-goto="live"><b>◷</b> Live now</button>
+<div class="side-live"><i></i> Live community · Safe space</div>
+</aside>
 <main class="app-shell">
-<section class="page active" id="page-home"><header class="heading"><div><small>YOUR WORLD, TODAY</small><h1>Your world<span>.</span></h1><p>A little closer, wherever you are.</p></div><button class="round" id="newPostShortcut" aria-label="Create post">＋</button></header><div class="section-head"><h2>Moments</h2><button data-goto="discover">See all</button></div><div class="stories" id="stories"></div><div class="composer glass"><div class="composer-row"><i class="avatar">A</i><button id="openComposer">Share a moment with your world…</button></div><div class="composer-tools"><button data-compose>▧ Photo</button><button data-compose>▷ Reel</button><button data-compose>☼ Mood</button></div></div><div class="section-head"><h2>For you</h2><small>✧ Recommended</small></div><div id="feed" class="feed"></div></section>
-<section class="page" id="page-discover"><header class="heading"><div><small>FIND YOUR PEOPLE</small><h1>Discover<span>.</span></h1><p>Ideas, creators and places worth finding.</p></div></header><label class="search glass">⌕ <input id="discoverSearch" placeholder="Search people, topics, hashtags"></label><div class="section-head"><h2>Trending now</h2></div><div id="trends" class="trends"></div><div class="section-head"><h2>Creators to know</h2></div><div id="creators" class="creators"></div><div class="section-head"><h2>Explore the world</h2></div><div id="exploreGrid" class="explore"></div></section>
-<section class="page" id="page-live"><header class="heading"><div><small>RIGHT HERE, RIGHT NOW</small><h1>Go live<span>.</span></h1><p>Real conversations happen in real time.</p></div></header><div class="live-hero"><div class="orbit"></div><small>● LIVE STAGE</small><div class="live-icon">◉</div><h2>Your moment.<br>Everyone invited.</h2><p>Start a live room, bring a co-host and meet your community.</p><button class="gradient" id="startLive">＋ Start a live</button></div><div class="section-head"><h2>Happening now</h2><small>0 rooms</small></div><div id="liveRooms"></div><div class="note glass">✦ Live streaming requires secure LiveKit setup.</div></section>
-<section class="page" id="page-inbox"><header class="heading"><div><small>YOUR CORNER OF THE WORLD</small><h1>Inbox<span>.</span></h1><p>Good conversations start here.</p></div><button class="round" id="newMessage" aria-label="New message">＋</button></header><div class="inbox-tabs"><button class="selected">Messages</button><button>Requests</button><button>Groups</button></div><label class="search glass">⌕ <input id="messageSearch" placeholder="Search conversations"></label><div id="conversations"></div></section>
-<section class="page" id="page-profile"><div class="profile-top"><small>YOUR SPACE</small><button id="settingsBtn" aria-label="Settings">⚙</button></div><div class="profile-identity"><div class="profile-avatar">A</div><h1 id="profileName">Ashiqq Khan <sup>✓</sup></h1><p id="profileHandle">@ashiqq</p><p id="profileBio">Creating my own little universe. ✦</p><small>⌖ India　 ↗ 1world.me/ashiqq</small></div><div class="stats"><div><b id="postCount">3</b><small>Posts</small></div><div><b>1.2k</b><small>Followers</small></div><div><b>384</b><small>Following</small></div></div><div class="profile-actions"><button id="editProfile">Edit profile</button><button id="shareProfile">Share profile ↗</button></div><div class="section-head"><h2>Posts</h2><small>Reels　 Saved</small></div><div class="profile-grid" id="profileGrid"></div><div class="note glass"><small>CREATOR STUDIO</small><h3>Grow your world</h3><p>Subscriptions, insights and earnings.</p><button id="creatorStudio">Open studio ↗</button></div></section>
+<section class="page active" id="page-home">
+<header class="heading"><div><small>WELCOME TO 1WORLD</small><h1>Explore your world<span>.</span></h1><p>Creators, conversations and communities—all in one place.</p></div><button class="round" id="newPostShortcut" aria-label="Create post">＋</button></header>
+<div class="section-head"><h2>Stories</h2><button data-goto="discover">View all ↗</button></div><div class="stories" id="stories"></div>
+<div class="composer glass"><div class="composer-row"><i class="avatar">A</i><button id="openComposer">Share something with the community…</button></div><div class="composer-tools"><button data-compose>▧ Photo</button><button data-compose>▷ Reel</button><button data-compose>☼ Update</button></div></div>
+<div class="section-head"><h2>Recommended for you</h2><small>Picked for your interests</small></div><div id="feed" class="feed"></div>
+</section>
+<section class="page" id="page-discover">
+<header class="heading"><div><small>FIND YOUR NEXT FAVOURITE</small><h1>Discover<span>.</span></h1><p>Explore creators, interests and new communities.</p></div></header>
+<label class="search glass">⌕ <input id="discoverSearch" placeholder="Search creators, topics or interests"></label>
+<div class="section-head"><h2>Popular topics</h2><small>Explore what's moving</small></div><div id="trends" class="trends"></div>
+<div class="section-head"><h2>Creators you may like</h2><button data-goto="profile">See all ↗</button></div><div id="creators" class="creators"></div>
+<div class="section-head"><h2>Explore by interest</h2></div><div id="exploreGrid" class="explore"></div>
+</section>
+<section class="page" id="page-live">
+<header class="heading"><div><small>HAPPENING RIGHT NOW</small><h1>Live<span>.</span></h1><p>Join real-time conversations and meet your community.</p></div></header>
+<div class="live-hero"><div class="orbit"></div><small>● 1WORLD LIVE</small><div class="live-icon">◉</div><h2>Your community.<br>Your moment.</h2><p>Host a conversation, invite a co-host and connect with people around the world.</p><button class="gradient" id="startLive">＋ Start a live room</button></div>
+<div class="section-head"><h2>Live directory</h2><small>Public rooms</small></div><div id="liveRooms"></div><div class="note glass">Live broadcasts become available after secure streaming services are configured.</div>
+</section>
+<section class="page" id="page-inbox">
+<header class="heading"><div><small>STAY CONNECTED</small><h1>Messages<span>.</span></h1><p>Your conversations, all in one place.</p></div><button class="round" id="newMessage" aria-label="New message">＋</button></header>
+<div class="inbox-tabs"><button class="selected">Messages</button><button>Requests</button><button>Groups</button></div><label class="search glass">⌕ <input id="messageSearch" placeholder="Search conversations"></label><div id="conversations"></div>
+</section>
+<section class="page" id="page-profile">
+<div class="profile-top"><small>YOUR PROFILE</small><button id="settingsBtn" aria-label="Settings">⚙</button></div>
+<div class="profile-identity"><div class="profile-avatar">A</div><h1 id="profileName">Ashiqq Khan <sup>✓</sup></h1><p id="profileHandle">@ashiqq</p><p id="profileBio">Creating my own little universe. ✦</p><small>⌖ India　 ↗ 1world.me/ashiqq</small></div>
+<div class="stats"><div><b id="postCount">3</b><small>Posts</small></div><div><b>1.2k</b><small>Followers</small></div><div><b>384</b><small>Following</small></div></div>
+<div class="profile-actions"><button id="editProfile">Edit profile</button><button id="shareProfile">Share profile ↗</button></div>
+<div class="section-head"><h2>Your posts</h2><small>Posts　 Reels　 Saved</small></div><div class="profile-grid" id="profileGrid"></div>
+<div class="note glass"><small>CREATOR STUDIO</small><h3>Build your community</h3><p>Insights, subscriptions and creator tools.</p><button id="creatorStudio">Open studio ↗</button></div>
+</section>
 </main>
+<aside class="right-rail" aria-label="Community suggestions">
+<div class="rail-block"><h3>People to discover</h3>
+<div class="rail-person"><div class="face">M</div><div><b>Maya Kapoor</b><small>Design · Lifestyle</small></div><button data-follow="@mayak">Follow</button></div>
+<div class="rail-person"><div class="face">N</div><div><b>Noor Ali</b><small>Travel · Photography</small></div><button data-follow="@noor.a">Follow</button></div>
+<div class="rail-person"><div class="face">L</div><div><b>Leo Martin</b><small>Music · Culture</small></div><button data-follow="@leom">Follow</button></div>
+</div>
+<div class="rail-block"><h3>Community guidelines</h3><p style="font-size:11px;line-height:1.65;color:#a1a5b1;margin:0">A respectful, creative and adult-content-free space. Be kind, stay safe and report harmful content.</p></div>
+</aside>
 <nav class="bottom-nav glass" aria-label="Main navigation"><button class="nav-item active" data-tab="home"><b>⌂</b><small>Home</small></button><button class="nav-item" data-tab="discover"><b>⌕</b><small>Discover</small></button><button class="nav-item live-nav" data-tab="live"><b>◉</b><small>Live</small></button><button class="nav-item" data-tab="inbox"><b>▤</b><small>Inbox</small></button><button class="nav-item" data-tab="profile"><b>◉</b><small>Profile</small></button></nav>
 <div id="toast" class="toast" role="status" aria-live="polite"></div><div class="modal-backdrop" id="modalBackdrop"><section class="modal glass" role="dialog" aria-modal="true"><div class="handle"></div><div id="modalContent"></div></section></div>
 <script src="config.js"></script><script src="app.js"></script>\n<script src="live-experience.js"></script>
