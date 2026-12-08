@@ -3053,6 +3053,53 @@ button:focus-visible{outline:2px solid var(--w-blue-strong)!important;outline-of
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
 
+<style id="creator-screen-polish">
+/* CREATOR_SCREEN_ALIGNMENT_PASS_02 */
+:root{--creator-gutter:20px;--creator-stroke:#26364a}
+.creator-page{box-sizing:border-box;width:100%;max-width:640px;padding:30px var(--creator-gutter) calc(116px + env(safe-area-inset-bottom))!important;margin:0 auto!important}
+.creator-page *{box-sizing:border-box}
+.creator-page-head{width:100%;min-height:104px;margin:0 0 24px!important;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:18px}
+.creator-page-head>div{min-width:0}
+.creator-eyebrow{display:block;font-size:10px!important;line-height:1.3;letter-spacing:.19em!important;color:#a5b5c8!important}
+.creator-page-head h2{font-size:clamp(30px,8vw,38px)!important;line-height:1.04!important;letter-spacing:-.065em!important;margin:12px 0 8px!important;font-weight:760!important}
+.creator-page-head p{font-size:14px!important;line-height:1.5!important;color:#98a7ba!important;margin:0!important}
+.live-status-dot{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;margin-top:2px;padding:9px 12px!important;border:1px solid #c16e7540!important;border-radius:999px;background:#a9434c0c;font-size:10px!important;letter-spacing:.13em}
+.live-status-dot:before{display:none!important}.live-status-dot i{width:7px;height:7px;border-radius:50%;background:#df777d;box-shadow:0 0 0 4px #df777d18}
+.creator-live-empty{min-height:clamp(310px,48vh,440px)!important;width:100%;padding:36px 22px!important;border-top:1px solid var(--creator-stroke)!important;border-bottom:1px solid var(--creator-stroke)!important;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+.live-empty-icon{width:76px;height:76px;border-radius:22px;border:1px solid #8caddb36;background:linear-gradient(145deg,#192a40,#111d2d);display:grid;place-items:center;margin-bottom:25px}
+.live-empty-icon svg{width:39px;height:39px;fill:none;stroke:#91b8f3;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.creator-live-empty h3,.creator-inbox-empty h3{font-size:19px!important;line-height:1.25!important;letter-spacing:-.04em!important;font-weight:720!important;margin:0 0 10px!important}
+.creator-live-empty p,.creator-inbox-empty p{font-size:13px!important;line-height:1.65!important;color:#98a7ba!important;max-width:290px!important;margin:0!important}
+.creator-primary{min-height:54px!important;width:100%;margin:18px 0 0!important;padding:0 18px!important;border-radius:13px!important;background:#d4dfeb!important;color:#101925!important;font-size:13px!important}
+.creator-icon-button{width:46px!important;height:46px!important;border:1px solid var(--creator-stroke)!important;border-radius:14px!important;background:#111b29!important;display:grid!important;place-items:center!important;color:#dbe6f3!important}
+.creator-icon-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.creator-inbox-search{height:54px!important;width:100%;display:flex!important;align-items:center!important;gap:12px!important;padding:0 16px!important;border:1px solid var(--creator-stroke)!important;border-radius:13px!important;background:#101a28!important;color:#91a6bf!important}
+.creator-inbox-search svg{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.creator-inbox-search input{min-width:0!important;width:100%!important;height:100%!important;padding:0!important;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;font-size:13px!important;color:#eaf0f7!important}
+.creator-inbox-search input:focus{outline:0!important;border:0!important}
+.creator-inbox-empty{min-height:clamp(300px,44vh,400px)!important;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 20px!important}
+.inbox-mark{width:76px!important;height:76px!important;border-radius:22px!important;border:1px solid #8caddb36!important;background:linear-gradient(145deg,#192a40,#111d2d)!important;display:grid!important;place-items:center!important;margin:0 0 24px!important;color:#a9c7f3!important}
+.inbox-mark svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.creator-inbox-empty button{display:inline-flex;align-items:center;gap:10px;margin-top:22px!important;padding:11px 0!important;border:0!important;border-bottom:1px solid #718caf!important;color:#c8d9ed!important;font-size:12px!important;font-weight:750!important}
+.explore-secondary-links{display:flex;flex-direction:column;gap:0;margin-top:26px!important}
+#explore .explore-item{width:100%!important;min-height:116px!important;margin:0!important;padding:20px 14px!important;display:grid!important;grid-template-columns:62px minmax(0,1fr) 20px!important;align-items:center!important;column-gap:16px!important;border:0!important;border-bottom:1px solid #26364a!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important}
+#explore .explore-item:first-child{border-top:1px solid #26364a!important}
+#explore .explore-feature-icon,#explore .people-3d-icon{width:62px!important;height:62px!important;min-width:62px!important;border-radius:18px!important;border:1px solid #6f91c34a!important;background:linear-gradient(145deg,#1d3049,#142236)!important;display:grid!important;place-items:center!important;box-shadow:inset 0 1px #ffffff0b!important}
+#explore .explore-feature-icon svg,#explore .people-3d-icon svg{width:36px!important;height:36px!important;max-width:36px!important;max-height:36px!important;stroke:#91b8f3!important}
+#explore .explore-feature-copy,#explore .people-explore-copy{min-width:0!important;display:flex!important;flex-direction:column!important;gap:6px!important}
+#explore .explore-feature-copy strong,#explore .people-explore-copy strong{font-size:17px!important;line-height:1.2!important;letter-spacing:-.035em!important;font-weight:730!important;color:#edf3fb!important}
+#explore .explore-feature-copy small,#explore .people-explore-copy small{font-size:12px!important;line-height:1.5!important;color:#91a1b7!important}
+#explore .explore-feature-arrow,#explore .people-explore-arrow{font-size:24px!important;line-height:1!important;color:#86aef0!important;justify-self:end!important}
+#explore .explore-item:active{transform:scale(.985)!important;background:#ffffff04!important}
+#explore .welcome{padding:28px 20px 16px!important}#explore .welcome h2{font-size:34px!important;letter-spacing:-.065em!important}#explore .welcome p{font-size:14px!important;color:#98a7ba!important}
+.creator-dock{min-height:82px!important;padding:8px 8px max(8px,env(safe-area-inset-bottom))!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:center!important;gap:3px!important}
+.creator-dock button{min-width:0!important;width:100%!important;height:62px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;border-radius:15px!important;font-size:10px!important;line-height:1!important;white-space:nowrap!important}
+.creator-dock button svg{width:21px!important;height:21px!important;flex:0 0 21px!important;stroke-width:1.7!important}
+.creator-dock button.active{background:#1a2940!important;color:#e9f1fc!important}
+@media(max-width:390px){:root{--creator-gutter:16px}#explore .explore-item{grid-template-columns:56px minmax(0,1fr) 18px!important;column-gap:13px!important;padding:17px 10px!important;min-height:104px!important}#explore .explore-feature-icon,#explore .people-3d-icon{width:56px!important;height:56px!important;min-width:56px!important;border-radius:16px!important}#explore .explore-feature-copy strong,#explore .people-explore-copy strong{font-size:15px!important}#explore .explore-feature-copy small,#explore .people-explore-copy small{font-size:11px!important}}
+@media(prefers-reduced-motion:no-preference){.live-empty-icon,.inbox-mark{animation:creatorIconIn .55s cubic-bezier(.2,.8,.2,1) both}@keyframes creatorIconIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}}
+@media(prefers-reduced-motion:reduce){.live-empty-icon,.inbox-mark{animation:none!important}}
+</style>
 </head>
 <body>
 <div class="container">
@@ -3173,7 +3220,7 @@ button:focus-visible{outline:2px solid var(--w-blue-strong)!important;outline-of
   <span class="explore-feature-arrow">→</span>
 </div>
 </div>
-<button class="explore-item" onclick="showPage('studio',null)"><span class="explore-feature-copy"><strong>Creator studio</strong><small>Build your creator presence on 1WORLD</small></span><span class="explore-feature-arrow">↗</span></button><button class="explore-item" onclick="showPage('membership',null)"><span class="explore-feature-copy"><strong>Membership</strong><small>Explore upcoming Free, Plus and VIP access</small></span><span class="explore-feature-arrow">↗</span></button></section>
+<div class="section explore-secondary-links"><button class="explore-item" onclick="showPage('studio',null)"><span class="explore-feature-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" rx="8"/><path d="M16 31V20l8-5 8 5v11M20 31v-7h8v7"/></svg></span><span class="explore-feature-copy"><strong>Creator studio</strong><small>Build your creator presence on 1WORLD</small></span><span class="explore-feature-arrow">↗</span></button><button class="explore-item" onclick="showPage('membership',null)"><span class="explore-feature-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 5 40 14v20l-16 9L8 34V14z"/><path d="m16 24 5 5 11-12"/></svg></span><span class="explore-feature-copy"><strong>Membership</strong><small>Explore upcoming Free, Plus and VIP access</small></span><span class="explore-feature-arrow">↗</span></button></div></section>
 
 <section id="people" class="page">
   <div class="welcome">
@@ -3244,14 +3291,14 @@ button:focus-visible{outline:2px solid var(--w-blue-strong)!important;outline-of
 
 
 <section id="live" class="page creator-page">
- <div class="creator-page-head"><div><span class="creator-eyebrow">IN THE MOMENT</span><h2>Live rooms</h2><p>Join creators when they’re live.</p></div><span class="live-status-dot">LIVE</span></div>
- <div class="creator-live-empty"><div class="live-orbit"><span></span><i></i></div><h3>Your next live moment starts here</h3><p>Live broadcasts will appear here when creators go on air.</p></div>
+ <div class="creator-page-head"><div><span class="creator-eyebrow">IN THE MOMENT</span><h2>Live rooms</h2><p>Join creators when they’re live.</p></div><span class="live-status-dot"><i aria-hidden="true"></i> LIVE</span></div>
+ <div class="creator-live-empty"><div class="live-empty-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="7" y="12" width="25" height="24" rx="7"/><path d="m32 20 9-5v18l-9-5z"/></svg></div><h3>No one is live right now</h3><p>When a creator starts a broadcast, you’ll find them here.</p></div>
  <button class="creator-primary" onclick="showPage('studio',null)">Set up your creator space <span>↗</span></button>
 </section>
 <section id="inbox" class="page creator-page">
- <div class="creator-page-head"><div><span class="creator-eyebrow">PRIVATE CONNECTIONS</span><h2>Inbox</h2><p>Your conversations, all in one place.</p></div><button class="creator-icon-button" aria-label="New message" onclick="alert('Messaging will activate when secure accounts and the messaging service are connected.')">＋</button></div>
- <div class="creator-inbox-search"><span>⌕</span><input type="search" placeholder="Search conversations" aria-label="Search conversations"></div>
- <div class="creator-inbox-empty"><div class="inbox-mark">✉</div><h3>Quiet for now</h3><p>When someone messages you, your conversation will show up here.</p><button onclick="showPage('explore',null)">Discover creators</button></div>
+ <div class="creator-page-head"><div><span class="creator-eyebrow">PRIVATE CONNECTIONS</span><h2>Inbox</h2><p>Your conversations, all in one place.</p></div><button class="creator-icon-button" aria-label="New message" onclick="showPage('explore',null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+ <label class="creator-inbox-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg><input type="search" placeholder="Search conversations" aria-label="Search conversations"></label>
+ <div class="creator-inbox-empty"><div class="inbox-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M7 13.5h34v23H7z"/><path d="m8 15 16 13 16-13"/></svg></div><h3>Your inbox is clear</h3><p>Messages from people you connect with will appear here.</p><button onclick="showPage('explore',null)">Find creators <span aria-hidden="true">↗</span></button></div>
 </section>
 <section id="membership" class="page creator-page">
  <div class="creator-page-head"><div><span class="creator-eyebrow">MORE ACCESS. CLOSER CONNECTION.</span><h2>Membership</h2><p>Choose how you want to experience 1WORLD.</p></div></div>
