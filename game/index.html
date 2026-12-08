@@ -8,8 +8,8 @@
 <style>
 :root{color-scheme:dark;--ice:#a5f3f2;--gold:#ead5a3}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07121d;color:#f5f8fb;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overscroll-behavior:none}
-#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:#07121d;color:#f5f8fb;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overscroll-behavior:none}
+#game{position:absolute;z-index:0;inset:0;width:100%;height:100%;min-height:100%;display:block;touch-action:none;outline:0}
 #loading{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#25485a,#07121d 72%);transition:opacity .5s}
 .loading{text-align:center;padding:24px}.eyebrow{font-size:10px;letter-spacing:.3em;color:#b4d7dc;font-weight:800}.loading h1{font-size:44px;letter-spacing:-.07em;margin:12px 0 5px}.loading p{font-size:10px;letter-spacing:.18em;color:#91a8b7;text-transform:uppercase}.bar{height:2px;width:140px;background:#294452;margin:25px auto;overflow:hidden}.bar i{display:block;height:100%;width:40%;background:var(--ice);animation:load 1s ease-in-out infinite}@keyframes load{from{transform:translateX(-110%)}to{transform:translateX(360%)}}
 #intro,#success{position:absolute;z-index:10;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,#07121d22,#07121dbb)}
@@ -48,6 +48,36 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07121d;col
 #sprint{pointer-events:auto;position:absolute;right:86px;bottom:max(139px,calc(env(safe-area-inset-bottom) + 139px));border:1px solid #9bbfe65c;border-radius:999px;background:#101f31d9;color:#e8f1fc;padding:11px 13px;font-size:10px;font-weight:800;letter-spacing:.08em;backdrop-filter:blur(12px)}
 #sprint[aria-pressed=true]{background:#789bd0;color:#071321}
 #sprint:active{transform:scale(.96)}
+
+/* BEYOND_RENDER_UI_REPAIR_V1 — mobile-first HUD and safe control zones */
+#hud{z-index:4;isolation:isolate}
+.top{top:max(14px,env(safe-area-inset-top));left:16px;right:16px;align-items:flex-start;gap:12px}
+.brand{font-size:9px;letter-spacing:.2em;color:#d5e1e8}
+.world{font-size:21px;line-height:1.1;margin-top:6px}
+.mission{max-width:min(52%,230px);padding:12px 14px;border:1px solid #a9c7d044;border-radius:15px;background:rgba(10,22,34,.82);box-shadow:0 8px 28px #0002;font-size:11px;line-height:1.55}
+.mission b{font-size:9px;letter-spacing:.17em}
+#exit{top:max(76px,calc(env(safe-area-inset-top) + 76px));left:16px;right:auto;transform:none;border-radius:999px;padding:9px 13px;background:rgba(9,20,31,.82);border-color:#d5e4ed44;letter-spacing:.04em}
+#soundToggle{top:max(76px,calc(env(safe-area-inset-top) + 76px));right:16px;border-radius:999px;padding:9px 13px;background:rgba(9,20,31,.82)}
+#jump{right:18px;bottom:max(142px,calc(env(safe-area-inset-bottom) + 142px));width:68px;height:68px;border-radius:50%;font-size:10px}
+#sprint{right:96px;bottom:max(153px,calc(env(safe-area-inset-bottom) + 153px));min-width:72px;text-align:center}
+#stickBase{width:116px;height:116px;margin:0 0 5px 3px;border-color:#b7d6e45a;background:rgba(9,24,36,.58)}
+#stick{left:36px;top:36px;width:44px;height:44px}
+.bottom{left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));align-items:flex-end}
+#interact{border-radius:999px;padding:14px 19px;background:rgba(20,54,69,.94);box-shadow:0 8px 22px #0003}
+#toast{top:27%;max-width:85vw;text-align:center;white-space:normal}
+@media(max-width:390px){
+ .world{font-size:18px}.mission{max-width:54%;font-size:10px;padding:10px}
+ #stickBase{width:102px;height:102px}#stick{left:30px;top:30px}
+ #jump{width:62px;height:62px;right:14px;bottom:max(132px,calc(env(safe-area-inset-bottom) + 132px))}
+ #sprint{right:84px;bottom:max(143px,calc(env(safe-area-inset-bottom) + 143px))}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .top{left:12px;right:12px}.bottom{left:12px;right:12px}
+ #stickBase{width:82px;height:82px}#stick{left:24px;top:24px;width:34px;height:34px}
+ #jump{right:14px;bottom:90px;width:56px;height:56px}
+ #sprint{right:78px;bottom:101px}
+}
+
 </style>
 </head>
 <body>
@@ -107,8 +137,8 @@ function build(){
  headMesh=B.MeshBuilder.CreateSphere('explorer-helmet',{diameter:.62,segments:12},scene);headMesh.parent=player;headMesh.position.y=1.95;headMesh.material=material('helmet','#e6d4ae','#4a3c2a',.4);
  const visor=B.MeshBuilder.CreateSphere('explorer-visor',{diameter:.35,segments:12},scene);visor.parent=player;visor.position.set(0,2,-.24);visor.scaling.set(1,.48,.32);visor.material=glow('visor-mat','#70cbd2');
  const pack=B.MeshBuilder.CreateBox('explorer-pack',{width:.6,height:.65,depth:.25},scene);pack.parent=player;pack.position.set(0,1.15,.45);pack.material=material('pack-mat','#354c57');
- camera=new B.ArcRotateCamera('follow-camera',-Math.PI/2,1.08,10,new B.Vector3(0,1,16),scene);camera.lowerRadiusLimit=7;camera.upperRadiusLimit=14;camera.lowerBetaLimit=.72;camera.upperBetaLimit=1.35;camera.panningSensibility=0;camera.wheelPrecision=90;camera.inertia=.82;camera.attachControl(canvas,true);camera.inputs.removeByType('ArcRotateCameraKeyboardMoveInput');
- scene.onBeforeRenderObservable.add(update);return scene;
+ camera=new B.ArcRotateCamera('follow-camera',-Math.PI/2,1.08,10,new B.Vector3(0,1.2,16),scene);scene.activeCamera=camera;camera.setTarget(new B.Vector3(0,1.2,16));camera.lowerRadiusLimit=7;camera.upperRadiusLimit=14;camera.lowerBetaLimit=.72;camera.upperBetaLimit=1.35;camera.panningSensibility=0;camera.wheelPrecision=90;camera.inertia=.82;camera.attachControl(canvas,true);camera.inputs.removeByType('ArcRotateCameraKeyboardMoveInput');
+ scene.activeCamera=camera;scene.onBeforeRenderObservable.add(update);return scene;
 }
 function notify(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1900);}
 function update(){
@@ -130,7 +160,7 @@ $('enter').addEventListener('click',enter);$('interact').addEventListener('click
 window.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.code==='Space'&&playing&&onGround){jumpVelocity=6.2;onGround=false;tone(260,.12,'triangle',.025)}});window.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
 const base=$('stickBase'),stick=$('stick');let pointer=null;function stickMove(e){const r=base.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=34,d=Math.hypot(dx,dy),scale=d>max?max/d:1,px=dx*scale,py=dy*scale;stick.style.transform='translate('+px+'px,'+py+'px)';touch.x=px/max;touch.y=py/max;}
 base.addEventListener('pointerdown',e=>{pointer=e.pointerId;base.setPointerCapture(pointer);stickMove(e)});base.addEventListener('pointermove',e=>{if(e.pointerId===pointer)stickMove(e)});function release(e){if(e.pointerId!==pointer)return;pointer=null;touch.x=touch.y=0;stick.style.transform='translate(0,0)'}base.addEventListener('pointerup',release);base.addEventListener('pointercancel',release);
-try{build();engine.runRenderLoop(()=>{if(scene&&!scene.isDisposed())scene.render()});window.addEventListener('resize',()=>engine.resize());$('loading').style.opacity='0';setTimeout(()=>{$('loading').style.display='none';$('intro').style.display='flex'},550);}catch(e){console.error(e);$('loading').innerHTML='<div class="loading"><div class="eyebrow">1WORLD / BEYOND</div><h1>Could not load</h1><p>Try refreshing on a WebGL-compatible browser.</p></div>';}
+try{build();if(!scene.activeCamera)throw new Error('Active camera was not initialized');engine.resize();engine.runRenderLoop(()=>{if(scene&&!scene.isDisposed()&&scene.activeCamera)scene.render()});window.addEventListener('resize',()=>{engine.resize();if(camera)camera.getViewMatrix(true)});window.addEventListener('orientationchange',()=>setTimeout(()=>engine.resize(),250));$('loading').style.opacity='0';setTimeout(()=>{$('loading').style.display='none';$('intro').style.display='flex'},550);}catch(e){console.error('BEYOND boot error:',e);$('loading').innerHTML='<div class="loading"><div class="eyebrow">1WORLD / BEYOND</div><h1>Could not load</h1><p>Try refreshing on a WebGL-compatible browser.</p></div>';}
 })();
 </script>
 </body></html>
