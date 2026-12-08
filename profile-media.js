@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 const cover=$('#profileCover'),avatar=$('#profileAvatar'),avatarImg=$('#profileAvatarImage'),avatarFallback=avatar?.querySelector('span');
 const coverInput=$('#coverImageInput'),avatarInput=$('#avatarImageInput');
 const COVER_KEY='1world_profile_cover_v1',AVATAR_KEY='1world_profile_avatar_v1';
-function applyCover(src){if(!cover)return;cover.style.backgroundImage=src?'url("'+src+'")':'';cover.classList.toggle('has-image',!!src)}
+function applyCover(src){if(!cover)return;cover.style.setProperty('background-image',src?'url("'+src+'")':'linear-gradient(180deg,#171d2b 0%,#11131b 58%,#101116 100%)','important');cover.classList.toggle('has-image',!!src)}
 function applyAvatar(src){if(!avatarImg)return;avatarImg.src=src||'';avatarImg.hidden=!src;if(avatarFallback)avatarFallback.hidden=!!src}
 try{applyCover(localStorage.getItem(COVER_KEY));applyAvatar(localStorage.getItem(AVATAR_KEY))}catch{}
 function openPicker(input){if(input)input.click()}
