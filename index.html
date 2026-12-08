@@ -2560,6 +2560,25 @@ header{align-items:center!important}
 @keyframes languageSheetIn{from{opacity:0;transform:translateY(24px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.language-picker-overlay,.language-picker-sheet{animation:none!important}}
 
+
+/* Post creation lives on the user's profile, not the Home feed */
+.profile-create-section,.profile-posts-section{margin:18px 0 0}
+.profile-create-heading,.profile-posts-heading{display:flex;flex-direction:column;gap:5px;margin:0 4px 13px}
+.profile-create-heading span,.profile-posts-heading span{font-size:9px;font-weight:800;letter-spacing:.16em;color:#8296bd}
+.profile-create-heading strong,.profile-posts-heading strong{font-size:19px;letter-spacing:-.04em;color:#f4f7ff}
+.profile-create-section .composer{margin:0!important;padding:18px!important;opacity:0;transform:translateY(16px) scale(.985);animation:profileComposerReveal .72s cubic-bezier(.16,1,.3,1) .12s both}
+.profile-create-section .composer-top{gap:12px}
+.profile-create-section .composer input{width:100%;min-height:54px;padding:0 16px;background:#0c1423!important;border:1px solid rgba(150,170,210,.16)!important;border-radius:18px!important;font-size:14px}
+.profile-create-section .compose-actions{margin-top:16px}
+.profile-create-section .compose-actions button{padding:11px 17px;border-radius:13px;background:linear-gradient(135deg,#8b5cf6,#5b6cff)!important;color:#fff!important}
+.profile-create-section .photo-upload-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 4px;color:#dce5fa;font-weight:650}
+.profile-post-feed{display:grid;gap:12px}
+.profile-post-feed .post{margin:0!important;animation:profilePostReveal .45s ease both}
+.profile-posts-empty{padding:24px 18px;text-align:center;border:1px dashed rgba(130,155,200,.24);border-radius:18px;color:#8e9db7;font-size:13px;line-height:1.6}
+@keyframes profileComposerReveal{0%{opacity:0;transform:translateY(20px) scale(.975);filter:blur(7px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes profilePostReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.profile-create-section .composer,.profile-post-feed .post{animation:none!important;opacity:1;transform:none;filter:none}}
+
 </style>
 </head>
 <body>
@@ -2579,24 +2598,7 @@ header{align-items:center!important}
 
 
 
-<div class="composer">
-<div class="composer-top">
-<div class="avatar">1W</div>
-<input id="postInput" placeholder="Share something with the world...">
-</div>
-<div class="compose-actions">
-<label class="photo-upload-btn">
-  ＋ Add Photo
-  <input type="file" id="postPhotoInput" accept="image/*" hidden>
-</label>
-  
-<button onclick="addPost()">Post →</button>
-</div>
-<div id="postPhotoPreview" style="display:none;margin-top:12px;">
-  <img id="postPreviewImg" style="width:100%;max-height:280px;object-fit:cover;border-radius:14px;">
-  <button onclick="clearPostPhoto()" type="button">✕ Remove Photo</button>
-</div>
-</div>
+
 <div class="section-title" style="padding:12px 18px 0">Community posts</div>
   
 <div id="feed">
@@ -2773,6 +2775,34 @@ header{align-items:center!important}
       </div>
     </div>
   </div>
+
+  <section class="profile-create-section" aria-label="Create a post">
+    <div class="profile-create-heading"><span>SHARE A MOMENT</span><strong>Create a post</strong></div>
+    <div class="composer">
+    <div class="composer-top">
+    <div class="avatar">1W</div>
+    <input id="postInput" placeholder="Share something with the world...">
+    </div>
+    <div class="compose-actions">
+    <label class="photo-upload-btn">
+      ＋ Add Photo
+      <input type="file" id="postPhotoInput" accept="image/*" hidden>
+    </label>
+      
+    <button onclick="addPost()">Post →</button>
+    </div>
+    <div id="postPhotoPreview" style="display:none;margin-top:12px;">
+      <img id="postPreviewImg" style="width:100%;max-height:280px;object-fit:cover;border-radius:14px;">
+      <button onclick="clearPostPhoto()" type="button">✕ Remove Photo</button>
+    </div>
+    </div>
+  </section>
+  <section class="profile-posts-section" aria-label="Your posts">
+    <div class="profile-posts-heading"><span>YOUR SPACE</span><strong>Your posts</strong></div>
+    <div id="profileFeed" class="profile-post-feed">
+      <div class="profile-posts-empty" id="profilePostsEmpty">Your posts will appear here after you share your first moment.</div>
+    </div>
+  </section>
 
   <div id="profileEditor" style="display:none;text-align:left;margin-top:20px">
     <div class="profile-photo-field">
@@ -3170,7 +3200,13 @@ function renderSavedPost(data) {
     img.style.cssText = 'width:100%;max-height:420px;object-fit:cover;border-radius:14px;margin-top:12px;';
     post.querySelector('.post-actions').before(img);
   }
-  document.getElementById('feed').prepend(post);
+  const profileFeed = document.getElementById('profileFeed');
+  if (profileFeed) {
+    const emptyState = document.getElementById('profilePostsEmpty');
+    if (emptyState) emptyState.remove();
+    profileFeed.prepend(post);
+  }
+  updateProfilePostCount();
   refreshPostTimes();
 }
 function loadSavedPosts() {
@@ -3420,8 +3456,28 @@ function getProfile(){
   catch(e){return {};}
 }
 
+function updateProfilePostCount(){
+  const count=document.getElementById('profilePostCount');
+  if(!count)return;
+  try{
+    const posts=JSON.parse(localStorage.getItem(POSTS_KEY)||'[]');
+    count.textContent=String(posts.length);
+    const feed=document.getElementById('profileFeed');
+    const empty=document.getElementById('profilePostsEmpty');
+    if(feed && posts.length && empty) empty.remove();
+    if(feed && !posts.length && !empty){
+      const state=document.createElement('div');
+      state.id='profilePostsEmpty';
+      state.className='profile-posts-empty';
+      state.textContent='Your posts will appear here after you share your first moment.';
+      feed.appendChild(state);
+    }
+  }catch(e){count.textContent='0';}
+}
+
 function renderProfile(){
   renderProfileBanner();
+  updateProfilePostCount();
   const p=getProfile();
   document.getElementById('profileName').textContent=p.name||'Welcome to 1WORLD';
   document.getElementById('profileHandle').textContent='@'+(p.username||'yourusername');
