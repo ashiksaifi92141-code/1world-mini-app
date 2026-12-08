@@ -16,7 +16,7 @@
   .bottom-nav .nav-item.live-nav.active b{transform:none!important}
   .bottom-nav .nav-item.live-nav.active b svg{filter:drop-shadow(0 0 7px rgba(255,72,116,.42))!important;animation:none!important}
 }
-@keyframes worldLiveSpin{to{transform:rotate(360deg)}}
+}
 @media(prefers-reduced-motion:reduce){
   .bottom-nav .nav-item.live-nav b svg{animation:none!important}
 }
@@ -32,4 +32,21 @@
   animation-name:none!important;
   animation-duration:0s!important;
   transform:none!important;
+}
+
+/* Absolute static override for the Live symbol and every SVG child. */
+.bottom-nav .live-nav,
+.bottom-nav .live-nav *,
+.bottom-nav .live-nav *::before,
+.bottom-nav .live-nav *::after{
+  animation:none!important;
+  animation-name:none!important;
+  animation-duration:0s!important;
+  animation-iteration-count:1!important;
+  transition:none!important;
+}
+.bottom-nav .live-nav b svg,
+.bottom-nav .live-nav b svg *{
+  transform:none!important;
+  transform-origin:50% 50%!important;
 }
