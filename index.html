@@ -3352,6 +3352,90 @@ body.profile-page-active #profile .profile-grid-caption{background:linear-gradie
  #profile .profile-grid-tile,.creator-page .creator-icon-button{transition:none!important}
 }
 </style>
+
+<style id="1world-profile-dock-final-fix">
+/* Profile: use the full screen canvas and remove the artificial blank/dark gutters. */
+body.profile-page-active{
+  min-height:100dvh!important;padding-bottom:calc(104px + env(safe-area-inset-bottom))!important;
+  background:#fff!important;color:#111!important;overflow-x:hidden!important;
+}
+body.profile-page-active .container{
+  width:100%!important;max-width:none!important;min-height:100dvh!important;
+  margin:0!important;background:#fff!important;
+}
+body.profile-page-active #profile.page.active{
+  display:block!important;width:100%!important;max-width:none!important;min-height:100dvh!important;
+  margin:0!important;padding:18px 14px calc(112px + env(safe-area-inset-bottom))!important;
+  background:#fff!important;color:#111!important;
+}
+body.profile-page-active #profile .profile-screen{
+  width:100%!important;max-width:600px!important;min-height:0!important;
+  margin:0 auto!important;padding:0 0 22px!important;background:#fff!important;color:#111!important;
+}
+body.profile-page-active #profile .profile-hero-shell,
+body.profile-page-active #profile .profile-create-section,
+body.profile-page-active #profile .profile-posts-section,
+body.profile-page-active #profile .profile-post-feed{
+  background:#fff!important;color:#111!important;
+}
+body.profile-page-active #profile .profile-posts-section{
+  min-height:0!important;margin-top:0!important;padding:0 0 20px!important;
+}
+body.profile-page-active #profile .profile-post-feed{
+  min-height:0!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:4px!important;margin:0 -14px!important;align-content:start!important;
+}
+body.profile-page-active #profile .profile-grid-tile{
+  aspect-ratio:1/1!important;border-radius:13px!important;overflow:hidden!important;
+}
+body.profile-page-active #profile .profile-posts-empty{
+  min-height:0!important;margin:0 14px!important;border-radius:16px!important;
+}
+/* Floating rounded glass dock: frosted translucent surface, not a full-width black strip. */
+.creator-dock{
+  position:fixed!important;left:14px!important;right:14px!important;
+  bottom:calc(10px + env(safe-area-inset-bottom))!important;
+  width:auto!important;max-width:560px!important;min-height:74px!important;
+  margin:0 auto!important;padding:7px!important;box-sizing:border-box!important;
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  align-items:center!important;gap:5px!important;
+  border:1px solid rgba(255,255,255,.2)!important;border-radius:26px!important;
+  background:rgba(20,22,29,.72)!important;
+  box-shadow:0 12px 38px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(165%)!important;
+  backdrop-filter:blur(26px) saturate(165%)!important;
+  z-index:10000!important;
+}
+.creator-dock button{
+  width:100%!important;min-width:0!important;height:58px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:5px!important;padding:5px 2px!important;
+  border:1px solid transparent!important;border-radius:19px!important;
+  background:transparent!important;color:rgba(255,255,255,.76)!important;
+  font-size:10px!important;font-weight:600!important;line-height:1!important;
+  transition:background .24s ease,border-color .24s ease,color .24s ease,transform .24s ease!important;
+}
+.creator-dock button svg{
+  width:22px!important;height:22px!important;flex:0 0 22px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+.creator-dock button.active{
+  background:rgba(255,255,255,.18)!important;border-color:rgba(255,255,255,.16)!important;
+  color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.creator-dock button:active{transform:scale(.94)!important}
+body.profile-post-view-open .creator-dock{
+  transform:translate3d(0,130%,0)!important;opacity:0!important;
+  visibility:hidden!important;pointer-events:none!important;
+}
+@media(min-width:620px){
+  .creator-dock{left:50%!important;right:auto!important;width:560px!important;transform:translateX(-50%)!important}
+  body.profile-post-view-open .creator-dock{transform:translate(-50%,130%)!important}
+}
+@media(prefers-reduced-motion:reduce){.creator-dock,.creator-dock button{transition:none!important}}
+</style>
+
 </head>
 <body>
 <div class="container">
