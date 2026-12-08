@@ -1589,6 +1589,42 @@ button:active,.quick-card:active,.explore-item:active{transform:scale(.965)!impo
 .clip-card-info{padding:12px 14px;background:#111a29}.clip-card-info p{font-size:12px;line-height:1.5;color:#e7ebf5}.clip-card-actions{display:flex;gap:18px;margin-top:10px}.clip-card-actions button{border:0;background:none;color:#aebbd2;font-size:12px}
 
 .clip-demo-label{display:inline-block;margin-bottom:7px;padding:4px 7px;border-radius:6px;background:#26365b;color:#a9beff;font-size:8px;font-weight:850;letter-spacing:1.1px}
+
+
+/* 1WORLD CLIPS — IMMERSIVE FULL-SCREEN FEED */
+body.clips-mode{overflow:hidden!important;padding-bottom:0!important}
+body.clips-mode>*,body.clips-mode header{display:none}
+body.clips-mode .container{min-height:100dvh;height:100dvh;max-width:none;overflow:hidden}
+body.clips-mode header,body.clips-mode nav{display:none!important}
+#world.page.active{display:block!important;position:fixed;inset:0;z-index:30;width:100%;height:100dvh;height:100svh;padding:0!important;margin:0;background:#03060c!important;overflow:hidden}
+#world .clips-top{position:absolute;z-index:5;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 14px) 18px 18px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(0,0,0,.62),transparent);pointer-events:none}
+#world .clips-top>*{pointer-events:auto}
+#world .clips-top h2{font-size:20px;color:#fff;text-shadow:0 2px 12px #000}
+#world .clips-top p,#world .clips-eyebrow{display:none}
+#world .clips-upload-open{border:1px solid rgba(255,255,255,.28);background:rgba(12,18,30,.52);color:#fff;border-radius:22px;padding:9px 14px;font-size:12px;font-weight:750;backdrop-filter:blur(14px)}
+#world .clips-upload-panel{display:none;position:absolute;z-index:8;top:calc(env(safe-area-inset-top) + 58px);left:14px;right:14px;padding:16px;background:rgba(13,22,38,.97);border:1px solid #34435e;border-radius:20px;box-shadow:0 18px 55px #0009}
+#world .clips-upload-panel.is-open{display:flex;flex-direction:column;gap:10px}
+#world .clips-feed{position:absolute;inset:0;padding:0;margin:0;height:100%;overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+#world .clip-card{position:relative;width:100%;height:100%;height:100dvh;height:100svh;max-width:none;margin:0;border:0;border-radius:0;overflow:hidden;background:#03060c;scroll-snap-align:start;scroll-snap-stop:always;isolation:isolate}
+#world .clip-card video{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:cover;background:#03060c;display:block}
+#world .clip-card:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 22%,transparent 54%,rgba(0,0,0,.72) 100%)}
+#world .clip-card-info{position:absolute;z-index:3;left:18px;right:88px;bottom:calc(env(safe-area-inset-bottom) + 24px);padding:0;background:none!important;pointer-events:none}
+#world .clip-card-info p{color:#fff;font-size:14px;line-height:1.5;font-weight:600;text-shadow:0 2px 10px #000;margin:0}
+#world .clip-demo-label{margin-bottom:9px;background:rgba(82,120,255,.78);color:white}
+#world .clip-side-actions{position:absolute;z-index:4;right:13px;bottom:calc(env(safe-area-inset-bottom) + 35px);display:flex;flex-direction:column;align-items:center;gap:22px}
+#world .clip-side-action{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:transparent;color:white;padding:4px;min-width:48px;text-shadow:0 2px 8px #000}
+#world .clip-side-action .clip-action-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:rgba(12,17,28,.38);border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(10px);font-size:25px;line-height:1;transition:transform .2s ease,background .2s ease}
+#world .clip-side-action small{font-size:10px;font-weight:750;color:#fff}
+#world .clip-side-action:active .clip-action-icon{transform:scale(.86)}
+#world .clip-side-action.liked .clip-action-icon{color:#ff4778;background:rgba(255,71,120,.18);border-color:rgba(255,71,120,.65);animation:clipLikePulse .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes clipLikePulse{0%{transform:scale(.7)}55%{transform:scale(1.28)}100%{transform:scale(1)}}
+.clip-heart-burst{position:absolute;z-index:6;left:50%;top:48%;font-size:104px;line-height:1;color:#ff3e78;pointer-events:none;filter:drop-shadow(0 8px 24px rgba(255,35,100,.45));animation:clipHeartBurst .85s cubic-bezier(.16,.8,.25,1) forwards}
+.clip-heart-burst:after{content:"✦";position:absolute;right:-28px;top:-15px;font-size:25px;color:#fff;animation:clipSpark .8s ease-out forwards}
+@keyframes clipHeartBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(-18deg)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.22) rotate(8deg)}65%{opacity:1;transform:translate(-50%,-50%) scale(.94) rotate(-3deg)}100%{opacity:0;transform:translate(-50%,-65%) scale(1.18)}}
+@keyframes clipSpark{0%{opacity:0;transform:scale(.2) rotate(0)}35%{opacity:1;transform:scale(1.4) rotate(75deg)}100%{opacity:0;transform:scale(.2) rotate(150deg)}}
+#world .clips-empty{margin:100px 18px;background:#111a29}
+@media(prefers-reduced-motion:reduce){#world .clips-feed{scroll-behavior:auto}.clip-heart-burst{animation-duration:.01ms}}
+
 </style>
 </head>
 <body>
@@ -1768,7 +1804,7 @@ button:active,.quick-card:active,.explore-item:active{transform:scale(.965)!impo
 <section id="world" class="page">
   <div class="clips-top">
     <div><div class="clips-eyebrow">1WORLD SHORTS</div><h2>Clips</h2><p>Little moments. Big stories.</p></div>
-    <button class="clips-upload-open" onclick="document.getElementById('clipFileInput').click()">＋ Create</button>
+    <button class="clips-upload-open" onclick="toggleClipComposer()">＋ Create</button>
   </div>
   <div class="clips-upload-panel">
     <div class="clips-upload-icon">▶</div>
@@ -2064,6 +2100,7 @@ function showPage(id,button){
     );
   }
 
+  document.body.classList.toggle('clips-mode',id==='world');
   if(id==='world') loadClips();
 
   window.scrollTo({top:0,behavior:'smooth'});
@@ -2478,15 +2515,23 @@ function publishLocalClip(){
  document.getElementById('clipUploadMessage').textContent='Your Clip was added on this screen.';
  renderClips();
 }
+function toggleClipComposer(){const panel=document.querySelector('#world .clips-upload-panel');if(panel)panel.classList.toggle('is-open');}
 function renderClips(){
  const feed=document.getElementById('clipsFeed');if(!feed)return;
  const allClips=[...localClips,...demoClips];
  if(!allClips.length){feed.innerHTML='<div class="clips-empty"><div>✦</div><strong>Your next moment belongs here</strong><span>Be the first to share a Clip.</span></div>';return;}
- feed.innerHTML=allClips.map((clip,i)=>'<article class="clip-card"><video src="'+clip.url+'" controls playsinline loop preload="none"></video><div class="clip-card-info">'+(clip.demo?'<span class="clip-demo-label">DEMO CLIP</span>':'')+'<p>'+escapeClipText(clip.caption||'A moment shared on 1WORLD')+'</p><div class="clip-card-actions"><button onclick="toggleClipLike(this)">♡ Like</button><button onclick="shareClip('+i+')">↗ Share</button></div></div></article>').join('');
+ feed.innerHTML=allClips.map((clip,i)=>'<article class="clip-card" data-clip-index="'+i+'"><video src="'+clip.url+'" playsinline muted loop preload="metadata" onpointerup="handleClipTap(event,this,'+i+')" ondblclick="doubleLikeClip(this,'+i+')"></video><div class="clip-card-info">'+(clip.demo?'<span class="clip-demo-label">DEMO CLIP</span>':'')+'<p>'+escapeClipText(clip.caption||'A moment shared on 1WORLD')+'</p></div><div class="clip-side-actions"><button class="clip-side-action clip-like-button" onclick="toggleClipLike(this,'+i+')" aria-label="Like clip"><span class="clip-action-icon">♡</span><small class="clip-like-count">Like</small></button><button class="clip-side-action" onclick="commentClip('+i+')" aria-label="Comment"><span class="clip-action-icon">▢</span><small>Comment</small></button><button class="clip-side-action" onclick="shareClip('+i+')" aria-label="Share"><span class="clip-action-icon">↗</span><small>Share</small></button></div></article>').join('');
+ setupClipPlayback();
 }
 function escapeClipText(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-function toggleClipLike(button){button.classList.toggle('liked');button.textContent=button.classList.contains('liked')?'♥ Liked':'♡ Like';}
-function shareClip(index){const clip=[...localClips,...demoClips][index];if(!clip)return; if(navigator.share){navigator.share({title:'1WORLD Clip',text:clip.caption||'Watch this Clip on 1WORLD'}).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(clip.caption||'A Clip on 1WORLD');}}
+const clipLikeState={};
+function animateClipHeart(card){const heart=document.createElement('div');heart.className='clip-heart-burst';heart.textContent='♥';card.appendChild(heart);setTimeout(()=>heart.remove(),900);}
+function toggleClipLike(button,index,fromDoubleTap=false){const liked=!button.classList.contains('liked');button.classList.toggle('liked',liked);button.querySelector('.clip-action-icon').textContent=liked?'♥':'♡';button.querySelector('.clip-like-count').textContent=liked?'Liked':'Like';clipLikeState[index]=liked;if(liked&&!fromDoubleTap){const card=button.closest('.clip-card');if(card)card.animate([{transform:'scale(1)'},{transform:'scale(1.008)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'});} }
+function doubleLikeClip(video,index){const card=video.closest('.clip-card');const button=card&&card.querySelector('.clip-like-button');if(!button)return;if(!button.classList.contains('liked'))toggleClipLike(button,index,true);animateClipHeart(card);try{window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('medium')}catch(e){}}
+function handleClipTap(event,video,index){const now=Date.now();if(video.dataset.lastTap&&now-Number(video.dataset.lastTap)<320){video.dataset.lastTap='';doubleLikeClip(video,index);event.preventDefault();}else{video.dataset.lastTap=String(now);}}
+function commentClip(index){const clip=[...localClips,...demoClips][index];if(!clip)return;const comment=prompt('Write a comment on this Clip');if(comment&&comment.trim()){alert('Comment added locally: '+comment.trim());}}
+function setupClipPlayback(){const videos=[...document.querySelectorAll('#clipsFeed .clip-card video')];if(!('IntersectionObserver'in window)){videos.forEach(v=>v.play().catch(()=>{}));return;}if(window.clipObserver)window.clipObserver.disconnect();window.clipObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{const video=entry.target;if(entry.isIntersecting&&entry.intersectionRatio>.72){video.play().catch(()=>{});}else{video.pause();}}),{root:document.getElementById('clipsFeed'),threshold:[.2,.72,.9]});videos.forEach(video=>window.clipObserver.observe(video));}
+function shareClip(index){const clip=[...localClips,...demoClips][index];if(!clip)return; if(navigator.share){navigator.share({title:'1WORLD Clip',text:clip.caption||'Watch this Clip on 1WORLD'}).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(clip.caption||'A Clip on 1WORLD');alert('Clip caption copied.');}}
 </script>
 </body>
 </html>
