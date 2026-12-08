@@ -7,7 +7,7 @@ function applyCover(src){if(!cover)return;cover.style.setProperty('background-im
 function applyAvatar(src){
  if(!avatarImg)return;
  avatarImg.hidden=!src;
- if(src){avatarImg.src=src;avatarImg.alt='Profile picture';avatarImg.style.setProperty('display','block','important');avatarImg.style.setProperty('object-fit','cover','important');avatarImg.style.setProperty('object-position','center','important')}
+ if(src){avatarImg.src=src;avatarImg.alt='Profile picture';avatarImg.style.setProperty('display','block','important');avatarImg.style.setProperty('object-fit','contain','important');avatarImg.style.setProperty('object-position','center center','important')}
  else{avatarImg.removeAttribute('src')}
  if(avatarFallback)avatarFallback.hidden=!!src;
 }
