@@ -2714,6 +2714,24 @@ body.profile-post-view-open{overflow:hidden!important;overscroll-behavior:none!i
 #profileAccountSettings{scroll-margin-top:90px}
 @media(prefers-reduced-motion:reduce){.profile-header-settings-button{transition:none}}
 
+
+/* Profile settings drawer: Account, Preferences and More */
+.profile-settings-backdrop{position:fixed;inset:0;z-index:80;background:rgba(2,4,12,.68);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s ease}
+.profile-settings-backdrop.is-open{opacity:1;visibility:visible}
+.profile-settings-drawer{position:fixed;z-index:81;top:calc(env(safe-area-inset-top,0px) + 16px);right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:min(440px,calc(100vw - 24px));overflow-y:auto;overscroll-behavior:contain;padding:20px 16px 26px;border:1px solid rgba(164,157,205,.28);border-radius:26px;background:linear-gradient(155deg,#171725 0%,#0b0e18 68%,#101426 100%);box-shadow:0 28px 90px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.09);opacity:0;visibility:hidden;transform:translate3d(22px,0,0) scale(.975);transition:opacity .28s ease,transform .38s cubic-bezier(.2,.8,.2,1),visibility .28s ease}
+.profile-settings-drawer.is-open{opacity:1;visibility:visible;transform:translate3d(0,0,0) scale(1)}
+.profile-settings-drawer-head{display:flex;align-items:center;justify-content:space-between;margin:0 3px 22px}
+.profile-settings-drawer-head>div{display:flex;flex-direction:column;gap:5px}
+.profile-settings-drawer-head span{font-size:9px;letter-spacing:.19em;font-weight:800;color:#91a0c2}
+.profile-settings-drawer-head b{font-family:var(--font-display,"Outfit",sans-serif);font-size:27px;letter-spacing:-.8px;color:#f7f7ff}
+.profile-settings-drawer-head>button{width:40px;height:40px;border:1px solid rgba(255,255,255,.17);border-radius:50%;background:linear-gradient(145deg,#282638,#11121c);color:#fff;font-size:26px;line-height:1;box-shadow:inset 0 1px 1px #ffffff20,0 5px 14px #0007}
+.profile-settings-drawer .profile-settings-block{margin-top:0}
+.profile-settings-drawer .profile-settings-heading-spaced{margin-top:24px}
+.profile-settings-drawer .profile-settings-card{background:rgba(255,255,255,.035);border-color:rgba(169,177,207,.17)}
+.profile-settings-drawer .profile-setting-row{min-height:58px}
+body.profile-settings-open{overflow:hidden}
+@media(prefers-reduced-motion:reduce){.profile-settings-backdrop,.profile-settings-drawer{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -2723,10 +2741,37 @@ body.profile-post-view-open{overflow:hidden!important;overscroll-behavior:none!i
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
 </button>
 <div class="logo">1<span>WORLD</span></div>
-<button id="profileHeaderSettingsButton" class="profile-header-settings-button" type="button" aria-label="Go to profile settings" title="Profile settings" onclick="document.getElementById('profileAccountSettings')?.scrollIntoView({behavior:'smooth',block:'start'})">
+<button id="profileHeaderSettingsButton" class="profile-header-settings-button" type="button" aria-label="Go to profile settings" title="Profile settings" onclick="toggleProfileSettingsDrawer()" aria-expanded="false">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.5 2.6-1.4-.5a7.8 7.8 0 0 1-1.5.9l-.2 1.5h-3l-.3-1.5a7.8 7.8 0 0 1-1.5-.9l-1.4.5-1.5-2.6 1.1-.9a7 7 0 0 1 0-1.8l-1.1-.9 1.5-2.6 1.4.5a7.8 7.8 0 0 1 1.5-.9l.3-1.5h3l.2 1.5a7.8 7.8 0 0 1 1.5.9l1.4-.5 1.5 2.6-1.1.9a7 7 0 0 1 0 1.8Z"/></svg>
 </button>
 </header>
+<div id="profileSettingsBackdrop" class="profile-settings-backdrop" onclick="closeProfileSettingsDrawer()" aria-hidden="true"></div>
+<aside id="profileSettingsDrawer" class="profile-settings-drawer" aria-hidden="true" aria-label="Profile settings">
+  <div class="profile-settings-drawer-head">
+    <div><span>1WORLD / YOUR SPACE</span><b>Settings</b></div>
+    <button type="button" onclick="closeProfileSettingsDrawer()" aria-label="Close settings">×</button>
+  </div>
+  <div class="profile-settings-block" id="profileAccountSettings">
+    <div class="profile-settings-heading"><span>YOUR SPACE</span><b>Account</b></div>
+    <div class="profile-settings-card">
+      <button class="profile-setting-row" onclick="profileAction('Settings')"><span class="profile-setting-icon">⚙</span><span>Settings</span><i>›</i></button>
+      <button class="profile-setting-row" onclick="profileAction('Plan & Subscription')"><span class="profile-setting-icon">▣</span><span>Plan &amp; Subscription</span><i>›</i></button>
+      <button class="profile-setting-row" onclick="profileAction('Badges')"><span class="profile-setting-icon">✧</span><span>Badges</span><i>›</i></button>
+    </div>
+    <div class="profile-settings-heading profile-settings-heading-spaced"><span>MAKE IT YOURS</span><b>Preferences</b></div>
+    <div class="profile-settings-card">
+      <button class="profile-setting-row" onclick="profileAction('Preferences')"><span class="profile-setting-icon">☷</span><span>Preferences</span><i>›</i></button>
+      <div class="profile-setting-row profile-theme-row"><span class="profile-setting-icon">◐</span><span>Appearance</span><div class="theme-control"><small id="themeModeLabel">Dark</small><button id="themeToggle" class="theme-switch" onclick="toggleTheme()" aria-label="Toggle dark and light theme"><span></span></button></div></div>
+      <button class="profile-setting-row" onclick="profileAction('Privacy Policy')"><span class="profile-setting-icon">♧</span><span>Privacy Policy</span><i>›</i></button>
+      <button class="profile-setting-row" onclick="profileAction('Help & Support')"><span class="profile-setting-icon">?</span><span>Help &amp; Support</span><i>›</i></button>
+    </div>
+    <div class="profile-settings-heading profile-settings-heading-spaced"><span>WE'RE LISTENING</span><b>More</b></div>
+    <div class="profile-settings-card">
+      <button class="profile-setting-row" onclick="profileAction('Feedback')"><span class="profile-setting-icon">▤</span><span>Feedback</span><i>›</i></button>
+      <button class="profile-setting-row" type="button" onclick="openLanguagePicker()"><span class="profile-setting-icon">文</span><span>Language <small class="setting-value" id="selectedLanguageLabel">English</small></span><i>›</i></button>
+    </div>
+  </div>
+</aside>
 
 <main id="home" class="page active">
 <div class="welcome">
@@ -2968,26 +3013,7 @@ body.profile-post-view-open{overflow:hidden!important;overscroll-behavior:none!i
     <br><br><button class="primary" onclick="saveProfile()">Save Profile</button><button onclick="closeProfileEditor()">Cancel</button><p id="profileMessage"></p>
   </div>
 
-  <div class="profile-settings-block" id="profileAccountSettings">
-    <div class="profile-settings-heading"><span>YOUR SPACE</span><b>Account</b></div>
-    <div class="profile-settings-card">
-      <button class="profile-setting-row" onclick="profileAction('Settings')"><span class="profile-setting-icon">⚙</span><span>Settings</span><i>›</i></button>
-      <button class="profile-setting-row" onclick="profileAction('Plan & Subscription')"><span class="profile-setting-icon">▣</span><span>Plan &amp; Subscription</span><i>›</i></button>
-      <button class="profile-setting-row" onclick="profileAction('Badges')"><span class="profile-setting-icon">✧</span><span>Badges</span><i>›</i></button>
-    </div>
-    <div class="profile-settings-heading profile-settings-heading-spaced"><span>MAKE IT YOURS</span><b>Preferences</b></div>
-    <div class="profile-settings-card">
-      <button class="profile-setting-row" onclick="profileAction('Preferences')"><span class="profile-setting-icon">☷</span><span>Preferences</span><i>›</i></button>
-      <div class="profile-setting-row profile-theme-row"><span class="profile-setting-icon">◐</span><span>Appearance</span><div class="theme-control"><small id="themeModeLabel">Dark</small><button id="themeToggle" class="theme-switch" onclick="toggleTheme()" aria-label="Toggle dark and light theme"><span></span></button></div></div>
-      <button class="profile-setting-row" onclick="profileAction('Privacy Policy')"><span class="profile-setting-icon">♧</span><span>Privacy Policy</span><i>›</i></button>
-      <button class="profile-setting-row" onclick="profileAction('Help & Support')"><span class="profile-setting-icon">?</span><span>Help &amp; Support</span><i>›</i></button>
-    </div>
-    <div class="profile-settings-heading profile-settings-heading-spaced"><span>WE'RE LISTENING</span><b>More</b></div>
-    <div class="profile-settings-card">
-      <button class="profile-setting-row" onclick="profileAction('Feedback')"><span class="profile-setting-icon">▤</span><span>Feedback</span><i>›</i></button>
-      <button class="profile-setting-row" type="button" onclick="openLanguagePicker()"><span class="profile-setting-icon">文</span><span>Language <small class="setting-value" id="selectedLanguageLabel">English</small></span><i>›</i></button>
-    </div>
-  </div>
+  
 </div>
 </section>
 
@@ -3153,6 +3179,31 @@ function goBack(){
   showPage(previous,null,{fromHistory:true});
 }
 
+
+function toggleProfileSettingsDrawer(){
+  const drawer=document.getElementById('profileSettingsDrawer');
+  const backdrop=document.getElementById('profileSettingsBackdrop');
+  const trigger=document.getElementById('profileHeaderSettingsButton');
+  if(!drawer||!backdrop)return;
+  const opening=!drawer.classList.contains('is-open');
+  drawer.classList.toggle('is-open',opening);
+  backdrop.classList.toggle('is-open',opening);
+  drawer.setAttribute('aria-hidden',String(!opening));
+  backdrop.setAttribute('aria-hidden',String(!opening));
+  trigger?.setAttribute('aria-expanded',String(opening));
+  document.body.classList.toggle('profile-settings-open',opening);
+  if(opening){try{window.Telegram?.WebApp?.HapticFeedback?.selectionChanged()}catch(e){}}
+}
+function closeProfileSettingsDrawer(){
+  document.getElementById('profileSettingsDrawer')?.classList.remove('is-open');
+  document.getElementById('profileSettingsBackdrop')?.classList.remove('is-open');
+  document.getElementById('profileSettingsDrawer')?.setAttribute('aria-hidden','true');
+  document.getElementById('profileSettingsBackdrop')?.setAttribute('aria-hidden','true');
+  document.getElementById('profileHeaderSettingsButton')?.setAttribute('aria-expanded','false');
+  document.body.classList.remove('profile-settings-open');
+}
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeProfileSettingsDrawer()});
+
 function showPage(id,button,options={}){
   const nextPage=document.getElementById(id);
   if(!nextPage) return;
@@ -3190,6 +3241,7 @@ function showPage(id,button,options={}){
 
   document.body.classList.toggle('clips-mode',id==='world');
   document.body.classList.toggle('profile-page-active',id==='profile');
+  if(id!=='profile') closeProfileSettingsDrawer();
   if(id==='world') loadClips();
   updateGlobalBackButton();
   window.scrollTo({top:0,behavior:'smooth'});
