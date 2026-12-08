@@ -3,7 +3,7 @@
 #page-profile .profile-hero{
   position:relative!important;isolation:isolate!important;overflow:hidden!important;
   margin:0 -1px 22px!important;padding:10px 1px 0!important;
-  border-bottom:1px solid rgba(180,195,231,.13)!important;
+  border-bottom:0!important;
 }
 #page-profile .profile-cover{
   position:absolute!important;z-index:0!important;inset:0!important;
@@ -64,7 +64,7 @@
 #page-profile .stats{
   position:relative!important;z-index:2!important;
   margin:24px 0 0!important;padding:18px 0 20px!important;
-  border-top:1px solid rgba(205,216,244,.22)!important;border-bottom:0!important;
+  border-top:0!important;border-bottom:0!important;
   background:transparent!important;
 }
 #page-profile .stats>div{display:grid;gap:5px}
@@ -182,3 +182,7 @@
 #modalContent input:focus,#modalContent textarea:focus{border-color:#91a9ff;box-shadow:0 0 0 3px #91a9ff20}
 #modalContent textarea{min-height:78px;resize:vertical}
 #modalContent #saveProfile{width:100%;margin-top:18px;min-height:46px;border-radius:13px;font:750 13px 'Plus Jakarta Sans',sans-serif}
+
+/* Remove divider lines framing the profile statistics row. */
+#page-profile .profile-hero{border-bottom:0!important}
+#page-profile .stats{border-top:0!important;border-bottom:0!important}
