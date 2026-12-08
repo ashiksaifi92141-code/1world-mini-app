@@ -345,13 +345,13 @@
     isolation:isolate!important;
   }
   .bottom-nav::before{
-    z-index:-1!important;
+    z-index:1!important;
     border-radius:28px!important;
   }
   .bottom-nav::after{
     content:""!important;
     position:absolute!important;
-    z-index:-1!important;
+    z-index:0!important;
     left:50%!important;
     top:-25px!important;
     width:22%!important;
@@ -366,7 +366,7 @@
     pointer-events:none!important;
   }
   .bottom-nav .nav-item{
-    z-index:1!important;
+    z-index:2!important;
   }
   .bottom-nav .nav-item.live-nav{
     z-index:2!important;
