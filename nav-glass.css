@@ -437,3 +437,48 @@
     border-radius:28px!important;
   }
 }
+
+
+/* Correct selected glass geometry: remove full-slot tint and fit each icon. */
+@media(max-width:700px){
+  .bottom-nav .nav-item,
+  .bottom-nav .nav-item.active,
+  .bottom-nav .nav-item:active,
+  .bottom-nav .nav-item:focus,
+  .bottom-nav .nav-item:hover{
+    background:transparent!important;
+    border-radius:16px!important;
+  }
+  .bottom-nav .nav-item::before{
+    left:50%!important;
+    top:calc(50% - 7px)!important;
+    width:54px!important;
+    height:52px!important;
+    border-radius:17px!important;
+    transform:translate(-50%,-50%)!important;
+    opacity:0!important;
+    z-index:0!important;
+    background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.095) 55%,rgba(175,195,239,.13))!important;
+    border:1px solid rgba(255,255,255,.34)!important;
+    box-shadow:inset 0 1.5px 1px rgba(255,255,255,.48),inset 0 -2px 3px rgba(0,0,0,.20),0 4px 12px rgba(0,0,0,.24)!important;
+    -webkit-backdrop-filter:blur(18px) saturate(165%)!important;
+    backdrop-filter:blur(18px) saturate(165%)!important;
+  }
+  .bottom-nav .nav-item.active::before{
+    opacity:1!important;
+    transform:translate(-50%,-50%)!important;
+  }
+  .bottom-nav .nav-item.live-nav::before{
+    top:calc(50% - 11px)!important;
+    width:62px!important;
+    height:60px!important;
+    border-radius:20px!important;
+  }
+  .bottom-nav .nav-item b,
+  .bottom-nav .nav-item small{position:relative!important;z-index:1!important}
+  .bottom-nav .nav-item.live-nav b{
+    width:46px!important;height:46px!important;flex:0 0 46px!important;
+    margin-top:-8px!important;background:transparent!important;border:0!important;
+    border-radius:0!important;box-shadow:none!important;padding:0!important;
+  }
+}
