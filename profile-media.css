@@ -206,3 +206,7 @@
 
 /* One shared image: hide the separate avatar edit affordance. */
 #page-profile .avatar-edit{display:none!important}
+
+/* The profile uses the rectangular cover only; remove the circular profile image completely. */
+#page-profile .profile-avatar{display:none!important;width:0!important;height:0!important;margin:0!important;padding:0!important;border:0!important;outline:0!important;box-shadow:none!important}
+#page-profile .profile-identity h1{margin-top:0!important}
