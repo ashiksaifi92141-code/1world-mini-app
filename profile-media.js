@@ -148,12 +148,12 @@ async function openAvatarCrop(file){
  const overlay=document.createElement('div');
  overlay.className='avatar-crop-overlay';
  Object.assign(overlay.style,{position:'fixed',inset:'0',zIndex:'1000000',display:'flex',alignItems:'center',justifyContent:'center',padding:'24px 18px',background:'rgba(4,7,14,.96)',backdropFilter:'blur(20px)',WebkitBackdropFilter:'blur(20px)',color:'#fff',fontFamily:'-apple-system,BlinkMacSystemFont,sans-serif'});
- overlay.innerHTML='<section style="width:min(100%,390px);display:flex;flex-direction:column;align-items:center;gap:18px"><div style="width:100%;display:flex;align-items:center;justify-content:space-between"><button type="button" data-cancel style="border:0;background:transparent;color:#cbd4ee;font-size:16px;padding:10px">Cancel</button><b style="font-size:17px">Adjust profile photo</b><span style="width:48px"></span></div><p style="margin:0;color:#aeb8d0;font-size:13px;text-align:center">Move the photo and zoom in or out to fit the circle</p><div data-stage style="width:min(78vw,320px);height:min(78vw,320px);border-radius:50%;overflow:hidden;position:relative;background:#111827;border:2px solid rgba(255,255,255,.82);box-shadow:0 12px 45px rgba(0,0,0,.45);touch-action:none"><img data-photo draggable="false" style="position:absolute;max-width:none;max-height:none;user-select:none;-webkit-user-drag:none;pointer-events:none"></div><div style="width:100%;display:flex;align-items:center;gap:12px;color:#b9c4df"><span>−</span><input data-zoom type="range" min="1" max="3" step=".01" value="1" style="flex:1;accent-color:#91aaff"><span>＋</span></div><p style="margin:0;color:#8792aa;font-size:11px">Preview shows exactly what will appear in your profile circle</p><button data-save type="button" style="width:100%;height:50px;border:0;border-radius:15px;background:linear-gradient(135deg,#a8baff,#718ce8);color:#10182c;font-size:15px;font-weight:800">Use this photo</button></section>';
+ overlay.innerHTML='<section style="width:min(100%,390px);display:flex;flex-direction:column;align-items:center;gap:18px"><div style="width:100%;display:flex;align-items:center;justify-content:space-between"><button type="button" data-cancel style="border:0;background:transparent;color:#cbd4ee;font-size:16px;padding:10px">Cancel</button><b style="font-size:17px">Adjust profile photo</b><span style="width:48px"></span></div><p style="margin:0;color:#aeb8d0;font-size:13px;text-align:center">Move the photo and zoom in or out to fit the circle</p><div data-stage style="width:min(78vw,320px);height:min(78vw,320px);border-radius:50%;overflow:hidden;position:relative;background:#111827;border:2px solid rgba(255,255,255,.82);box-shadow:0 12px 45px rgba(0,0,0,.45);touch-action:none"><img data-photo draggable="false" style="position:absolute;max-width:none;max-height:none;user-select:none;-webkit-user-drag:none;pointer-events:none"></div><div style="width:100%;display:flex;align-items:center;gap:12px;color:#b9c4df"><span>−</span><input data-zoom type="range" min=".35" max="3" step=".01" value="1" style="flex:1;accent-color:#91aaff"><span>＋</span></div><p style="margin:0;color:#8792aa;font-size:11px">Preview shows exactly what will appear in your profile circle</p><button data-save type="button" style="width:100%;height:50px;border:0;border-radius:15px;background:linear-gradient(135deg,#a8baff,#718ce8);color:#10182c;font-size:15px;font-weight:800">Use this photo</button></section>';
  document.body.appendChild(overlay);
  const stage=overlay.querySelector('[data-stage]'),photo=overlay.querySelector('[data-photo]'),zoom=overlay.querySelector('[data-zoom]');
  const stageSize=()=>stage.getBoundingClientRect().width;
  let factor=1,dx=0,dy=0,base=0,renderW=0,renderH=0,drag=null;
- function clamp(){const s=stageSize();renderW=iw*base*factor;renderH=ih*base*factor;dx=Math.max(-(renderW-s)/2,Math.min((renderW-s)/2,dx));dy=Math.max(-(renderH-s)/2,Math.min((renderH-s)/2,dy))}
+ function clamp(){const s=stageSize();renderW=iw*base*factor;renderH=ih*base*factor;dx=renderW<=s?0:Math.max(-(renderW-s)/2,Math.min((renderW-s)/2,dx));dy=renderH<=s?0:Math.max(-(renderH-s)/2,Math.min((renderH-s)/2,dy))}
  function paint(){const s=stageSize();base=Math.max(s/iw,s/ih);clamp();photo.style.width=renderW+'px';photo.style.height=renderH+'px';photo.style.left=((s-renderW)/2+dx)+'px';photo.style.top=((s-renderH)/2+dy)+'px'}
  photo.src=URL.createObjectURL(file);
  await new Promise((resolve,reject)=>{if(photo.complete&&photo.naturalWidth)resolve();else{photo.onload=resolve;photo.onerror=reject}});
@@ -165,12 +165,11 @@ async function openAvatarCrop(file){
  const cleanup=()=>{URL.revokeObjectURL(photo.src);overlay.remove();if(source.close)source.close()};
  overlay.querySelector('[data-cancel]').addEventListener('click',cleanup);
  overlay.querySelector('[data-save]').addEventListener('click',()=>{
-  const s=stageSize(),scale=base*factor,left=(s-renderW)/2+dx,top=(s-renderH)/2+dy;
-  const sx=Math.max(0,Math.min(iw-1,-left/scale)),sy=Math.max(0,Math.min(ih-1,-top/scale));
-  const sw=Math.min(iw-sx,s/scale),sh=Math.min(ih-sy,s/scale);
+  const s=stageSize(),left=(s-renderW)/2+dx,top=(s-renderH)/2+dy;
   const out=document.createElement('canvas');out.width=700;out.height=700;
   const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  ctx.drawImage(source,sx,sy,sw,sh,0,0,700,700);
+  const bg=ctx.createLinearGradient(0,0,700,700);bg.addColorStop(0,'#202b43');bg.addColorStop(1,'#101522');ctx.fillStyle=bg;ctx.fillRect(0,0,700,700);
+  ctx.drawImage(source,0,0,iw,ih,left/s*700,top/s*700,renderW/s*700,renderH/s*700);
   const data=out.toDataURL('image/jpeg',.92);
   try{localStorage.setItem(AVATAR_KEY,data)}catch{alert('Photo is too large to save on this device.');return}
   applyAvatar(data);cleanup();
