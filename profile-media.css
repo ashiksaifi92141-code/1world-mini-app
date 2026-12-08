@@ -189,11 +189,11 @@
 
 /* Profile follow action: clean white pill matching the supplied reference. */
 #page-profile .profile-follow-button{
- display:block!important;width:calc(100% - 36px)!important;max-width:420px!important;
- min-height:58px!important;margin:18px auto 22px!important;padding:0 24px!important;
+ display:block!important;width:calc(100% - 84px)!important;max-width:340px!important;
+ min-height:46px!important;margin:18px auto 20px!important;padding:0 20px!important;
  border:0!important;border-radius:999px!important;background:#fff!important;color:#111!important;
- font-family:'Plus Jakarta Sans',sans-serif!important;font-size:18px!important;font-weight:750!important;
- letter-spacing:-.35px!important;box-shadow:0 8px 24px rgba(0,0,0,.16)!important;
+ font-family:'Plus Jakarta Sans',sans-serif!important;font-size:16px!important;font-weight:750!important;
+ letter-spacing:-.3px!important;box-shadow:0 8px 24px rgba(0,0,0,.16)!important;
  cursor:pointer!important;touch-action:manipulation!important;
 }
 #page-profile .profile-follow-button:active{transform:scale(.985)!important}
@@ -201,3 +201,5 @@
  background:rgba(255,255,255,.13)!important;color:#f7f8ff!important;
  border:1px solid rgba(255,255,255,.24)!important;
 }
+
+#page-profile .profile-hero>.profile-follow-button{position:relative!important;z-index:3!important}
