@@ -15,6 +15,9 @@ try{applyTheme(localStorage.getItem('1world_theme')||'dark')}catch(e){applyTheme
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Plus Jakarta Sans',sans-serif;,"Segoe UI",sans-serif;background:#f6f7f9;color:#17191e;padding-bottom:85px}
@@ -1796,6 +1799,17 @@ body.theme-light .theme-control small,body.theme-light .profile-setting-row .set
 @media(min-width:700px){#profile.page.active{padding-top:24px!important}.profile-screen{max-width:500px}}
 @media(max-width:380px){.profile-hero-card{padding-left:15px;padding-right:15px}.profile-hero-avatar{width:84px!important;height:84px!important;flex-basis:84px}.profile-hero-head{gap:11px;margin-top:-50px}.profile-hero-identity{padding-top:54px}.profile-hero-identity h2{font-size:21px!important}}
 @media(prefers-reduced-motion:reduce){.profile-screen,.profile-hero-shell,.profile-hero-avatar,.profile-settings-card{animation:none!important}.profile-setting-row,.profile-edit-cta,.profile-icon-cta{transition:none!important}}
+
+
+/* 1WORLD GLOBAL TYPOGRAPHY — MOGRAPH + OLLINE INSPIRED */
+:root{--font-ui:"Manrope","Plus Jakarta Sans",sans-serif;--font-display:"Outfit","Manrope",sans-serif}
+html,body{font-family:var(--font-ui)!important;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body *{font-family:var(--font-ui)!important}
+h1,h2,h3,h4,h5,h6,.logo,.welcome h2,.section-title,.profile h2,.stats b,.quick-card b,.post-name,.people-empty-state h3,.clips-empty strong,strong,b,button,.primary,nav button{font-family:var(--font-display)!important}
+h1,h2,h3,h4,h5,h6,.welcome h2,.section-title,.profile h2,.people-empty-state h3{font-weight:800;letter-spacing:-.045em}
+.logo{font-weight:900!important;letter-spacing:-.065em!important}
+button,.primary,nav button{font-weight:700;letter-spacing:-.02em}
+input,textarea,select,option{font-family:var(--font-ui)!important;font-weight:500}
 
 </style>
 </head>
