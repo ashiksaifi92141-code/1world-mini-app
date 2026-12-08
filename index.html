@@ -1566,6 +1566,27 @@ button:active,.quick-card:active,.explore-item:active{transform:scale(.965)!impo
   .welcome-auth-button{min-height:53px}
 }
 
+
+/* 1WORLD CLIPS */
+.clips-top{display:flex;align-items:center;justify-content:space-between;padding:24px 18px 18px}
+.clips-eyebrow{font-size:9px;letter-spacing:2.2px;font-weight:800;color:#8faaff;margin-bottom:7px}
+.clips-top h2{font-size:29px;letter-spacing:-1.2px;font-weight:850}
+.clips-top p{font-size:12px;color:#929db0;margin-top:5px}
+.clips-upload-open,.clips-select-button,.clips-share-button{border:0;border-radius:12px;background:#5278ff;color:white;font-weight:750;padding:11px 15px;font-size:12px}
+.clips-upload-panel{margin:0 14px 20px;padding:16px;border:1px solid #263248;border-radius:19px;background:linear-gradient(145deg,#151f32,#101827);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.clips-upload-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#24365f;color:#9db5ff;font-size:17px}
+.clips-upload-copy{flex:1;min-width:150px}.clips-upload-copy strong,.clips-upload-copy span{display:block}.clips-upload-copy strong{font-size:13px}.clips-upload-copy span{font-size:10px;color:#929db0;margin-top:4px}
+.clips-select-button{padding:9px 12px}
+.clips-caption-input{width:100%;background:#0b1220;border:1px solid #2a3850;border-radius:11px;padding:12px;color:#fff;font:inherit;font-size:12px;outline:none}
+.clips-upload-message{width:100%;font-size:10px;color:#929db0}
+.clips-preview-wrap{width:100%}.clips-preview-wrap video{display:block;width:100%;max-height:390px;aspect-ratio:9/16;object-fit:contain;background:#05080e;border-radius:14px;margin:4px auto 12px}
+.clips-share-button{width:100%;padding:13px}
+.clips-feed{padding:0 14px 30px}
+.clips-empty{min-height:210px;border:1px dashed #34415a;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;color:#f3f5fb}
+.clips-empty div{font-size:25px;color:#8eabff}.clips-empty strong{font-size:13px}.clips-empty span{font-size:11px;color:#929db0}
+.clip-card{position:relative;margin:0 auto 18px;max-width:440px;border-radius:20px;overflow:hidden;background:#05080e;border:1px solid #263248}
+.clip-card video{width:100%;max-height:68vh;aspect-ratio:9/16;object-fit:cover;display:block;background:#05080e}
+.clip-card-info{padding:12px 14px;background:#111a29}.clip-card-info p{font-size:12px;line-height:1.5;color:#e7ebf5}.clip-card-actions{display:flex;gap:18px;margin-top:10px}.clip-card-actions button{border:0;background:none;color:#aebbd2;font-size:12px}
 </style>
 </head>
 <body>
@@ -1659,8 +1680,8 @@ button:active,.quick-card:active,.explore-item:active{transform:scale(.965)!impo
     </svg>
   </span>
   <span class="explore-feature-copy">
-    <strong>Discover places</strong>
-    <small>Explore real-world discoveries</small>
+    <strong>Watch Clips</strong>
+    <small>Short videos from the 1WORLD community</small>
   </span>
   <span class="explore-feature-arrow">→</span>
 </div>
@@ -1743,10 +1764,25 @@ button:active,.quick-card:active,.explore-item:active{transform:scale(.965)!impo
 </section>
 
 <section id="world" class="page">
-<div class="welcome">
-  <h2>Explore the World</h2>
-  <p>Discover places, people and moments from around the globe.</p>
-</div>
+  <div class="clips-top">
+    <div><div class="clips-eyebrow">1WORLD SHORTS</div><h2>Clips</h2><p>Little moments. Big stories.</p></div>
+    <button class="clips-upload-open" onclick="document.getElementById('clipFileInput').click()">＋ Create</button>
+  </div>
+  <div class="clips-upload-panel">
+    <div class="clips-upload-icon">▶</div>
+    <div class="clips-upload-copy"><strong>Share a quick moment</strong><span>Upload a vertical video up to 12 seconds</span></div>
+    <button class="clips-select-button" onclick="document.getElementById('clipFileInput').click()">Choose video</button>
+    <input id="clipFileInput" type="file" accept="video/*" hidden onchange="handleClipSelection(event)">
+    <input id="clipCaptionInput" class="clips-caption-input" type="text" maxlength="160" placeholder="Write a caption (optional)…">
+    <p id="clipUploadMessage" class="clips-upload-message">MP4 and other supported video formats</p>
+    <div id="clipPreviewWrap" class="clips-preview-wrap" hidden>
+      <video id="clipPreview" controls playsinline></video>
+      <button class="clips-share-button" onclick="publishLocalClip()">Add to Clips</button>
+    </div>
+  </div>
+  <div id="clipsFeed" class="clips-feed">
+    <div class="clips-empty"><div>✦</div><strong>Your next moment belongs here</strong><span>Be the first to share a Clip.</span></div>
+  </div>
 </section>
 
 <section id="trending" class="page">
@@ -1839,7 +1875,7 @@ button:active,.quick-card:active,.explore-item:active{transform:scale(.965)!impo
 <nav>
 <button class="active" onclick="showPage('home',this)"><span>⌂</span>Home</button>
 <button onclick="showPage('explore',this)"><span>⌕</span>Explore</button>
-<button onclick="showPage('world',this)"><span>◎</span>World</button>
+<button onclick="showPage('world',this)"><span>▷</span>Clips</button>
 <button onclick="showPage('trending',this)"><span>↗</span>Trending</button>
 <button onclick="showPage('profile',this)"><span>♙</span>Profile</button>
 </nav>
@@ -2026,7 +2062,7 @@ function showPage(id,button){
     );
   }
 
-  if(id==='world') loadWorldMap();
+  if(id==='world') loadClips();
 
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -2403,6 +2439,44 @@ pendingProfilePhoto = null;
 }
 
 renderProfile();
+
+const localClips=[];
+let pendingClipUrl='';
+function loadClips(){renderClips();}
+function handleClipSelection(event){
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ const msg=document.getElementById('clipUploadMessage');
+ const wrap=document.getElementById('clipPreviewWrap');
+ const preview=document.getElementById('clipPreview');
+ if(!file.type.startsWith('video/')){msg.textContent='Please choose a video file.';event.target.value='';return;}
+ if(pendingClipUrl)URL.revokeObjectURL(pendingClipUrl);
+ pendingClipUrl=URL.createObjectURL(file);preview.src=pendingClipUrl;wrap.hidden=false;
+ preview.onloadedmetadata=()=>{
+  if(!Number.isFinite(preview.duration)){msg.textContent='This video format could not be checked.';return;}
+  if(preview.duration>12.05){msg.textContent='Video is '+preview.duration.toFixed(1)+'s. Maximum allowed is 12 seconds.';wrap.hidden=true;preview.pause();preview.removeAttribute('src');preview.load();URL.revokeObjectURL(pendingClipUrl);pendingClipUrl='';event.target.value='';return;}
+  msg.textContent='Ready to add · '+preview.duration.toFixed(1)+' seconds';
+ };
+ preview.onerror=()=>{msg.textContent='This video format is not supported in this app.';wrap.hidden=true;};
+}
+function publishLocalClip(){
+ const preview=document.getElementById('clipPreview');
+ const caption=document.getElementById('clipCaptionInput').value.trim();
+ if(!pendingClipUrl||!Number.isFinite(preview.duration)||preview.duration>12.05){return;}
+ localClips.unshift({url:pendingClipUrl,caption,createdAt:Date.now()});
+ pendingClipUrl='';document.getElementById('clipFileInput').value='';
+ document.getElementById('clipCaptionInput').value='';
+ document.getElementById('clipPreviewWrap').hidden=true;
+ document.getElementById('clipUploadMessage').textContent='Your Clip was added on this screen.';
+ renderClips();
+}
+function renderClips(){
+ const feed=document.getElementById('clipsFeed');if(!feed)return;
+ if(!localClips.length){feed.innerHTML='<div class="clips-empty"><div>✦</div><strong>Your next moment belongs here</strong><span>Be the first to share a Clip.</span></div>';return;}
+ feed.innerHTML=localClips.map((clip,i)=>'<article class="clip-card"><video src="'+clip.url+'" controls playsinline loop preload="metadata"></video><div class="clip-card-info"><p>'+escapeClipText(clip.caption||'A moment shared on 1WORLD')+'</p><div class="clip-card-actions"><button onclick="toggleClipLike(this)">♡ Like</button><button onclick="shareClip('+i+')">↗ Share</button></div></div></article>').join('');
+}
+function escapeClipText(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function toggleClipLike(button){button.classList.toggle('liked');button.textContent=button.classList.contains('liked')?'♥ Liked':'♡ Like';}
+function shareClip(index){const clip=localClips[index];if(!clip)return; if(navigator.share){navigator.share({title:'1WORLD Clip',text:clip.caption||'Watch this Clip on 1WORLD'}).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(clip.caption||'A Clip on 1WORLD');}}
 </script>
 </body>
 </html>
