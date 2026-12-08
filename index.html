@@ -2705,6 +2705,15 @@ body.profile-post-view-open{overflow:hidden!important;overscroll-behavior:none!i
  .profile-create-section .profile-add-post-button,#profilePostComposer.composer-reveal{animation:none!important;transition:none!important}
 }
 
+
+/* Compact 3D settings shortcut shown only in the Profile header */
+.profile-header-settings-button{display:none;flex:0 0 42px;width:42px;height:42px;align-items:center;justify-content:center;border:1px solid rgba(177,163,255,.42);border-radius:14px;color:#f5f2ff;background:linear-gradient(145deg,#39334f 0%,#201d30 48%,#11121d 100%);box-shadow:inset 1px 1px 2px rgba(255,255,255,.25),inset -2px -3px 5px rgba(0,0,0,.55),0 4px 12px rgba(0,0,0,.38),0 0 13px rgba(133,99,255,.16);cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+.profile-page-active .profile-header-settings-button{display:flex}
+.profile-header-settings-button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #000)}
+.profile-header-settings-button:active{transform:scale(.91) rotate(-10deg);box-shadow:inset 0 2px 5px #0009,0 0 0 4px rgba(133,99,255,.14)}
+#profileAccountSettings{scroll-margin-top:90px}
+@media(prefers-reduced-motion:reduce){.profile-header-settings-button{transition:none}}
+
 </style>
 </head>
 <body>
@@ -2714,6 +2723,9 @@ body.profile-post-view-open{overflow:hidden!important;overscroll-behavior:none!i
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
 </button>
 <div class="logo">1<span>WORLD</span></div>
+<button id="profileHeaderSettingsButton" class="profile-header-settings-button" type="button" aria-label="Go to profile settings" title="Profile settings" onclick="document.getElementById('profileAccountSettings')?.scrollIntoView({behavior:'smooth',block:'start'})">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.5 2.6-1.4-.5a7.8 7.8 0 0 1-1.5.9l-.2 1.5h-3l-.3-1.5a7.8 7.8 0 0 1-1.5-.9l-1.4.5-1.5-2.6 1.1-.9a7 7 0 0 1 0-1.8l-1.1-.9 1.5-2.6 1.4.5a7.8 7.8 0 0 1 1.5-.9l.3-1.5h3l.2 1.5a7.8 7.8 0 0 1 1.5.9l1.4-.5 1.5 2.6-1.1.9a7 7 0 0 1 0 1.8Z"/></svg>
+</button>
 </header>
 
 <main id="home" class="page active">
@@ -2956,7 +2968,7 @@ body.profile-post-view-open{overflow:hidden!important;overscroll-behavior:none!i
     <br><br><button class="primary" onclick="saveProfile()">Save Profile</button><button onclick="closeProfileEditor()">Cancel</button><p id="profileMessage"></p>
   </div>
 
-  <div class="profile-settings-block">
+  <div class="profile-settings-block" id="profileAccountSettings">
     <div class="profile-settings-heading"><span>YOUR SPACE</span><b>Account</b></div>
     <div class="profile-settings-card">
       <button class="profile-setting-row" onclick="profileAction('Settings')"><span class="profile-setting-icon">⚙</span><span>Settings</span><i>›</i></button>
@@ -3177,6 +3189,7 @@ function showPage(id,button,options={}){
   }
 
   document.body.classList.toggle('clips-mode',id==='world');
+  document.body.classList.toggle('profile-page-active',id==='profile');
   if(id==='world') loadClips();
   updateGlobalBackButton();
   window.scrollTo({top:0,behavior:'smooth'});
