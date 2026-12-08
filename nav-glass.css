@@ -213,3 +213,45 @@
       0 0 0 3px rgba(255,255,255,.07)!important;
   }
 }
+
+
+/* Keep navigation glyphs neutral white in every interaction state.
+   The selected state is shown only by the glass pill, never by blue icon tint. */
+.bottom-nav .nav-item,
+.bottom-nav .nav-item:active,
+.bottom-nav .nav-item:focus,
+.bottom-nav .nav-item:focus-visible,
+.bottom-nav .nav-item:hover,
+.bottom-nav .nav-item.active{
+  color:#fff!important;
+  -webkit-tap-highlight-color:transparent!important;
+  outline:none!important;
+}
+.bottom-nav .nav-item b,
+.bottom-nav .nav-item:active b,
+.bottom-nav .nav-item:focus b,
+.bottom-nav .nav-item:focus-visible b,
+.bottom-nav .nav-item:hover b,
+.bottom-nav .nav-item.active b{
+  color:#fff!important;
+  background-color:transparent!important;
+}
+.bottom-nav .nav-item b svg,
+.bottom-nav .nav-item:active b svg,
+.bottom-nav .nav-item:focus b svg,
+.bottom-nav .nav-item:focus-visible b svg,
+.bottom-nav .nav-item:hover b svg,
+.bottom-nav .nav-item.active b svg,
+.bottom-nav .nav-item b .icon-cut{
+  color:#fff!important;
+  stroke:#fff!important;
+  fill:none!important;
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.22)) drop-shadow(0 2px 1.5px rgba(0,0,0,.5))!important;
+}
+.bottom-nav .nav-item small,
+.bottom-nav .nav-item.active small,
+.bottom-nav .nav-item:active small,
+.bottom-nav .nav-item:focus small,
+.bottom-nav .nav-item:hover small{
+  color:#fff!important;
+}
