@@ -11,7 +11,8 @@ function closeCoverPreview(){if(!coverPreview)return;coverPreview.remove();cover
 function coverPreviewKey(e){if(e.key==='Escape')closeCoverPreview()}
 function showCoverPreview(){
  let src='';try{src=localStorage.getItem(COVER_KEY)||''}catch{}
- if(!src)return;
+ if(!src && cover){const bg=getComputedStyle(cover).backgroundImage;const match=bg.match(/^url\(["']?(.*?)["']?\)$/);if(match)src=match[1]}
+ if(!src || src==='none')return;
  closeCoverPreview();
  coverPreview=document.createElement('div');
  coverPreview.className='cover-image-viewer';
@@ -27,12 +28,21 @@ function showCoverPreview(){
  document.body.appendChild(coverPreview);
  document.addEventListener('keydown',coverPreviewKey);
 }
+const profileHero=$('#page-profile .profile-hero');
+if(profileHero){
+ profileHero.style.setProperty('cursor','zoom-in','important');
+ // The identity/avatar layer sits above the cover background. Listen on the
+ // hero in capture phase so taps on the visible cover still open its image.
+ profileHero.addEventListener('click',e=>{
+  if(e.target.closest('.profile-avatar,.stats,button,input,a'))return;
+  const stats=profileHero.querySelector('.stats');
+  if(stats && e.clientY>=stats.getBoundingClientRect().top)return;
+  showCoverPreview();
+ },true);
+}
 if(cover){
- cover.style.setProperty('pointer-events','auto','important');
- cover.style.setProperty('cursor','zoom-in','important');
  cover.setAttribute('role','button');
  cover.setAttribute('aria-label','View cover image');
- cover.addEventListener('click',showCoverPreview);
 }
 function openPicker(input){if(!input)return;input.removeAttribute('hidden');input.style.cssText='position:fixed!important;left:-10000px!important;width:1px!important;height:1px!important;opacity:0!important;';try{input.click()}catch(e){console.error('Image picker could not open',e)}}
 const coverBtnEl=$('#editCover'),avatarBtnEl=$('#editAvatar');
