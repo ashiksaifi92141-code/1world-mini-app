@@ -4,7 +4,13 @@ const cover=$('#profileCover'),avatar=$('#profileAvatar'),avatarImg=$('#profileA
 const coverInput=$('#coverImageInput'),avatarInput=$('#avatarImageInput');
 const COVER_KEY='1world_profile_cover_v1',AVATAR_KEY='1world_profile_avatar_v1';
 function applyCover(src){if(!cover)return;cover.style.setProperty('background-image',src?'url("'+src+'")':'linear-gradient(180deg,#171d2b 0%,#11131b 58%,#101116 100%)','important');cover.classList.toggle('has-image',!!src)}
-function applyAvatar(src){if(!avatarImg)return;avatarImg.src=src||'';avatarImg.hidden=!src;if(avatarFallback)avatarFallback.hidden=!!src}
+function applyAvatar(src){
+ if(!avatarImg)return;
+ avatarImg.hidden=!src;
+ if(src){avatarImg.src=src;avatarImg.alt='Profile picture';avatarImg.style.setProperty('display','block','important');avatarImg.style.setProperty('object-fit','cover','important');avatarImg.style.setProperty('object-position','center','important')}
+ else{avatarImg.removeAttribute('src')}
+ if(avatarFallback)avatarFallback.hidden=!!src;
+}
 try{applyCover(localStorage.getItem(COVER_KEY));applyAvatar(localStorage.getItem(AVATAR_KEY))}catch{}
 let coverPreview=null;
 function closeCoverPreview(){if(!coverPreview)return;coverPreview.remove();coverPreview=null;document.removeEventListener('keydown',coverPreviewKey)}
@@ -30,18 +36,16 @@ function showCoverPreview(){
 }
 const profileHero=$('#page-profile .profile-hero');
 if(profileHero){
- // A dedicated transparent hit-area sits above the cover artwork and below
- // the identity/stats layers, so taps on uncovered parts are always received.
- let hit=profileHero.querySelector('#coverPreviewTap');
- if(!hit){
-  hit=document.createElement('button');
-  hit.id='coverPreviewTap';
-  hit.type='button';
-  hit.setAttribute('aria-label','View cover image');
-  hit.style.cssText='position:absolute!important;inset:0!important;z-index:1!important;display:block!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;opacity:1!important;cursor:zoom-in!important;touch-action:manipulation!important;';
-  profileHero.appendChild(hit);
- }
- hit.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();showCoverPreview()});
+ // Remove the old invisible overlay: it sat underneath the identity layer.
+ profileHero.querySelector('#coverPreviewTap')?.remove();
+ profileHero.style.setProperty('cursor','zoom-in','important');
+ profileHero.addEventListener('click',e=>{
+  // Capture the tap before child layers handle it. Do not hijack real controls.
+  if(e.target.closest('.profile-avatar,.stats,.profile-follow-button,button,input,a,label'))return;
+  if(e.target.closest('#profileCover') || e.target===profileHero || e.target.closest('.profile-identity')){
+   showCoverPreview();
+  }
+ },true);
 }
 if(cover){
  cover.setAttribute('role','img');
@@ -57,19 +61,32 @@ document.addEventListener('click',e=>{
  e.preventDefault();e.stopImmediatePropagation();
  openPicker(coverBtn?coverInput:avatarInput);
 },true);
-function resizeImage(file,max,quality){return new Promise((resolve,reject)=>{
+function loadImage(file){return new Promise((resolve,reject)=>{
  const reader=new FileReader();reader.onerror=reject;
- reader.onload=()=>{const img=new Image();img.onerror=reject;img.onload=()=>{
-  const scale=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*scale),h=Math.round(img.height*scale);
-  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
-  const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,w,h);
-  resolve(canvas.toDataURL('image/jpeg',quality));
- };img.src=reader.result};reader.readAsDataURL(file)
+ reader.onload=()=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=reader.result};
+ reader.readAsDataURL(file);
 })}
+async function resizeImage(file,max,quality,square=false){
+ let img;
+ try{if('createImageBitmap' in window)img=await createImageBitmap(file,{imageOrientation:'from-image'})}catch{}
+ if(!img)img=await loadImage(file);
+ const iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;
+ if(!iw||!ih)throw new Error('Invalid image dimensions');
+ let sx=0,sy=0,sw=iw,sh=ih;
+ if(square){sw=sh=Math.min(iw,ih);sx=Math.round((iw-sw)/2);sy=Math.round((ih-sh)/2)}
+ const scale=Math.min(1,max/Math.max(sw,sh)),w=Math.max(1,Math.round(sw*scale)),h=Math.max(1,Math.round(sh*scale));
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d',{alpha:false});
+ if(!ctx)throw new Error('Canvas unavailable');
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.drawImage(img,sx,sy,sw,sh,0,0,w,h);
+ if(img.close)img.close();
+ return canvas.toDataURL('image/jpeg',quality);
+}
 async function handle(input,key,max,quality,apply,label){
  const file=input.files?.[0];if(!file)return;
  if(!file.type.startsWith('image/')){alert('Please choose an image file.');input.value='';return}
- try{const data=await resizeImage(file,max,quality);try{localStorage.setItem(key,data)}catch{alert('Image is too large to save on this device. Try a smaller image.');return}apply(data)}
+ try{const data=await resizeImage(file,max,quality,label==='avatar');try{localStorage.setItem(key,data)}catch{alert('Image is too large to save on this device. Try a smaller image.');return}apply(data)}
  catch{alert('Could not load this image. Please try another one.')}
  finally{input.value=''}
 }
