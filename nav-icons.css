@@ -1,0 +1,26 @@
+/* 1WORLD bottom navigation: subtle dimensional icons */
+.nav-item .nav-icon3d{
+  width:36px!important;height:36px!important;min-height:36px!important;
+  display:grid!important;place-items:center!important;flex:0 0 36px!important;
+  border-radius:12px!important;color:#dce5ff!important;
+  background:linear-gradient(145deg,rgba(92,112,157,.48),rgba(24,34,55,.96))!important;
+  border:1px solid rgba(186,204,246,.22)!important;
+  box-shadow:inset 1px 1px 2px rgba(255,255,255,.22),inset -2px -3px 5px rgba(0,0,0,.38),0 4px 8px rgba(0,0,0,.25)!important;
+  text-shadow:0 1px 1px rgba(255,255,255,.18);
+  transition:transform .2s ease,box-shadow .2s ease,background .2s ease;
+}
+.nav-item .nav-icon3d svg{display:block;width:23px!important;height:23px!important;overflow:visible;fill:currentColor;filter:drop-shadow(0 1px 1px rgba(255,255,255,.16))}
+.nav-item .nav-icon3d .icon-cut{fill:none;stroke:#1c2942;stroke-width:1.7;stroke-linecap:round}
+.nav-item.active .nav-icon3d{
+  color:#172747!important;
+  background:linear-gradient(145deg,#dce6ff 0%,#9eb5f5 52%,#718bd1 100%)!important;
+  border-color:rgba(224,234,255,.72)!important;
+  box-shadow:inset 1px 1px 2px rgba(255,255,255,.8),inset -2px -3px 5px rgba(53,76,135,.22),0 5px 13px rgba(94,125,215,.28)!important;
+}
+.nav-item.active .nav-icon3d svg{filter:drop-shadow(0 1px 0 rgba(255,255,255,.45))}
+@media(max-width:700px){
+ .nav-item .nav-icon3d{width:37px!important;height:37px!important;min-height:37px!important;flex-basis:37px!important;border-radius:12px!important}
+ .nav-item .nav-icon3d svg{width:24px!important;height:24px!important}
+ .nav-item small{font-size:9px!important}
+ .nav-item:not(.live-nav){gap:3px!important}
+}
