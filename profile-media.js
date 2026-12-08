@@ -155,7 +155,7 @@ async function openAvatarCrop(file){
  const stageSize=()=>stage.getBoundingClientRect().width;
  function geometry(){
   const s=stageSize();
-  base=Math.max(s/iw,s/ih);
+  base=Math.min(s/iw,s/ih);
   drawW=iw*base*factor;drawH=ih*base*factor;
   dx=drawW<=s?0:Math.max(-(drawW-s)/2,Math.min((drawW-s)/2,dx));
   dy=drawH<=s?0:Math.max(-(drawH-s)/2,Math.min((drawH-s)/2,dy));
