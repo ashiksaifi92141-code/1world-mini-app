@@ -33,6 +33,14 @@ header{background:white;padding:17px 18px;display:flex;align-items:center;justif
 .compose-actions button{border:0;background:#edf1ff;color:#4267eb;border-radius:10px;padding:9px 13px;font-weight:700}
 .post{background:white;border:1px solid #eceef1;border-radius:17px;padding:15px;margin:12px 18px}
 .post-head{display:flex;align-items:center;gap:10px}
+.post-head-main{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.post-head-info{min-width:0;flex:1}
+.post-menu-wrap{position:relative;margin-left:auto}
+.post-menu-trigger{border:0;background:transparent;color:#737987;font-size:24px;line-height:1;padding:4px 8px;border-radius:9px}
+.post-menu{position:absolute;right:0;top:34px;z-index:20;min-width:132px;background:#fff;border:1px solid #e7e9ef;border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(20,30,60,.14)}
+.post-menu[hidden]{display:none}
+.post-menu button{width:100%;border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:8px;color:#d33b52;font-weight:650;font-size:13px}
+.post-menu button:active{background:#fff0f2}
 .post-name{font-size:13px;font-weight:750}
 .post-meta{font-size:11px;color:#9297a1;margin-top:3px}
 .post-text{font-size:14px;line-height:1.55;margin:14px 0}
@@ -2090,16 +2098,70 @@ function clearPostPhoto() {
 }
 const POSTS_KEY = '1world_posts_v1';
 
+function getRelativePostTime(timestamp) {
+  const created = Number(timestamp) || Date.now();
+  const diff = Math.max(0, Date.now() - created);
+  const minute = 60 * 1000;
+  const hour = 60 * minute;
+  const day = 24 * hour;
+  const month = 30 * day;
+  const year = 365 * day;
+
+  if (diff < minute) return 'Just now';
+  if (diff < hour) return Math.floor(diff / minute) + ' min ago';
+  if (diff < day) return Math.floor(diff / hour) + ' hr ago';
+  if (diff < month) return Math.floor(diff / day) + ' day' + (Math.floor(diff / day) === 1 ? '' : 's') + ' ago';
+  if (diff < year) return Math.floor(diff / month) + ' month' + (Math.floor(diff / month) === 1 ? '' : 's') + ' ago';
+  return Math.floor(diff / year) + ' year' + (Math.floor(diff / year) === 1 ? '' : 's') + ' ago';
+}
+
+function refreshPostTimes() {
+  document.querySelectorAll('[data-post-time]').forEach(function(el) {
+    el.textContent = getRelativePostTime(el.dataset.timestamp);
+  });
+}
+
+function togglePostMenu(button) {
+  const menu = button.parentElement.querySelector('.post-menu');
+  const shouldOpen = menu.hidden;
+  document.querySelectorAll('.post-menu').forEach(function(item) { item.hidden = true; });
+  menu.hidden = !shouldOpen;
+}
+
+function deletePost(postId) {
+  if (!confirm('Delete this post? This cannot be undone.')) return;
+  try {
+    const posts = JSON.parse(localStorage.getItem(POSTS_KEY) || '[]');
+    localStorage.setItem(POSTS_KEY, JSON.stringify(posts.filter(function(item) { return item.id !== postId; })));
+    const post = document.querySelector('[data-post-id="' + postId + '"]');
+    if (post) post.remove();
+  } catch (error) {
+    alert('Could not delete this post. Please try again.');
+  }
+}
+
 function renderSavedPost(data) {
+  if (!data.id) data.id = 'post_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+  if (!data.createdAt) data.createdAt = Date.now();
+
   const post = document.createElement('article');
   post.className = 'post';
+  post.dataset.postId = data.id;
 
   post.innerHTML = `
     <div class="post-head">
-      <div class="avatar">1W</div>
-      <div>
-        <div class="post-name">You</div>
-        <div class="post-meta">${data.date}</div>
+      <div class="post-head-main">
+        <div class="avatar">1W</div>
+        <div class="post-head-info">
+          <div class="post-name">You</div>
+          <div class="post-meta"><time data-post-time data-timestamp="${data.createdAt}"></time></div>
+        </div>
+      </div>
+      <div class="post-menu-wrap">
+        <button class="post-menu-trigger" type="button" aria-label="Post options" onclick="togglePostMenu(this)">⋯</button>
+        <div class="post-menu" hidden>
+          <button type="button" onclick="deletePost('${data.id}')">Delete post</button>
+        </div>
       </div>
     </div>
     <p class="post-text"></p>
@@ -2120,12 +2182,19 @@ function renderSavedPost(data) {
     post.querySelector('.post-actions').before(img);
   }
   document.getElementById('feed').prepend(post);
+  refreshPostTimes();
 }
-
 function loadSavedPosts() {
   try {
     const posts = JSON.parse(localStorage.getItem(POSTS_KEY)) || [];
+    posts.forEach(function(item) {
+      if (!item.id) item.id = 'post_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      if (!item.createdAt) item.createdAt = Date.now();
+    });
+    localStorage.setItem(POSTS_KEY, JSON.stringify(posts));
     posts.slice().reverse().forEach(renderSavedPost);
+    refreshPostTimes();
+    setInterval(refreshPostTimes, 60000);
   } catch (error) {
     console.log('Could not load saved posts', error);
   }
@@ -2141,50 +2210,24 @@ window.addEventListener('load', loadSavedPosts);
     return;
   }
 
-  const post = document.createElement('article');
-  post.className = 'post';
-
-  post.innerHTML = `
-    <div class="post-head">
-      <div class="avatar">1W</div>
-      <div>
-        <div class="post-name">You</div>
-        <div class="post-meta">Just now · Local demo</div>
-      </div>
-    </div>
-    <p class="post-text"></p>
-    <div class="post-actions">
-      <button onclick="like(this)">♡ Like</button>
-      <button onclick="alert('Comments coming next!')">◯ Comment</button>
-      <button onclick="sharePost()">↗ Share</button>
-    </div>
-  `;
-
-  post.querySelector('.post-text').textContent = value;
-
-  if (!value) post.querySelector('.post-text').remove();
-
-  if (selectedPostPhoto) {
-    const img = document.createElement('img');
-    img.src = selectedPostPhoto;
-    img.style.cssText = 'width:100%;max-height:420px;object-fit:cover;border-radius:14px;margin-top:12px;';
-    post.querySelector('.post-actions').before(img);
-  }
+  const data = {
+    id: 'post_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+    caption: value,
+    photo: selectedPostPhoto,
+    createdAt: Date.now()
+  };
 
   try {
     const savedPosts = JSON.parse(localStorage.getItem(POSTS_KEY) || '[]');
-    savedPosts.push({
-      caption: value,
-      photo: selectedPostPhoto,
-      date: 'Just now · Local demo'
-    });
+    savedPosts.push(data);
     localStorage.setItem(POSTS_KEY, JSON.stringify(savedPosts));
   } catch (error) {
     console.error('Could not save post locally', error);
     alert('Post could not be saved on this device. Try a smaller photo.');
+    return;
   }
 
-  document.getElementById('feed').prepend(post);
+  renderSavedPost(data);
   input.value = '';
   clearPostPhoto();
 }
