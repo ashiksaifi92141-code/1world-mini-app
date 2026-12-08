@@ -2856,6 +2856,110 @@ button:focus-visible{outline:2px solid #9aafff!important;outline-offset:3px}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* 1WORLD BLUE / GRAPHITE REFERENCE THEME */
+:root{
+ --surface-0:#080d18;--surface-1:#111722;--surface-2:#171f2c;
+ --ink:#f2f4f8;--muted-ink:#929bad;--line-soft:rgba(165,185,220,.13);
+ --accent:#4778ed;--accent-soft:rgba(71,120,237,.16);
+ --blue-bright:#123ee8;--blue-deep:#071c68;--silver:#c5cedd;
+}
+html,body{background:#080d18!important;color:#f2f4f8!important}
+body{background-image:radial-gradient(ellipse at 50% 0%,rgba(39,77,150,.19),transparent 42%),linear-gradient(180deg,#0b1425 0%,#080d18 70%)!important}
+header{background:#05070b!important;border-bottom:1px solid rgba(160,179,215,.1)!important}
+.logo span{color:#8b9eff!important}
+.page{background:transparent!important}
+.container{background:transparent!important}
+.welcome h2,.section-title,.profile-hero-identity h2,.game-hero h1{color:#f4f6fb!important}
+.welcome p,.post-meta,.profile-hero-identity>p,.profile-hero-location{color:#9aa7bd!important}
+.post,.composer,.game-info-card,.profile-settings-card{
+ background:linear-gradient(145deg,#171f2c,#111722)!important;
+ border:1px solid rgba(164,184,220,.12)!important;
+ box-shadow:0 16px 38px rgba(0,0,0,.18)!important
+}
+.post-actions{border-color:rgba(164,184,220,.12)!important}
+.post-actions button{color:#b6c2d5!important}
+#explore .explore-feature-icon,#explore .people-3d-icon{
+ background:linear-gradient(145deg,#253753,#172337)!important;
+ border:1px solid rgba(123,158,222,.19)!important
+}
+#explore .explore-feature-copy strong,#trending .explore-item{color:#edf2fb!important}
+#explore .explore-feature-arrow{color:#83a7ff!important}
+#world .clips-upload-panel{background:#141d2b!important;border-color:rgba(164,184,220,.13)!important}
+#world .clips-eyebrow{color:#8eacff!important}
+.profile-hero-shell{
+ border:1px solid rgba(143,169,215,.18)!important;
+ border-radius:28px!important;overflow:hidden!important;
+ background:#111216!important;
+ box-shadow:0 22px 65px rgba(0,0,0,.32),0 0 0 1px rgba(255,255,255,.025)!important
+}
+.profile-hero-glow.profile-cover-area{
+ height:210px!important;min-height:210px!important;clip-path:none!important;
+ border-radius:0!important;position:relative!important;overflow:hidden!important;
+ background:
+ radial-gradient(ellipse at 48% 5%,rgba(46,105,255,.95),transparent 60%),
+ linear-gradient(145deg,#0a3fe9 0%,#082c9c 43%,#101a38 100%)!important;
+}
+.profile-hero-glow.profile-cover-area:before{
+ content:"1W"!important;position:absolute!important;left:50%!important;top:47%!important;
+ transform:translate(-50%,-50%) skew(-10deg)!important;
+ font:900 clamp(110px,35vw,190px)/.8 'Outfit',sans-serif!important;
+ letter-spacing:-.12em!important;color:rgba(220,229,246,.34)!important;
+ text-shadow:0 12px 40px rgba(0,0,0,.2)!important;pointer-events:none!important
+}
+.profile-hero-glow.profile-cover-area:after{
+ content:""!important;position:absolute!important;inset:0!important;z-index:0!important;
+ background:linear-gradient(180deg,transparent 40%,rgba(9,14,27,.35))!important;
+ clip-path:none!important;pointer-events:none!important
+}
+.profile-cover-prompt{z-index:2!important;color:#fff!important}
+.profile-hero-card{
+ position:relative!important;background:#111216!important;
+ padding:0 22px 22px!important;border:0!important;box-shadow:none!important
+}
+.profile-hero-head{position:relative!important;display:flex!important;align-items:flex-end!important;gap:14px!important;margin-top:-55px!important;z-index:2!important}
+.profile-hero-avatar{
+ width:116px!important;height:116px!important;min-width:116px!important;
+ border:5px solid #111216!important;outline:2px solid #718fda!important;
+ border-radius:50%!important;background:linear-gradient(145deg,#0750ff,#082acb)!important;
+ color:#fff!important;box-shadow:0 0 0 5px rgba(8,13,24,.65),0 10px 28px rgba(0,0,0,.38)!important;
+ font:800 30px 'Outfit',sans-serif!important
+}
+.profile-hero-identity{padding-bottom:3px!important;min-width:0!important}
+.profile-hero-identity h2{font-size:clamp(24px,7vw,32px)!important;line-height:1.05!important;font-weight:800!important;letter-spacing:-.07em!important}
+.profile-hero-identity>p{font-size:14px!important;color:#9399a7!important}
+.profile-hero-badges{display:flex!important;gap:7px!important;flex-wrap:wrap!important;margin-top:10px!important}
+.profile-hero-badges span{padding:7px 11px!important;border-radius:30px!important;font-size:9px!important;letter-spacing:.1em!important;font-weight:750!important;background:#1b2639!important;border:1px solid rgba(107,145,222,.28)!important;color:#c7d8ff!important}
+.profile-hero-badges span+span{background:#29251d!important;border-color:rgba(205,165,91,.25)!important;color:#e3c68e!important}
+.profile-menu-button{background:#20232c!important;border:1px solid rgba(164,184,220,.18)!important;color:#e3eafa!important}
+.profile-hero-bio{color:#c0c7d3!important;font-size:13px!important;line-height:1.7!important;margin-top:24px!important}
+.profile-hero-location{color:#8da6ce!important;font-size:12px!important}
+.profile-hero-stats{border:0!important;background:transparent!important;margin-top:26px!important;padding:0!important}
+.profile-hero-stats>div{background:transparent!important;border:0!important}
+.profile-hero-stats b{font:800 27px 'Outfit',sans-serif!important;color:#f4f6fb!important}
+.profile-hero-stats small{font-size:11px!important;color:#9ba3b2!important}
+.profile-follow-button{background:linear-gradient(100deg,#174ee7,#4778ed)!important;color:#fff!important;border:0!important;box-shadow:0 8px 22px rgba(31,83,218,.24)!important}
+.profile-message-button{background:#202a3a!important;color:#dce7fb!important;border:1px solid rgba(137,166,221,.2)!important}
+.profile-create-heading strong{color:#f2f5fb!important}
+.profile-posts-empty{background:#151b26!important;border-color:rgba(164,184,220,.18)!important;color:#a0aec3!important}
+.game-hero{background:radial-gradient(ellipse at 76% 14%,rgba(62,120,238,.34),transparent 38%),linear-gradient(145deg,#172d4c,#101a2c 58%,#0b1220)!important;border-color:rgba(120,157,226,.24)!important}
+.game-launch{background:linear-gradient(100deg,#a9c4ff,#4778ed)!important;color:#071326!important}
+.game-info-icon{background:#1c2c47!important;color:#a9c5ff!important}
+nav{background:rgba(10,15,24,.96)!important;border-top:1px solid rgba(153,176,216,.15)!important}
+nav button{color:#828da2!important}
+nav button.active{color:#9bbaff!important}
+nav button.active svg{filter:drop-shadow(0 0 8px rgba(71,120,237,.42))!important}
+.profile-settings-drawer{background:#101722!important;border-color:rgba(165,185,220,.15)!important}
+input,textarea,select{color:#f1f4fa!important}
+::selection{background:rgba(71,120,237,.32)!important}
+@media(max-width:390px){
+ .profile-hero-glow.profile-cover-area{height:180px!important;min-height:180px!important}
+ .profile-hero-card{padding-left:17px!important;padding-right:17px!important}
+ .profile-hero-avatar{width:102px!important;height:102px!important;min-width:102px!important}
+ .profile-hero-head{gap:11px!important}
+}
+@media(prefers-reduced-motion:reduce){.profile-hero-shell,.profile-hero-avatar{transition:none!important}}
+
 </style>
 </head>
 <body>
