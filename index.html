@@ -3030,7 +3030,8 @@ body.profile-settings-open{overflow:hidden}
 <nav>
 <button class="active" onclick="showPage('home',this)"><span>⌂</span>Home</button>
 <button onclick="showPage('explore',this)"><span>⌕</span>Explore</button>
-<button onclick="showPage('games',this)"><span>▷</span>Clips</button>
+<button onclick="showPage('world',this)"><span>▷</span>Clips</button>
+<button onclick="showPage('games',this)"><span>✧</span>Games</button>
 <button onclick="showPage('trending',this)"><span>↗</span>Trending</button>
 <button onclick="showPage('profile',this)"><span>♙</span>Profile</button>
 </nav>
@@ -4110,12 +4111,13 @@ function selectAppLanguage(code){
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeLanguagePicker()});
 renderLanguagePicker();
 applyAppLanguage(getSelectedLanguage());
-</script>
-
-
 /* 1WORLD: BEYOND game hub controls */
 function launchBeyond(){const stage=document.getElementById('beyondStage'),frame=document.getElementById('beyondFrame');if(!stage||!frame)return;if(!frame.getAttribute('src'))frame.setAttribute('src','game/index.html');stage.classList.add('is-open');stage.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';try{window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('medium')}catch(e){}}
 function closeBeyond(){const stage=document.getElementById('beyondStage');if(!stage)return;stage.classList.remove('is-open');stage.setAttribute('aria-hidden','true');document.body.style.overflow='';try{window.Telegram?.WebApp?.HapticFeedback?.selectionChanged()}catch(e){}}
 window.addEventListener('message',event=>{if(event.origin!==location.origin)return;if(event.data?.type==='1WORLD_GAME_EXIT')closeBeyond()});
+
+</script>
+
+
 </body>
 </html>
