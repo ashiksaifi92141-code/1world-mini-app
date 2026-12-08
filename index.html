@@ -3274,6 +3274,84 @@ body.profile-page-active #profile .profile-create-section{
  #profile .profile-add-post-button,.creator-dock button{transition:background .18s ease,color .18s ease,transform .18s ease!important}
 }
 </style>
+<style id="1world-profile-canvas-glass-polish">
+/* Fix dark gutters and the large black void around the Profile page. */
+body.profile-page-active,
+body.profile-page-active html,
+body.profile-page-active .container{
+ background:#fff!important;background-color:#fff!important;color:#111!important;
+}
+body.profile-page-active{min-height:100vh!important}
+body.profile-page-active .container{width:100%!important;max-width:600px!important;min-height:100vh!important;margin:0 auto!important}
+body.profile-page-active #profile.page.active{
+ display:block!important;width:100%!important;max-width:100%!important;min-height:calc(100vh - 64px)!important;
+ padding:18px 14px 120px!important;margin:0!important;
+ background:#fff!important;background-color:#fff!important;color:#111!important;
+}
+body.profile-page-active #profile .profile-screen{
+ width:100%!important;max-width:560px!important;min-height:calc(100vh - 180px)!important;
+ margin:0 auto!important;padding:0 0 26px!important;background:#fff!important;color:#111!important;
+}
+body.profile-page-active #profile .profile-hero-shell,
+body.profile-page-active #profile .profile-create-section,
+body.profile-page-active #profile .profile-posts-section,
+body.profile-page-active #profile .profile-post-feed,
+body.profile-page-active #profile .profile-posts-empty{
+ background:#fff!important;background-color:#fff!important;color:#111!important;
+}
+body.profile-page-active #profile .profile-posts-section{min-height:300px!important;padding-bottom:28px!important}
+body.profile-page-active #profile .profile-post-feed{min-height:280px!important;align-content:start!important}
+body.profile-page-active #profile .profile-grid-tile{border-radius:9px!important;overflow:hidden!important}
+body.profile-page-active #profile .profile-create-heading{padding:24px 4px 14px!important}
+body.profile-page-active #profile .profile-create-heading>div>span{color:#777!important}
+body.profile-page-active #profile .profile-grid-text-tile{background:#f1f1f1!important}
+body.profile-page-active #profile .profile-grid-text{color:#111!important}
+body.profile-page-active #profile .profile-grid-caption{background:linear-gradient(transparent,rgba(0,0,0,.62))!important;color:#fff!important}
+/* Lightly rounded surfaces across Home; restrained glass, never low-contrast text. */
+#home .post,#home .composer,#home .quick-card,#home .section-card,
+#home .feed-card,#home .welcome-card{
+ border-radius:18px!important;border:1px solid rgba(20,20,20,.09)!important;
+ background:rgba(255,255,255,.82)!important;
+ -webkit-backdrop-filter:blur(12px) saturate(125%)!important;
+ backdrop-filter:blur(12px) saturate(125%)!important;
+ box-shadow:0 5px 20px rgba(0,0,0,.045)!important;
+}
+#home .post{margin:12px 12px 16px!important;overflow:hidden!important}
+#home .quick-card{border-radius:16px!important}
+#home .section{border-radius:18px!important}
+#home .post-text,#home .post-name,#home .post-actions button,
+#home .welcome h2,#home .section-title{opacity:1!important;color:#111!important}
+#home .post-meta,#home .welcome p,#home .quick-card small{opacity:1!important;color:#666!important}
+/* Consistent subtle glass treatment for utility surfaces and creator panels. */
+.creator-page .creator-inbox-search,.creator-page .creator-icon-button,
+.creator-page .live-empty-icon,.creator-page .inbox-mark,
+#profile .profile-message-button,#profile .profile-menu,
+#profile #profileEditor{
+ border-radius:15px!important;
+ -webkit-backdrop-filter:blur(10px) saturate(120%)!important;
+ backdrop-filter:blur(10px) saturate(120%)!important;
+}
+.creator-page .creator-inbox-search{background:rgba(247,247,247,.88)!important}
+#profile .profile-hero-card{
+ border-radius:20px!important;background:rgba(255,255,255,.94)!important;
+ -webkit-backdrop-filter:blur(14px) saturate(120%)!important;
+ backdrop-filter:blur(14px) saturate(120%)!important;
+}
+#profile .profile-hero-shell{border-radius:24px!important;overflow:hidden!important}
+@media(prefers-reduced-motion:no-preference){
+ #home .post,#home .quick-card,#home .composer,#profile .profile-hero-card,
+ #profile .profile-grid-tile,.creator-page .creator-icon-button{
+ transition:transform .2s ease,box-shadow .2s ease,background .2s ease!important
+ }
+ #home .post:active,#home .quick-card:active,#profile .profile-grid-tile:active{
+ transform:scale(.99)!important
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #home .post,#home .quick-card,#home .composer,#profile .profile-hero-card,
+ #profile .profile-grid-tile,.creator-page .creator-icon-button{transition:none!important}
+}
+</style>
 </head>
 <body>
 <div class="container">
