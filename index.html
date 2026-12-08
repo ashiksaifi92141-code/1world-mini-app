@@ -1971,6 +1971,24 @@ nav button.active span{filter:drop-shadow(0 0 7px rgba(176,83,255,.6))}
 
 
 /* PROFILE COVER BANNER UPLOAD */
+
+/* iOS / TELEGRAM WEBVIEW FILE PICKER FIX */
+#profileBannerInput{
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  opacity:0!important;
+  z-index:2!important;
+  cursor:pointer!important;
+  clip-path:none!important;
+  -webkit-appearance:none!important;
+}
+.profile-cover-area{cursor:pointer}
+.profile-cover-prompt{position:relative;z-index:1;pointer-events:none}
+.profile-cover-remove{z-index:4!important}
+
 .profile-cover-area{
   position:relative;height:145px;min-height:145px;
   display:flex;align-items:flex-start;justify-content:flex-end;
@@ -2190,8 +2208,8 @@ nav button.active span{filter:drop-shadow(0 0 7px rgba(176,83,255,.6))}
 <section id="profile" class="page">
 <div class="profile-screen">
   <div class="profile-hero-shell">
-    <div class="profile-hero-glow profile-cover-area" id="profileCoverArea" role="button" tabindex="0" aria-label="Upload profile banner" onclick="openBannerPicker()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openBannerPicker()}">
-      <input type="file" id="profileBannerInput" accept="image/*" hidden>
+    <div class="profile-hero-glow profile-cover-area" id="profileCoverArea">
+      <input type="file" id="profileBannerInput" accept="image/*" aria-label="Choose profile banner image">
       <span class="profile-cover-prompt" id="profileCoverPrompt"><span class="profile-cover-camera">＋</span><span>Add cover</span></span>
       <button type="button" class="profile-cover-remove" id="profileCoverRemove" onclick="event.stopPropagation();removeProfileBanner()" aria-label="Remove cover image" hidden>×</button>
     </div>
@@ -2907,7 +2925,7 @@ const photo = pendingProfilePhoto === null
 
 localStorage.setItem(
   PROFILE_KEY,
-  JSON.stringify({name, username, bio, city, country, photo})
+  JSON.stringify({...existing, name, username, bio, city, country, photo})
 );
 pendingProfilePhoto = null;
 
