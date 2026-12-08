@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s);
 const cover=$('#profileCover'),avatar=$('#profileAvatar'),avatarImg=$('#profileAvatarImage'),avatarFallback=avatar?.querySelector('span');
-const coverInput=$('#coverImageInput'),avatarInput=$('#avatarImageInput');
+const coverInput=$('#coverImageInput');
 const COVER_KEY='1world_profile_cover_v1',AVATAR_KEY='1world_profile_avatar_v1';
 function applyCover(src){if(!cover)return;cover.style.setProperty('background-image',src?'url("'+src+'")':'linear-gradient(180deg,#171d2b 0%,#11131b 58%,#101116 100%)','important');cover.classList.toggle('has-image',!!src)}
 function applyAvatar(src){
@@ -11,7 +11,7 @@ function applyAvatar(src){
  else{avatarImg.removeAttribute('src')}
  if(avatarFallback)avatarFallback.hidden=!!src;
 }
-try{applyCover(localStorage.getItem(COVER_KEY));applyAvatar(localStorage.getItem(AVATAR_KEY))}catch{}
+try{const savedCover=localStorage.getItem(COVER_KEY);applyCover(savedCover);applyAvatar(savedCover||localStorage.getItem(AVATAR_KEY))}catch{}
 let coverPreview=null;
 function closeCoverPreview(){if(!coverPreview)return;coverPreview.remove();coverPreview=null;document.removeEventListener('keydown',coverPreviewKey)}
 function coverPreviewKey(e){if(e.key==='Escape')closeCoverPreview()}
@@ -52,14 +52,13 @@ if(cover){
  cover.setAttribute('aria-label','Profile cover image');
 }
 function openPicker(input){if(!input)return;input.removeAttribute('hidden');input.style.cssText='position:fixed!important;left:-10000px!important;width:1px!important;height:1px!important;opacity:0!important;';try{input.click()}catch(e){console.error('Image picker could not open',e)}}
-const coverBtnEl=$('#editCover'),avatarBtnEl=$('#editAvatar');
+const coverBtnEl=$('#editCover');
 coverBtnEl?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openPicker(coverInput)});
-avatarBtnEl?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openPicker(avatarInput)});
 document.addEventListener('click',e=>{
- const coverBtn=e.target.closest('#editCover'),avatarBtn=e.target.closest('#editAvatar');
- if(!coverBtn&&!avatarBtn)return;
+ const coverBtn=e.target.closest('#editCover');
+ if(!coverBtn)return;
  e.preventDefault();e.stopImmediatePropagation();
- openPicker(coverBtn?coverInput:avatarInput);
+ openPicker(coverInput);
 },true);
 function loadImage(file){return new Promise((resolve,reject)=>{
  const reader=new FileReader();reader.onerror=reject;
@@ -102,7 +101,5 @@ async function handle(input,key,max,quality,apply,label){
  catch{alert('Could not load this image. Please try another one.')}
  finally{input.value=''}
 }
-coverInput?.addEventListener('change',()=>handle(coverInput,COVER_KEY,2200,.9,applyCover,'cover'));
-
-avatarInput?.addEventListener('change',()=>handle(avatarInput,AVATAR_KEY,700,.94,applyAvatar,'avatar'));
+coverInput?.addEventListener('change',async()=>{const file=coverInput.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Please choose an image file.');coverInput.value='';return}try{const data=await resizeImage(file,2200,.9,false);try{localStorage.setItem(COVER_KEY,data);localStorage.setItem(AVATAR_KEY,data)}catch{alert('Image is too large to save on this device. Try a smaller image.');return}applyCover(data);applyAvatar(data)}catch{alert('Could not load this image. Please try another one.')}finally{coverInput.value=''}});
 })();
