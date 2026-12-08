@@ -2961,6 +2961,77 @@ input,textarea,select{color:#f1f4fa!important}
 @media(prefers-reduced-motion:reduce){.profile-hero-shell,.profile-hero-avatar{transition:none!important}}
 
 </style>
+<style id="1world-stage1-design">
+/* 1WORLD Stage 1 — restrained graphite / steel-blue design system */
+:root{
+ --w-bg:#0b111b;--w-surface:#111a27;--w-raised:#172334;--w-line:#26364b;
+ --w-blue:#789bd0;--w-blue-strong:#91b3e8;--w-ink:#edf2f8;--w-muted:#9aa9bc;
+ --w-soft:#c4cfdd;--w-radius:18px;
+}
+html,body{background:var(--w-bg)!important;color:var(--w-ink)!important}
+body{font-family:'Manrope',-apple-system,BlinkMacSystemFont,sans-serif!important;letter-spacing:0!important;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.logo,.section-title,.post-name,.profile-hero-identity h2,.game-hero h1{
+ font-family:'Outfit','Manrope',sans-serif!important;letter-spacing:-.045em!important
+}
+button,input,textarea{font-family:'Manrope',sans-serif}
+.container{max-width:640px!important;background:var(--w-bg)!important}
+header{background:rgba(11,17,27,.94)!important;border-bottom:1px solid var(--w-line)!important;box-shadow:none!important}
+.logo{font-size:24px!important;font-weight:800!important;letter-spacing:-.065em!important}
+.logo span{color:var(--w-blue-strong)!important}
+.welcome{padding-top:25px!important;padding-bottom:17px!important}
+.welcome h2{font-size:clamp(25px,6vw,31px)!important;line-height:1.08!important;font-weight:700!important}
+.welcome p,.post-meta,.quick-card small{color:var(--w-muted)!important}
+.section-title{font-size:19px!important;font-weight:650!important}
+.quick-card,.composer,.post,.explore-item{
+ background:var(--w-surface)!important;border:1px solid var(--w-line)!important;
+ border-radius:var(--w-radius)!important;box-shadow:0 8px 24px rgba(0,0,0,.13)!important
+}
+.quick-card{min-height:128px!important}
+.quick-card:active,.explore-item:active{transform:translateY(1px)!important}
+.composer{padding:17px!important}
+.post{padding:17px!important;margin-bottom:14px!important}
+.post-text{color:#dce4ef!important;line-height:1.68!important;font-size:14px!important}
+.post-actions{border-top:1px solid rgba(145,169,201,.12);padding-top:12px;gap:0!important;justify-content:space-between}
+.post-actions button{color:var(--w-muted)!important;font-size:12px!important;font-weight:650}
+.post-actions button.liked{color:#e28b9c!important}
+.avatar{background:#263c59!important;color:#d9e8ff!important}
+.primary,.compose-actions button{background:#6f91c4!important;color:#081321!important;border:0!important;border-radius:12px!important;font-weight:800!important}
+input,textarea{background:#0e1723!important;color:var(--w-ink)!important;border:1px solid var(--w-line)!important}
+input::placeholder,textarea::placeholder{color:#8292a8!important}
+input:focus,textarea:focus{outline:2px solid rgba(120,155,208,.22)!important;border-color:var(--w-blue)!important}
+nav{background:rgba(13,21,32,.97)!important;border-top:1px solid var(--w-line)!important;box-shadow:0 -8px 24px rgba(0,0,0,.16)!important;padding-top:9px!important}
+nav button{color:#8796aa!important;min-width:48px!important;gap:5px!important;font-size:10px!important;font-weight:650!important}
+nav button svg{width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.65!important;stroke-linecap:round!important;stroke-linejoin:round!important;transition:transform .2s ease,color .2s ease}
+nav button.active{color:var(--w-blue-strong)!important}
+nav button.active svg{transform:translateY(-1px)}
+nav button:active svg{transform:scale(.92)}
+/* Profile: editorial header, not a stack of generic cards */
+.profile-screen{max-width:640px!important;margin:0 auto!important;padding-bottom:28px!important}
+.profile-hero-shell{background:transparent!important}
+.profile-cover-area{min-height:148px!important;border-radius:0 0 22px 22px!important;background:linear-gradient(115deg,#253d5c 0%,#344f73 48%,#172a42 100%)!important;box-shadow:none!important}
+.profile-hero-card{position:relative!important;margin:-28px 14px 0!important;padding:0 17px 18px!important;background:var(--w-surface)!important;border:1px solid var(--w-line)!important;border-radius:20px!important;box-shadow:0 12px 30px rgba(0,0,0,.2)!important}
+.profile-hero-head{align-items:flex-end!important;gap:13px!important}
+.profile-hero-avatar{width:82px!important;height:82px!important;min-width:82px!important;margin-top:-30px!important;border:4px solid var(--w-surface)!important;background:#314b6d!important;color:#edf4ff!important;box-shadow:0 5px 18px #0005!important}
+.profile-hero-identity h2{font-size:22px!important;font-weight:700!important;color:var(--w-ink)!important}
+.profile-hero-identity p,.profile-hero-bio,.profile-hero-location{color:var(--w-muted)!important}
+.profile-hero-badges span{background:#1c2b40!important;border:1px solid #344963!important;color:#b9cce6!important;border-radius:7px!important}
+.profile-hero-stats{border-top:1px solid var(--w-line)!important;margin-top:18px!important;padding-top:15px!important}
+.profile-hero-stats b{color:var(--w-ink)!important;font-family:'Outfit',sans-serif!important}
+.profile-hero-stats small{color:var(--w-muted)!important}
+.profile-menu-button{background:#172438!important;border:1px solid #344963!important}
+.profile-menu-button span{background:#d5e2f4!important}
+.profile-menu{background:#111d2c!important;border-color:#344963!important}
+.profile-menu button,.profile-menu label{color:#e7edf6!important}
+#profileEditor{background:var(--w-surface)!important;border-color:var(--w-line)!important}
+.explore-item,.people-empty-state{background:var(--w-surface)!important;border-color:var(--w-line)!important}
+.game-hero{border:1px solid #344963!important;box-shadow:0 18px 40px rgba(0,0,0,.22)!important}
+button:focus-visible{outline:2px solid var(--w-blue-strong)!important;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ .post,.quick-card,.explore-item,nav button svg{transition:transform .2s ease,border-color .2s ease,color .2s ease}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+
 </head>
 <body>
 <div class="container">
