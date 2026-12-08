@@ -8,14 +8,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800&family=Plus+Jakarta+Sans:wght@500;600;650;700;750;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">\n<link rel="stylesheet" href="live-experience.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="redesign.css?v=20261208">\n<link rel="stylesheet" href="live-experience.css">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <div class="ambient a"></div>
 <header class="topbar glass"><a class="brand"><b>1</b>WORLD</a><div><button id="searchShortcut" aria-label="Search">⌕</button><button id="notificationsBtn" aria-label="Notifications">♧</button><button id="topProfile" aria-label="Profile">A</button></div></header>
-<aside class="desktop-sidebar" aria-label="Explore navigation">
+<div class="layout-shell"><aside class="desktop-sidebar" aria-label="Explore navigation">
 <div class="side-brand">YOUR SPACE</div>
 <button class="side-link active" data-tab="home"><b>⌂</b> Home</button>
 <button class="side-link" data-tab="discover"><b>⌕</b> Discover</button>
@@ -70,5 +71,5 @@
 </aside>
 <nav class="bottom-nav glass" aria-label="Main navigation"><button class="nav-item active" data-tab="home"><b>⌂</b><small>Home</small></button><button class="nav-item" data-tab="discover"><b>⌕</b><small>Discover</small></button><button class="nav-item live-nav" data-tab="live"><b>◉</b><small>Live</small></button><button class="nav-item" data-tab="inbox"><b>▤</b><small>Inbox</small></button><button class="nav-item" data-tab="profile"><b>◉</b><small>Profile</small></button></nav>
 <div id="toast" class="toast" role="status" aria-live="polite"></div><div class="modal-backdrop" id="modalBackdrop"><section class="modal glass" role="dialog" aria-modal="true"><div class="handle"></div><div id="modalContent"></div></section></div>
-<script src="config.js"></script><script src="app.js"></script>\n<script src="live-experience.js"></script>
+<script src="config.js"></script><script src="app.js?v=20261208"></script>\n<script src="live-experience.js?v=20261208"></script>
 </body></html>
