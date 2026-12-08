@@ -139,8 +139,14 @@ async function handle(input,key,max,quality,apply,label){
 }
 coverInput?.addEventListener('change',()=>handle(coverInput,COVER_KEY,2200,.9,applyCover,'cover'));
 
+function loadImageData(dataUrl){return new Promise((resolve,reject)=>{
+ const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=dataUrl;
+})}
 async function openAvatarCrop(file){
- const source=await loadImage(file);
+ // First normalize the selected gallery image into a square avatar canvas.
+ // This also trims large dark margins around a centered circular logo when detected.
+ const normalized=await resizeImage(file,700,.94,true);
+ const source=await loadImageData(normalized);
  const iw=source.naturalWidth,ih=source.naturalHeight;
  if(!iw||!ih)throw new Error('Invalid image dimensions');
  const overlay=document.createElement('div');
