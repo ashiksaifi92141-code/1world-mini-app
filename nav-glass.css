@@ -720,3 +720,55 @@
     height:28px!important;
   }
 }
+
+
+/* Live active-state fix: keep exactly one shared tile behind icon + label. */
+@media(max-width:700px){
+  .bottom-nav .nav-item b::before,
+  .bottom-nav .nav-item b::after{
+    content:none!important;
+    display:none!important;
+    opacity:0!important;
+    background:none!important;
+    border:0!important;
+    box-shadow:none!important;
+  }
+  .bottom-nav .nav-item b{
+    background:transparent!important;
+    border:0!important;
+    box-shadow:none!important;
+    border-radius:0!important;
+    margin:0!important;
+    transform:none!important;
+  }
+  .bottom-nav .nav-item.live-nav b{
+    width:38px!important;
+    height:38px!important;
+    min-width:38px!important;
+    min-height:38px!important;
+    flex:0 0 38px!important;
+    margin:0!important;
+    padding:0!important;
+    background:transparent!important;
+    border:0!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+    transform:none!important;
+  }
+  .bottom-nav .nav-item.live-nav b svg{
+    width:28px!important;
+    height:28px!important;
+    max-width:28px!important;
+    max-height:28px!important;
+    display:block!important;
+    margin:0!important;
+    transform:none!important;
+  }
+  .bottom-nav .nav-item.live-nav::before{
+    left:50%!important;
+    top:50%!important;
+    width:68px!important;
+    height:64px!important;
+    transform:translate(-50%,-50%)!important;
+  }
+}
