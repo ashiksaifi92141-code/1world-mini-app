@@ -2193,6 +2193,20 @@ body.profile-banner-viewer-open{overflow:hidden!important}
 }
 @media(prefers-reduced-motion:reduce){.profile-hero-glow.profile-cover-area{transition:none!important}}
 
+
+/* RESTORE PROFILE IDENTITY ALIGNMENT AFTER BANNER FADE */
+.profile-hero-card{padding:0 20px 18px!important}
+.profile-hero-head{display:flex!important;align-items:flex-start!important;gap:13px!important;margin-top:-62px!important;padding-top:0!important}
+.profile-hero-avatar{flex:0 0 104px!important;width:104px!important;height:104px!important;margin:0!important;align-self:flex-start!important}
+.profile-hero-identity{min-width:0!important;flex:1 1 0!important;padding-top:68px!important;margin:0!important}
+.profile-menu-wrap{top:66px!important;right:0!important}
+@media(max-width:380px){
+ .profile-hero-head{gap:10px!important;margin-top:-62px!important}
+ .profile-hero-avatar{flex-basis:96px!important;width:96px!important;height:96px!important}
+ .profile-hero-identity{padding-top:64px!important}
+ .profile-hero-card{padding-left:17px!important;padding-right:17px!important}
+}
+
 </style>
 </head>
 <body>
