@@ -6,7 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#08090d">
 <title>1WORLD — The World in Real Time</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://telegram.org/js/telegram-web-app.js">
+function applyTheme(mode){const light=mode==='light';document.body.classList.toggle('theme-light',light);const toggle=document.getElementById('themeToggle');const label=document.getElementById('themeModeLabel');if(toggle)toggle.setAttribute('aria-pressed',String(light));if(label)label.textContent=light?'Light':'Dark';try{localStorage.setItem('1world_theme',light?'light':'dark')}catch(e){}}
+function toggleTheme(){const next=document.body.classList.contains('theme-light')?'dark':'light';applyTheme(next);try{window.Telegram?.WebApp?.HapticFeedback?.selectionChanged()}catch(e){}}
+function profileAction(name){if(name==='Share profile'&&navigator.share){navigator.share({title:'My 1WORLD profile',text:'Connect with me on 1WORLD'}).catch(()=>{});return;}if(name==='Profile link'&&navigator.clipboard){navigator.clipboard.writeText(location.href).then(()=>alert('Profile link copied')).catch(()=>alert('Profile link is not available yet'));return;}alert(name+' will be available soon.');}
+try{applyTheme(localStorage.getItem('1world_theme')||'dark')}catch(e){applyTheme('dark')}
+
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1644,6 +1650,74 @@ button,.button,input,textarea,select{font-family:var(--font-ui)!important;letter
 #world .clip-side-action small{font-family:var(--font-ui);font-weight:600;letter-spacing:.01em}
 input::placeholder,textarea::placeholder{font-family:var(--font-ui);letter-spacing:0}
 
+
+/* 1WORLD PROFILE REDESIGN + THEME SWITCH */
+#profile.page.active{padding:18px 14px 110px!important;overflow-y:auto}
+.profile-screen{max-width:560px;margin:0 auto;color:var(--profile-text,#f5f7ff)}
+.profile-hero-shell{position:relative;padding:0 0 7px;border-radius:34px;background:linear-gradient(135deg,#a8c6d8 0%,#f3b7a4 34%,#f1c77e 53%,#b7b1d9 100%);box-shadow:0 18px 40px rgba(0,0,0,.14);overflow:hidden}
+.profile-hero-glow{height:145px;background:radial-gradient(ellipse at 58% 80%,rgba(255,201,118,.95),transparent 52%),linear-gradient(115deg,#a9c6d8,#d5b6c6 55%,#c5b8db)}
+.profile-hero-card{position:relative;margin-top:-1px;padding:0 20px 18px;border-radius:30px 30px 28px 28px;background:#111b2d;color:#f5f7ff;min-height:250px}
+.profile-hero-head{display:flex;align-items:flex-start;gap:13px;margin-top:-62px;position:relative;padding-top:0}
+.profile-hero-avatar{flex:0 0 104px;width:104px!important;height:104px!important;border:5px solid #111b2d!important;box-shadow:0 8px 22px #0005;font-size:25px!important}
+.profile-hero-identity{min-width:0;padding-top:68px;flex:1}
+.profile-hero-identity h2{font-size:24px!important;line-height:1.08;overflow-wrap:anywhere}
+.profile-hero-identity>p{font-size:12px;color:#aab7ca;margin-top:5px}
+.profile-hero-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.profile-hero-badges span{font-size:9px;font-weight:800;letter-spacing:.07em;padding:6px 9px;border-radius:20px;background:#27344b;color:#dbe6ff}
+.profile-hero-badges span+span{background:#3b3529;color:#f4d9a2}
+.profile-menu-wrap{position:absolute;right:0;top:66px}
+.profile-menu-button{width:34px;height:34px;border-radius:50%;background:#27344b;border:1px solid #3a4961}
+.profile-menu-button span{background:#dbe5f5}
+.profile-hero-bio{font-size:13px;line-height:1.6;color:#c4cede;margin:17px 0 0}
+.profile-hero-location{font-size:11px;color:#91a1b8;margin-top:5px}
+.profile-hero-actions{display:flex;gap:10px;margin-top:17px}
+.profile-edit-cta{flex:1;border:0;border-radius:28px;background:linear-gradient(180deg,#303b50,#080b12);color:#fff;padding:13px;font-size:14px;font-weight:700;box-shadow:0 4px 0 #05070b}
+.profile-icon-cta{width:48px;height:48px;border:1px solid #344158;border-radius:50%;background:#18243a;color:#fff;font-size:20px}
+.profile-hero-stats{display:flex;justify-content:space-around;margin-top:18px;padding-top:14px;border-top:1px solid #ffffff18}
+.profile-hero-stats>div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.profile-hero-stats b{font-size:17px;font-family:var(--font-display)}
+.profile-hero-stats small{font-size:10px;color:#aab7ca}
+.profile-settings-block{margin-top:27px}
+.profile-settings-heading{display:flex;flex-direction:column;gap:4px;margin:0 4px 12px}
+.profile-settings-heading>span{font-size:9px;letter-spacing:.17em;font-weight:800;color:#8292ad}
+.profile-settings-heading>b{font-family:var(--font-display);font-size:20px;letter-spacing:-.6px}
+.profile-settings-heading-spaced{margin-top:24px}
+.profile-settings-card{border:1px solid var(--setting-border,#28354a);background:var(--setting-card,#111b2d);border-radius:20px;padding:0 14px;overflow:hidden}
+.profile-setting-row{width:100%;min-height:57px;display:flex;align-items:center;gap:13px;border:0;border-bottom:1px solid var(--setting-border,#28354a);background:transparent;color:var(--profile-text,#f5f7ff);text-align:left;font:500 13px var(--font-ui);padding:0 2px}
+.profile-setting-row:last-child{border-bottom:0}
+.profile-setting-icon{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;background:var(--setting-icon-bg,#202d43);color:var(--setting-icon,#b9c9e5);font-size:17px;flex:0 0 31px}
+.profile-setting-row>i{font-style:normal;margin-left:auto;font-size:24px;color:#8292a9;font-weight:300}
+.profile-setting-row .setting-value{margin-left:auto;color:#8997ab;font-size:11px}
+.profile-theme-row{cursor:default}
+.theme-control{margin-left:auto;display:flex;align-items:center;gap:10px}
+.theme-control small{font-size:11px;color:#9aa9bf;min-width:31px;text-align:right}
+.theme-switch{width:46px;height:27px;border:0;border-radius:20px;background:#4d82e8;padding:3px;display:flex;justify-content:flex-end;transition:background .25s}
+.theme-switch span{width:21px;height:21px;border-radius:50%;background:white;box-shadow:0 1px 4px #0004;transition:transform .25s}
+body.theme-light .theme-switch{background:#c5ccd7;justify-content:flex-start}
+.profile-edit-cta:active,.profile-icon-cta:active,.profile-setting-row:active{transform:scale(.985)}
+.profile-setting-row,.profile-edit-cta,.profile-icon-cta{transition:transform .18s ease,background .22s ease}
+body.theme-light{background:#f4f5f8!important;color:#171b24!important}
+body.theme-light header{background:#fff!important;color:#171b24!important}
+body.theme-light .profile-hero-card{background:#fff;color:#171b24}
+body.theme-light .profile-hero-avatar{border-color:#fff!important}
+body.theme-light .profile-hero-identity>p,body.theme-light .profile-hero-bio{color:#687386}
+body.theme-light .profile-hero-badges span{background:#edf1fb;color:#45536d}
+body.theme-light .profile-hero-badges span+span{background:#fff2d9;color:#856323}
+body.theme-light .profile-menu-button{background:#f0f2f6;border-color:#e0e4eb}
+body.theme-light .profile-menu-button span{background:#323b4b}
+body.theme-light .profile-edit-cta{background:linear-gradient(180deg,#292d35,#090a0d);color:#fff}
+body.theme-light .profile-icon-cta{background:#fff;color:#232b39;border-color:#e5e8ee}
+body.theme-light .profile-hero-stats{border-color:#e8ebf0}
+body.theme-light .profile-hero-stats small{color:#778397}
+body.theme-light .profile-settings-card{background:#fff;border-color:#e7e9ee}
+body.theme-light .profile-setting-row{color:#242a35;border-color:#eceef2}
+body.theme-light .profile-setting-icon{background:#f1f3f7;color:#58657a}
+body.theme-light .profile-settings-heading>b{color:#171b24}
+body.theme-light .profile-settings-heading>span{color:#818b9b}
+body.theme-light .profile-settings-block{color:#171b24}
+body.theme-light .profile-settings-card button:active{background:#f6f7fa}
+@media(prefers-reduced-motion:reduce){.profile-setting-row,.profile-edit-cta,.profile-icon-cta,.theme-switch,.theme-switch span{transition:none}}
+
 </style>
 </head>
 <body>
@@ -1853,76 +1927,72 @@ input::placeholder,textarea::placeholder{font-family:var(--font-ui);letter-spaci
 
 
 <section id="profile" class="page">
-<div class="profile">
-<div class="avatar" id="profileAvatar">1W</div>
-<h2 id="profileName">Welcome to 1WORLD</h2>
-<p id="profileHandle">@yourusername</p>
-<p id="profileBio">Your global identity starts here.</p>
-<p id="profileLocation"></p>
-
-<div class="stats">
-<div><b id="profilePostCount">0</b><small>Posts</small></div>
-<div><b>0</b><small>Followers</small></div>
-<div><b>0</b><small>Following</small></div>
-</div>
-
-<div class="profile-menu-wrap">
-  <button class="profile-menu-button" onclick="toggleProfileMenu()" aria-label="Profile options">
-    <span></span>
-    <span></span>
-    <span></span>
-  </button>
-
-  <div class="profile-menu" id="profileMenu">
-    <button onclick="openProfileFromMenu()">Edit Profile</button>
-  </div>
-</div>
-
-<div id="profileEditor" style="display:none;text-align:left;margin-top:20px">
-
-<div class="profile-photo-field">
-  <div class="profile-photo-preview" id="profilePhotoPreview">
-    <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="8" r="3.5"/>
-      <path d="M5 20c.7-3.4 3.2-5.2 7-5.2s6.3 1.8 7 5.2"/>
-    </svg>
+<div class="profile-screen">
+  <div class="profile-hero-shell">
+    <div class="profile-hero-glow"></div>
+    <div class="profile-hero-card">
+      <div class="profile-hero-head">
+        <div class="avatar profile-hero-avatar" id="profileAvatar">1W</div>
+        <div class="profile-hero-identity">
+          <h2 id="profileName">Welcome to 1WORLD</h2>
+          <p id="profileHandle">@yourusername</p>
+          <div class="profile-hero-badges"><span>✦ 1WORLD MEMBER</span><span>CREATOR</span></div>
+        </div>
+        <div class="profile-menu-wrap">
+          <button class="profile-menu-button" onclick="toggleProfileMenu()" aria-label="Profile options"><span></span><span></span><span></span></button>
+          <div class="profile-menu" id="profileMenu"><button onclick="openProfileFromMenu()">Edit Profile</button></div>
+        </div>
+      </div>
+      <p id="profileBio" class="profile-hero-bio">Your global identity starts here.</p>
+      <p id="profileLocation" class="profile-hero-location"></p>
+      <div class="profile-hero-actions">
+        <button class="profile-edit-cta" onclick="openProfileEditor()">✎ &nbsp; Edit profile</button>
+        <button class="profile-icon-cta" onclick="profileAction('Share profile')" aria-label="Share profile">↗</button>
+        <button class="profile-icon-cta" onclick="profileAction('Profile link')" aria-label="Profile link">⌁</button>
+      </div>
+      <div class="stats profile-hero-stats">
+        <div><b id="profilePostCount">0</b><small>Posts</small></div>
+        <div><b>0</b><small>Followers</small></div>
+        <div><b>0</b><small>Following</small></div>
+      </div>
+    </div>
   </div>
 
-  <div class="profile-photo-details">
-    <strong>Profile photo</strong>
-    <p>Choose a photo for your identity.</p>
-
-    <label class="profile-photo-upload" for="profilePhotoInput">
-      Choose photo
-    </label>
-    <input type="file" id="profilePhotoInput" accept="image/*" hidden>
-
-    <button type="button" class="profile-photo-remove" onclick="removeProfilePhoto()">
-      Remove photo
-    </button>
+  <div id="profileEditor" style="display:none;text-align:left;margin-top:20px">
+    <div class="profile-photo-field">
+      <div class="profile-photo-preview" id="profilePhotoPreview">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.4 3.2-5.2 7-5.2s6.3 1.8 7 5.2"/></svg>
+      </div>
+      <div class="profile-photo-details"><strong>Profile photo</strong><p>Choose a photo for your identity.</p><label class="profile-photo-upload" for="profilePhotoInput">Choose photo</label><input type="file" id="profilePhotoInput" accept="image/*" hidden><button type="button" class="profile-photo-remove" onclick="removeProfilePhoto()">Remove photo</button></div>
+    </div>
+    <label>Display Name</label><input id="profileNameInput" placeholder="Your name" maxlength="40">
+    <label>Username</label><input id="profileUsernameInput" placeholder="Your username" maxlength="24">
+    <label>Bio</label><textarea id="profileBioInput" placeholder="Tell the world about yourself" maxlength="160"></textarea>
+    <label>City</label><input id="profileCityInput" placeholder="Your city">
+    <label>Country</label><input id="profileCountryInput" placeholder="Your country">
+    <br><br><button class="primary" onclick="saveProfile()">Save Profile</button><button onclick="closeProfileEditor()">Cancel</button><p id="profileMessage"></p>
   </div>
-</div>
 
-<label>Display Name</label>
-<input id="profileNameInput" placeholder="Your name" maxlength="40">
-
-<label>Username</label>
-<input id="profileUsernameInput" placeholder="Your username" maxlength="24">
-
-<label>Bio</label>
-<textarea id="profileBioInput" placeholder="Tell the world about yourself" maxlength="160"></textarea>
-
-<label>City</label>
-<input id="profileCityInput" placeholder="Your city">
-
-<label>Country</label>
-<input id="profileCountryInput" placeholder="Your country">
-
-<br><br>
-<button class="primary" onclick="saveProfile()">Save Profile</button>
-<button onclick="closeProfileEditor()">Cancel</button>
-<p id="profileMessage"></p>
-</div>
+  <div class="profile-settings-block">
+    <div class="profile-settings-heading"><span>YOUR SPACE</span><b>Account</b></div>
+    <div class="profile-settings-card">
+      <button class="profile-setting-row" onclick="profileAction('Settings')"><span class="profile-setting-icon">⚙</span><span>Settings</span><i>›</i></button>
+      <button class="profile-setting-row" onclick="profileAction('Plan & Subscription')"><span class="profile-setting-icon">▣</span><span>Plan &amp; Subscription</span><i>›</i></button>
+      <button class="profile-setting-row" onclick="profileAction('Badges')"><span class="profile-setting-icon">✧</span><span>Badges</span><i>›</i></button>
+    </div>
+    <div class="profile-settings-heading profile-settings-heading-spaced"><span>MAKE IT YOURS</span><b>Preferences</b></div>
+    <div class="profile-settings-card">
+      <button class="profile-setting-row" onclick="profileAction('Preferences')"><span class="profile-setting-icon">☷</span><span>Preferences</span><i>›</i></button>
+      <div class="profile-setting-row profile-theme-row"><span class="profile-setting-icon">◐</span><span>Appearance</span><div class="theme-control"><small id="themeModeLabel">Dark</small><button id="themeToggle" class="theme-switch" onclick="toggleTheme()" aria-label="Toggle dark and light theme"><span></span></button></div></div>
+      <button class="profile-setting-row" onclick="profileAction('Privacy Policy')"><span class="profile-setting-icon">♧</span><span>Privacy Policy</span><i>›</i></button>
+      <button class="profile-setting-row" onclick="profileAction('Help & Support')"><span class="profile-setting-icon">?</span><span>Help &amp; Support</span><i>›</i></button>
+    </div>
+    <div class="profile-settings-heading profile-settings-heading-spaced"><span>WE'RE LISTENING</span><b>More</b></div>
+    <div class="profile-settings-card">
+      <button class="profile-setting-row" onclick="profileAction('Feedback')"><span class="profile-setting-icon">▤</span><span>Feedback</span><i>›</i></button>
+      <button class="profile-setting-row" onclick="profileAction('Language')"><span class="profile-setting-icon">文</span><span>Language <small class="setting-value">English</small></span><i>›</i></button>
+    </div>
+  </div>
 </div>
 </section>
 
