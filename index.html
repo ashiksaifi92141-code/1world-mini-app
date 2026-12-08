@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="nav-unified.css?v=20261209-1">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="profile-media.css?v=20261209-3">
+<link rel="stylesheet" href="profile-media.css?v=20261209-4">
 </head>
 <body>
 <div class="ambient a"></div>
@@ -62,6 +62,7 @@
 <div class="inbox-tabs"><button class="selected">Messages</button><button>Requests</button><button>Groups</button></div><label class="search glass">⌕ <input id="messageSearch" placeholder="Search conversations"></label><div id="conversations"></div>
 </section>
 <section class="page" id="page-profile">
+<div class="profile-hero">
 <div class="profile-cover" id="profileCover">
   <button class="cover-edit" id="editCover" type="button"><span>▧</span> Change cover</button>
   <input id="coverImageInput" type="file" accept="image/*" hidden>
@@ -69,6 +70,7 @@
 <div class="profile-top"><small>YOUR PROFILE</small><button id="settingsBtn" aria-label="Settings">⚙</button></div>
 <div class="profile-identity"><div class="profile-avatar" id="profileAvatar"><span>A</span><img id="profileAvatarImage" alt="Profile picture" hidden><button class="avatar-edit" id="editAvatar" type="button" aria-label="Change profile picture">＋</button></div><input id="avatarImageInput" type="file" accept="image/*" hidden><h1 id="profileName">Ashiqq Khan <sup>✓</sup></h1><p id="profileHandle">@ashiqq</p><p id="profileBio">Creating my own little universe. ✦</p><small>⌖ India　 ↗ 1world.me/ashiqq</small></div>
 <div class="stats"><div><b id="postCount">3</b><small>Posts</small></div><div><b>1.2k</b><small>Followers</small></div><div><b>384</b><small>Following</small></div></div>
+</div>
 <div class="profile-actions"><button id="editProfile">Edit profile</button><button id="shareProfile">Share profile ↗</button></div>
 <div class="section-head"><h2>Your posts</h2><small>Posts　 Reels　 Saved</small></div><div class="profile-grid" id="profileGrid"></div>
 <div class="note glass"><small>CREATOR STUDIO</small><h3>Build your community</h3><p>Insights, subscriptions and creator tools.</p><button id="creatorStudio">Open studio ↗</button></div>
@@ -92,5 +94,5 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div><div class="modal-backdrop" id="modalBackdrop"><section class="modal glass" role="dialog" aria-modal="true"><div class="handle"></div><div id="modalContent"></div></section></div>
 <script src="config.js"></script><script src="app.js?v=20261209-5"></script>
 <script src="live-experience.js?v=20261208"></script>
-<script src="profile-media.js?v=20261209-2"></script>
+<script src="profile-media.js?v=20261209-3"></script>
 </body></html>
