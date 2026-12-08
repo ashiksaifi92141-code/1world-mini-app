@@ -67,24 +67,24 @@ function loadImage(file){return new Promise((resolve,reject)=>{
  reader.readAsDataURL(file);
 })}
 async function resizeImage(file,max,quality,square=false){
+ // Avatar files are decoded and placed on an explicitly opaque canvas.
+ // The previous blurred-fill canvas left transparent PNG pixels transparent,
+ // which exposed the black avatar background and looked like a broken crop.
  let img;
  try{if('createImageBitmap' in window)img=await createImageBitmap(file,{imageOrientation:'from-image'})}catch{}
  if(!img)img=await loadImage(file);
  const iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;
  if(!iw||!ih)throw new Error('Invalid image dimensions');
- // Avatar: make a square image with the complete original photo inside the
- // circle-safe center area. A blurred fill avoids empty bars, while the full
- // photo remains visible instead of being cut off by the circular mask.
  const side=Math.min(max,700),canvas=document.createElement('canvas');
- canvas.width=side;canvas.height=side;
  const ctx=canvas.getContext('2d');
  if(!ctx)throw new Error('Canvas unavailable');
- ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  if(square){
-  const scaleBg=Math.max(side/iw,side/ih),bw=iw*scaleBg,bh=ih*scaleBg;
-  ctx.save();ctx.filter='blur(18px) brightness(.72)';
-  ctx.drawImage(img,(side-bw)/2,(side-bh)/2,bw,bh);ctx.restore();
-  // Fit the entire image inside the inscribed square of the avatar circle.
+  canvas.width=side;canvas.height=side;
+  // Always paint an opaque base before compositing transparent PNG/WebP pixels.
+  const bg=ctx.createLinearGradient(0,0,side,side);
+  bg.addColorStop(0,'#27334d');bg.addColorStop(1,'#111722');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,side,side);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   const safe=side/Math.sqrt(2),scale=Math.min(safe/iw,safe/ih);
   const w=iw*scale,h=ih*scale;
   ctx.drawImage(img,(side-w)/2,(side-h)/2,w,h);
@@ -95,7 +95,6 @@ async function resizeImage(file,max,quality,square=false){
   c.drawImage(img,0,0,canvas.width,canvas.height);
  }
  if(img.close)img.close();
- // Keep avatar PNG: JPEG turns transparent PNG pixels black.
  return square?canvas.toDataURL('image/png'):canvas.toDataURL('image/jpeg',quality);
 }
 async function handle(input,key,max,quality,apply,label){
