@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07121d">
+<title>1WORLD: BEYOND — The Sanctuary</title>
+<style>
+:root{color-scheme:dark;--ice:#a5f3f2;--gold:#ead5a3}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07121d;color:#f5f8fb;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overscroll-behavior:none}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+#loading{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#25485a,#07121d 72%);transition:opacity .5s}
+.loading{text-align:center;padding:24px}.eyebrow{font-size:10px;letter-spacing:.3em;color:#b4d7dc;font-weight:800}.loading h1{font-size:44px;letter-spacing:-.07em;margin:12px 0 5px}.loading p{font-size:10px;letter-spacing:.18em;color:#91a8b7;text-transform:uppercase}.bar{height:2px;width:140px;background:#294452;margin:25px auto;overflow:hidden}.bar i{display:block;height:100%;width:40%;background:var(--ice);animation:load 1s ease-in-out infinite}@keyframes load{from{transform:translateX(-110%)}to{transform:translateX(360%)}}
+#intro,#success{position:absolute;z-index:10;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,#07121d22,#07121dbb)}
+.card{width:min(430px,100%);padding:25px 22px;border:1px solid #d9fbff30;border-radius:24px;background:linear-gradient(145deg,#152d3beF,#081522f2);box-shadow:0 24px 80px #0008;backdrop-filter:blur(18px)}
+.kicker{font-size:9px;letter-spacing:.25em;color:var(--ice);font-weight:850}.card h1{font-size:clamp(36px,9vw,49px);letter-spacing:-.075em;line-height:.98;margin:13px 0}.card p{font-size:13px;line-height:1.65;color:#b6c7d2}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:17px 0 20px}.chips span{font-size:9px;letter-spacing:.1em;padding:7px 9px;border:1px solid #c9eff02a;border-radius:30px;color:#d6e6e9}
+.primary{width:100%;border:0;border-radius:13px;padding:15px;background:linear-gradient(100deg,#b7f2ed,#7dcbd2);color:#06151d;font-weight:900;letter-spacing:.13em;font-size:11px}
+.note{font-size:10px!important;color:#8298a8!important;margin-top:11px}
+#hud{position:absolute;z-index:4;inset:0;display:none;pointer-events:none}
+.top{position:absolute;top:max(13px,env(safe-area-inset-top));left:13px;right:13px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.brand{font-size:9px;letter-spacing:.23em;font-weight:850;color:#c2d7df;text-shadow:0 2px 8px #000}.world{font-size:17px;font-weight:850;letter-spacing:-.04em;margin-top:5px;text-shadow:0 2px 8px #000}
+.mission{padding:10px 12px;max-width:54%;border:1px solid #d4f7f13a;border-radius:14px;background:#071522c9;backdrop-filter:blur(12px);font-size:10px;line-height:1.5;color:#d8e5e9}.mission b{display:block;color:var(--gold);font-size:9px;letter-spacing:.15em;margin-bottom:3px}.mission strong{color:var(--ice)}
+#toast{position:absolute;top:23%;left:50%;transform:translate(-50%,-8px);opacity:0;padding:9px 13px;border:1px solid #d8ffff30;border-radius:30px;background:#071522d9;font-size:11px;white-space:nowrap;transition:.25s}#toast.show{opacity:1;transform:translate(-50%,0)}
+.bottom{position:absolute;left:13px;right:13px;bottom:max(13px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between}
+#stickBase{width:108px;height:108px;border-radius:50%;border:1px solid #d5f9ff45;background:#0b1d2c88;backdrop-filter:blur(8px);position:relative;pointer-events:auto;touch-action:none;display:none}
+#stick{position:absolute;left:31px;top:31px;width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,#d6ffff,#65bdc7);box-shadow:0 4px 20px #4bb4c766}
+#help{font-size:10px;padding:8px 10px;background:#071522a8;border-radius:10px;color:#e2eef0;text-shadow:0 2px 6px #000}
+#interact{pointer-events:auto;border:1px solid #c9f9f180;border-radius:13px;padding:12px 14px;background:#123545e8;color:#eaffff;font-size:10px;font-weight:850;letter-spacing:.1em}
+#exit{pointer-events:auto;position:absolute;top:max(12px,env(safe-area-inset-top));right:13px;transform:translateY(58px);border:1px solid #ffffff30;border-radius:10px;background:#071522bb;color:white;padding:8px 10px;font-size:10px}
+@media(pointer:coarse){#stickBase{display:block}#help{display:none}}
+@media(pointer:fine){#stickBase{display:none}}
+@media(max-width:370px){.mission{font-size:9px;padding:8px}.world{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="3D exploration game"></canvas>
+<div id="loading"><div class="loading"><div class="eyebrow">1WORLD ORIGINAL EXPERIENCE</div><h1>BEYOND</h1><p>Preparing the Sanctuary</p><div class="bar"><i></i></div></div></div>
+<div id="intro"><div class="card"><div class="kicker">WORLD 01 · THE SANCTUARY</div><h1>Find your<br>way beyond.</h1><p>A forgotten signal is sleeping beneath this island. Explore the sanctuary, collect five light fragments and awaken the ancient gateway.</p><div class="chips"><span>3D EXPLORATION</span><span>5 FRAGMENTS</span><span>WORLD 01</span></div><button class="primary" id="enter">ENTER THE WORLD</button><p class="note">Prototype preview · Progress is currently stored only for this session.</p></div></div>
+<div id="hud"><div class="top"><div><div class="brand">1WORLD / BEYOND</div><div class="world">The Sanctuary</div></div><div class="mission"><b>FIRST JOURNEY</b>Gather the light fragments<br><strong id="count">0 / 5</strong> · Find the gateway</div></div><div id="toast"></div><button id="exit" type="button">EXIT GAME ×</button><div class="bottom"><div id="stickBase"><div id="stick"></div></div><div id="help">WASD / ARROWS TO MOVE · DRAG TO LOOK</div><button id="interact" type="button">INTERACT ↗</button></div></div>
+<div id="success"><div class="card"><div class="kicker">WORLD 01 COMPLETE</div><h1>Signal<br>restored.</h1><p>You gathered every light fragment and awakened the gateway. The next part of the 1WORLD universe is waiting to be discovered.</p><div class="chips"><span>5 / 5 FRAGMENTS</span><span>EXPLORER I</span></div><button class="primary" id="again">EXPLORE AGAIN</button></div></div>
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),canvas=$('game');
+if(!window.BABYLON){$('loading').innerHTML='<div class="loading"><div class="eyebrow">1WORLD / BEYOND</div><h1>3D unavailable</h1><p>Refresh or try a browser with WebGL support.</p></div>';return;}
+const B=window.BABYLON,engine=new B.Engine(canvas,true,{antialias:true,stencil:true,adaptToDeviceRatio:true,preserveDrawingBuffer:false});
+let scene,camera,player,fragments=[],collected=0,playing=false,finished=false,toastTimer=0;
+const keys={},touch={x:0,y:0};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function material(name,diffuse,emissive='#000000',rough=.8){const m=new B.StandardMaterial(name,scene);m.diffuseColor=B.Color3.FromHexString(diffuse);m.emissiveColor=B.Color3.FromHexString(emissive);m.specularColor=new B.Color3(.12,.15,.17);m.roughness=rough;return m;}
+function glow(name,color){const m=new B.StandardMaterial(name,scene);m.diffuseColor=B.Color3.FromHexString(color);m.emissiveColor=B.Color3.FromHexString(color);m.specularColor=B.Color3.Black();return m;}
+function box(name,w,h,d,x,y,z,mat){const m=B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);m.position.set(x,y,z);m.material=mat;return m;}
+function tree(x,z,i){const trunk=B.MeshBuilder.CreateCylinder('tree-trunk',{height:1.9,diameterTop:.2,diameterBottom:.34,tessellation:7},scene);trunk.position.set(x,.95,z);trunk.material=bark;for(let n=0;n<3;n++){const crown=B.MeshBuilder.CreateSphere('tree-crown',{diameter:1.9-n*.16,segments:6},scene);crown.scaling.y=.78;crown.position.set(x+(n-1)*.34,2+n*.35,z+(n%2?.18:-.12));crown.material=foliage[(i+n)%foliage.length];}}
+let bark,foliage=[],crystalMat,ringMat,gateMat;
+function fragment(x,z,id){const root=new B.TransformNode('light-fragment-'+id,scene);root.position.set(x,1,z);const gem=B.MeshBuilder.CreatePolyhedron('crystal',{type:1,size:.6},scene);gem.parent=root;gem.scaling.set(.65,1.25,.65);gem.material=crystalMat;const ring=B.MeshBuilder.CreateTorus('crystal-orbit',{diameter:1.25,thickness:.025,tessellation:36},scene);ring.parent=root;ring.rotation.x=Math.PI/2;ring.material=ringMat;const light=new B.PointLight('crystal-light',new B.Vector3(x,1.3,z),scene);light.diffuse=B.Color3.FromHexString('#8cebef');light.intensity=.35;light.range=5;fragments.push({root,ring,light,id,active:true});}
+function build(){
+ scene=new B.Scene(engine);scene.clearColor=new B.Color4(.43,.64,.72,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.006;scene.fogColor=new B.Color3(.43,.64,.72);
+ const hemi=new B.HemisphericLight('ambient',new B.Vector3(0,1,0),scene);hemi.intensity=.9;hemi.groundColor=new B.Color3(.22,.27,.26);
+ const sun=new B.DirectionalLight('sun',new B.Vector3(-.5,-1,.35),scene);sun.position.set(-25,40,-18);sun.intensity=1.15;
+ const water=B.MeshBuilder.CreateGround('ocean',{width:220,height:220},scene);water.position.y=-3.4;water.material=material('ocean-mat','#174355','#092b3c',.25);
+ const base=B.MeshBuilder.CreateCylinder('island-base',{height:5,diameter:82,tessellation:96},scene);base.position.y=-2.5;base.material=material('island-rock','#354d50','#182e32');
+ const land=B.MeshBuilder.CreateDisc('island-grass',{radius:40,tessellation:96},scene);land.rotation.x=Math.PI/2;land.position.y=.02;land.material=material('moss','#61796a','#263b36');
+ const rock=material('edge-rock','#61706a','#253b3a');for(let i=0;i<38;i++){const a=i/38*Math.PI*2,r=38+Math.sin(i*5)*.8;const m=B.MeshBuilder.CreatePolyhedron('cliff-rock',{type:1,size:1.6+(i%4)*.22},scene);m.position.set(Math.cos(a)*r,-.3,Math.sin(a)*r);m.scaling.y=.65;m.material=rock;}
+ bark=material('bark','#655a4b');foliage=[material('leaf-1','#46685b','#172f2b'),material('leaf-2','#557764','#1c352f'),material('leaf-3','#3e5e57','#172b29')];
+ [[-22,-12],[-25,0],[-18,13],[-10,-25],[8,-27],[21,-15],[25,1],[19,17],[7,25],[-9,23],[-29,12],[29,-8]].forEach((p,i)=>tree(p[0],p[1],i));
+ const stone=material('ruin-stone','#9a9c88','#303e39');for(let i=0;i<7;i++){const x=-5+i*1.65;box('ruin-pillar',.7,3.7+(i%3)*.45,.8,x,1.85,-23,stone);box('ruin-cap',1.1,.24,1.1,x,3.85+(i%3)*.45,-23,stone);}
+ const path=material('path-stone','#929d8e','#2a3c38');for(let i=0;i<9;i++)box('path-step',2.1,.16,1.25,Math.sin(i*.4)*.6,.13,-4-i*2,path);
+ crystalMat=glow('crystal-material','#83e9ed');ringMat=glow('ring-material','#c4ffff');gateMat=glow('gateway-energy','#79dfe7');
+ [[-17,-16],[15,-12],[-23,8],[22,12],[0,-28]].forEach((p,i)=>fragment(p[0],p[1],i));
+ const gate=new B.TransformNode('ancient-gateway',scene);gate.position.set(0,0,-31);
+ for(const side of [-1,1]){const leg=box('gate-leg',1.1,6.1,1.1,side*2.25,3.05,-31,stone);}
+ box('gate-lintel',5.6,1.1,1.1,0,6,-31,stone);
+ const halo=B.MeshBuilder.CreateTorus('gateway-halo',{diameter:4.25,thickness:.13,tessellation:64},scene);halo.position.set(0,3,-31);halo.rotation.y=Math.PI/2;halo.material=gateMat;
+ const surface=B.MeshBuilder.CreateDisc('gateway-surface',{radius:1.9,tessellation:48},scene);surface.position.set(0,3,-31.08);surface.rotation.y=Math.PI/2;surface.material=glow('gateway-surface-mat','#1a4852');surface.material.alpha=.75;
+ const gateLight=new B.PointLight('gateway-light',new B.Vector3(0,3,-31),scene);gateLight.diffuse=B.Color3.FromHexString('#70dce7');gateLight.intensity=.45;gateLight.range=14;
+ player=new B.TransformNode('explorer',scene);player.position.set(0,0,16);
+ const body=B.MeshBuilder.CreateCapsule('explorer-body',{height:1.7,radius:.4,tessellation:8},scene);body.parent=player;body.position.y=.95;body.material=material('suit','#d8ded6','#39464a');
+ const head=B.MeshBuilder.CreateSphere('explorer-helmet',{diameter:.62,segments:12},scene);head.parent=player;head.position.y=1.95;head.material=material('helmet','#e6d4ae','#4a3c2a',.4);
+ const visor=B.MeshBuilder.CreateSphere('explorer-visor',{diameter:.35,segments:12},scene);visor.parent=player;visor.position.set(0,2,-.24);visor.scaling.set(1,.48,.32);visor.material=glow('visor-mat','#70cbd2');
+ const pack=B.MeshBuilder.CreateBox('explorer-pack',{width:.6,height:.65,depth:.25},scene);pack.parent=player;pack.position.set(0,1.15,.45);pack.material=material('pack-mat','#354c57');
+ camera=new B.ArcRotateCamera('follow-camera',-Math.PI/2,1.08,10,new B.Vector3(0,1,16),scene);camera.lowerRadiusLimit=7;camera.upperRadiusLimit=14;camera.lowerBetaLimit=.72;camera.upperBetaLimit=1.35;camera.panningSensibility=0;camera.wheelPrecision=90;camera.inertia=.82;camera.attachControl(canvas,true);camera.inputs.removeByType('ArcRotateCameraKeyboardMoveInput');
+ scene.onBeforeRenderObservable.add(update);return scene;
+}
+function notify(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1900);}
+function update(){
+ const dt=Math.min(engine.getDeltaTime()/1000,.04),now=performance.now();
+ fragments.forEach((f,i)=>{if(f.active){f.root.position.y=1+Math.sin(now*.0018+i)*.16;f.root.rotation.y+=dt*.65;f.ring.rotation.z+=dt*.8;}});
+ if(!playing||finished)return;
+ let x=0,z=0;if(keys.KeyW||keys.ArrowUp)z-=1;if(keys.KeyS||keys.ArrowDown)z+=1;if(keys.KeyA||keys.ArrowLeft)x-=1;if(keys.KeyD||keys.ArrowRight)x+=1;x+=touch.x;z+=touch.y;
+ const length=Math.hypot(x,z);if(length>.08){x/=Math.max(1,length);z/=Math.max(1,length);const f=camera.getForwardRay().direction,fl=Math.hypot(f.x,f.z)||1,fx=f.x/fl,fz=f.z/fl,rx=fz,rz=-fx,dx=fx*(-z)+rx*x,dz=fz*(-z)+rz*x;player.position.x=clamp(player.position.x+dx*dt*6,-34,34);player.position.z=clamp(player.position.z+dz*dt*6,-34,34);player.rotation.y=Math.atan2(dx,dz);}
+ camera.target.copyFrom(new B.Vector3(player.position.x,1.15,player.position.z));
+ for(const f of fragments){if(!f.active)continue;if(B.Vector3.Distance(player.position,f.root.position)<2){f.active=false;f.root.dispose();f.light.dispose();collected++;$('count').textContent=collected+' / 5';notify('Light fragment recovered · '+collected+' / 5');if(collected===5)notify('All fragments found. Return to the gateway.');}}
+}
+function enter(){playing=true;$('intro').style.display='none';$('hud').style.display='block';}
+function interact(){if(!playing)return;if(collected===5&&B.Vector3.Distance(player.position,new B.Vector3(0,0,-31))<5){finished=true;$('success').style.display='flex';}else if(collected===5)notify('The gateway is ahead, near the ancient ruins.');else notify('Explore the island and find all five light fragments.');}
+function reset(){collected=0;$('count').textContent='0 / 5';fragments.forEach(f=>{f.root.dispose();f.light.dispose();});fragments=[];[[-17,-16],[15,-12],[-23,8],[22,12],[0,-28]].forEach((p,i)=>fragment(p[0],p[1],i));player.position.set(0,0,16);finished=false;playing=true;$('success').style.display='none';$('hud').style.display='block';}
+$('enter').addEventListener('click',enter);$('interact').addEventListener('click',interact);$('again').addEventListener('click',reset);$('exit').addEventListener('click',()=>{playing=false;try{window.parent.postMessage({type:'1WORLD_GAME_EXIT'},'*')}catch(e){location.href='../index.html'}});
+window.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();});window.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
+const base=$('stickBase'),stick=$('stick');let pointer=null;function stickMove(e){const r=base.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=34,d=Math.hypot(dx,dy),scale=d>max?max/d:1,px=dx*scale,py=dy*scale;stick.style.transform='translate('+px+'px,'+py+'px)';touch.x=px/max;touch.y=py/max;}
+base.addEventListener('pointerdown',e=>{pointer=e.pointerId;base.setPointerCapture(pointer);stickMove(e)});base.addEventListener('pointermove',e=>{if(e.pointerId===pointer)stickMove(e)});function release(e){if(e.pointerId!==pointer)return;pointer=null;touch.x=touch.y=0;stick.style.transform='translate(0,0)'}base.addEventListener('pointerup',release);base.addEventListener('pointercancel',release);
+try{build();engine.runRenderLoop(()=>{if(scene&&!scene.isDisposed())scene.render()});window.addEventListener('resize',()=>engine.resize());$('loading').style.opacity='0';setTimeout(()=>{$('loading').style.display='none';$('intro').style.display='flex'},550);}catch(e){console.error(e);$('loading').innerHTML='<div class="loading"><div class="eyebrow">1WORLD / BEYOND</div><h1>Could not load</h1><p>Try refreshing on a WebGL-compatible browser.</p></div>';}
+})();
+</script>
+</body></html>
