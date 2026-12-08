@@ -2935,6 +2935,56 @@ input,textarea,select{color:#f1f4fa!important}
 }
 @media(prefers-reduced-motion:reduce){.profile-hero-shell,.profile-hero-avatar{transition:none!important}}
 
+
+/* ONEWORLD_CREATOR_EXPERIENCE_V1 — editorial charcoal creator UI */
+:root{--creator-bg:#090b0e;--creator-panel:#11151a;--creator-line:rgba(230,236,242,.1);--creator-muted:#9099a3;--creator-white:#f3f4f2;--creator-accent:#b9c8d8}
+body{background:var(--creator-bg)}
+.creator-dock{background:rgba(9,11,14,.94)!important;border-top:1px solid var(--creator-line)!important;backdrop-filter:blur(24px)!important}
+.creator-dock button{color:#7d8791!important;gap:5px!important}
+.creator-dock button.active{color:#f2f4f5!important}
+.creator-dock button svg{width:21px!important;height:21px!important;stroke:currentColor!important;fill:none!important;stroke-width:1.55!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.creator-page{max-width:620px;margin:0 auto;padding:26px 19px 120px;color:var(--creator-white)}
+.creator-page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:8px 0 27px}
+.creator-eyebrow{font-size:9px;letter-spacing:.2em;font-weight:800;color:#a5b2bf}
+.creator-page-head h2{font:600 32px/1.1 'Manrope',sans-serif;letter-spacing:-.055em;margin:9px 0 7px}
+.creator-page-head p{font-size:12px;color:var(--creator-muted);line-height:1.6}
+.live-status-dot{font-size:9px;letter-spacing:.14em;border:1px solid #ad62624d;color:#e18a8a;border-radius:30px;padding:8px 11px}
+.live-status-dot:before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#e36d70;margin-right:7px;box-shadow:0 0 12px #e36d70}
+.creator-live-empty{min-height:340px;border-top:1px solid var(--creator-line);border-bottom:1px solid var(--creator-line);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 22px}
+.live-orbit{width:106px;height:106px;border:1px solid #b4c4d22b;border-radius:50%;display:grid;place-items:center;position:relative;margin-bottom:26px}
+.live-orbit:before,.live-orbit:after{content:'';position:absolute;inset:10px;border:1px solid #b4c4d21b;border-radius:50%}
+.live-orbit:after{inset:-9px;border-style:dashed;opacity:.5}
+.live-orbit span{width:34px;height:34px;border-radius:50%;background:linear-gradient(145deg,#d6e0e8,#6f8295);box-shadow:0 0 35px #93aabd4d}
+.live-orbit i{position:absolute;width:8px;height:8px;border-radius:50%;background:#d9a2a2;right:5px;top:18px}
+.creator-live-empty h3,.creator-inbox-empty h3{font-size:17px;font-weight:650;letter-spacing:-.03em;margin-bottom:8px}
+.creator-live-empty p,.creator-inbox-empty p{max-width:260px;font-size:12px;color:var(--creator-muted);line-height:1.7}
+.creator-primary{width:100%;margin-top:20px;border:1px solid #c4d0db2b;background:#d9e1e8;color:#111820;border-radius:12px;padding:15px 17px;font-size:12px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.creator-icon-button{width:40px;height:40px;border:1px solid var(--creator-line);border-radius:50%;background:transparent;color:#f4f4f1;font-size:22px}
+.creator-inbox-search{height:46px;border:1px solid var(--creator-line);border-radius:10px;display:flex;align-items:center;gap:10px;padding:0 14px;color:#9ca8b4}
+.creator-inbox-search input{background:none;border:0;outline:0;color:#f4f4f2;font:400 12px 'Manrope';width:100%}
+.creator-inbox-empty{min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.inbox-mark{width:58px;height:58px;border:1px solid var(--creator-line);border-radius:50%;display:grid;place-items:center;font-size:23px;color:#b9c7d3;margin-bottom:20px}
+.creator-inbox-empty button{margin-top:20px;background:transparent;border:0;color:#d6e1eb;font-size:11px;font-weight:800;border-bottom:1px solid #aebdca;padding:8px 0}
+.membership-card{padding:22px 20px;margin:12px 0;border:1px solid var(--creator-line);border-radius:13px;background:linear-gradient(145deg,#14191e,#0e1115)}
+.membership-card.featured{border-color:#b9c8d84d;background:linear-gradient(145deg,#202a33,#111820)}
+.tier-label{font-size:8px;letter-spacing:.18em;color:#a3b0bc;font-weight:800}
+.membership-card h3{font-size:25px;letter-spacing:-.05em;margin:17px 0 6px}
+.membership-card p{font-size:11px;color:#a0aab3;line-height:1.65;max-width:290px}
+.membership-card strong{display:block;margin-top:22px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#d5dfe8}
+.creator-disclaimer{font-size:10px;line-height:1.6;color:#89939d;margin:18px 2px}
+.studio-hero{min-height:230px;padding:25px;border-radius:13px;background:radial-gradient(ellipse at 85% 15%,#65798c45,transparent 45%),linear-gradient(145deg,#202a33,#11161b 65%,#0b0e12);display:flex;flex-direction:column;justify-content:flex-end;border:1px solid #dce4eb1c}
+.studio-hero>span{font-size:8px;letter-spacing:.2em;color:#c1cbd4}
+.studio-hero h3{font-size:36px;line-height:1.02;letter-spacing:-.07em;margin:18px 0 9px}
+.studio-hero p{font-size:11px;line-height:1.6;color:#b0bbc4;max-width:240px}
+.studio-action-list{margin-top:19px}
+.studio-action-list button{width:100%;display:flex;align-items:center;gap:14px;padding:17px 2px;border:0;border-bottom:1px solid var(--creator-line);background:none;color:#f2f4f4;text-align:left}
+.studio-action-icon{width:38px;height:38px;border:1px solid var(--creator-line);border-radius:11px;display:grid;place-items:center;font-size:17px;color:#c5d0d9}
+.studio-action-list button span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:5px}
+.studio-action-list b{font-size:12px;font-weight:700}
+.studio-action-list small{font-size:10px;color:#929da7}
+.studio-action-list i{font-style:normal;color:#9caab7}
+@media(prefers-reduced-motion:no-preference){.creator-live-empty .live-orbit{animation:orbitBreath 5s ease-in-out infinite}@keyframes orbitBreath{50%{transform:scale(1.045);filter:brightness(1.12)}}}
+
 </style>
 <style id="1world-stage1-design">
 /* 1WORLD Stage 1 — restrained graphite / steel-blue design system */
@@ -3123,7 +3173,7 @@ button:focus-visible{outline:2px solid var(--w-blue-strong)!important;outline-of
   <span class="explore-feature-arrow">→</span>
 </div>
 </div>
-</section>
+<button class="explore-item" onclick="showPage('studio',null)"><span class="explore-feature-copy"><strong>Creator studio</strong><small>Build your creator presence on 1WORLD</small></span><span class="explore-feature-arrow">↗</span></button><button class="explore-item" onclick="showPage('membership',null)"><span class="explore-feature-copy"><strong>Membership</strong><small>Explore upcoming Free, Plus and VIP access</small></span><span class="explore-feature-arrow">↗</span></button></section>
 
 <section id="people" class="page">
   <div class="welcome">
@@ -3192,6 +3242,33 @@ button:focus-visible{outline:2px solid var(--w-blue-strong)!important;outline-of
 </section>
 
 
+
+<section id="live" class="page creator-page">
+ <div class="creator-page-head"><div><span class="creator-eyebrow">IN THE MOMENT</span><h2>Live rooms</h2><p>Join creators when they’re live.</p></div><span class="live-status-dot">LIVE</span></div>
+ <div class="creator-live-empty"><div class="live-orbit"><span></span><i></i></div><h3>Your next live moment starts here</h3><p>Live broadcasts will appear here when creators go on air.</p></div>
+ <button class="creator-primary" onclick="showPage('studio',null)">Set up your creator space <span>↗</span></button>
+</section>
+<section id="inbox" class="page creator-page">
+ <div class="creator-page-head"><div><span class="creator-eyebrow">PRIVATE CONNECTIONS</span><h2>Inbox</h2><p>Your conversations, all in one place.</p></div><button class="creator-icon-button" aria-label="New message" onclick="alert('Messaging will activate when secure accounts and the messaging service are connected.')">＋</button></div>
+ <div class="creator-inbox-search"><span>⌕</span><input type="search" placeholder="Search conversations" aria-label="Search conversations"></div>
+ <div class="creator-inbox-empty"><div class="inbox-mark">✉</div><h3>Quiet for now</h3><p>When someone messages you, your conversation will show up here.</p><button onclick="showPage('explore',null)">Discover creators</button></div>
+</section>
+<section id="membership" class="page creator-page">
+ <div class="creator-page-head"><div><span class="creator-eyebrow">MORE ACCESS. CLOSER CONNECTION.</span><h2>Membership</h2><p>Choose how you want to experience 1WORLD.</p></div></div>
+ <article class="membership-card"><span class="tier-label">01 / OPEN ACCESS</span><h3>Free</h3><p>Discover creators and enjoy public posts.</p><strong>Free</strong></article>
+ <article class="membership-card featured"><span class="tier-label">02 / MORE OF WHAT YOU LOVE</span><h3>Plus</h3><p>Subscriber-only creator posts and closer community access.</p><strong>Coming soon</strong></article>
+ <article class="membership-card"><span class="tier-label">03 / THE INNER CIRCLE</span><h3>VIP</h3><p>Premium creator experiences and priority community features.</p><strong>Coming soon</strong></article>
+ <p class="creator-disclaimer">Membership purchases are not enabled yet. No payment will be taken from this screen.</p>
+</section>
+<section id="studio" class="page creator-page">
+ <div class="creator-page-head"><div><span class="creator-eyebrow">YOUR CREATOR SPACE</span><h2>Creator studio</h2><p>Build your presence on 1WORLD.</p></div></div>
+ <div class="studio-hero"><span>1WORLD / STUDIO</span><h3>Your work.<br>On your terms.</h3><p>Shape your profile, share your work and prepare your community.</p></div>
+ <div class="studio-action-list">
+  <button onclick="showPage('profile',null)"><span class="studio-action-icon">◎</span><span><b>Creator profile</b><small>Set your name, image and introduction</small></span><i>↗</i></button>
+  <button onclick="showPage('world',null)"><span class="studio-action-icon">▧</span><span><b>Publish a Clip</b><small>Share a short video with the community</small></span><i>↗</i></button>
+  <button onclick="showPage('membership',null)"><span class="studio-action-icon">◇</span><span><b>Membership plans</b><small>Preview upcoming creator access tiers</small></span><i>↗</i></button>
+ </div>
+</section>
 <section id="profile" class="page">
 <div class="profile-screen">
   <div class="profile-hero-shell">
@@ -3290,12 +3367,12 @@ button:focus-visible{outline:2px solid var(--w-blue-strong)!important;outline-of
 
 </div>
 
-<nav aria-label="Main navigation">
-<button class="active" onclick="showPage('home',this)" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-4v6H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg><span>Home</span></button>
-<button onclick="showPage('explore',this)" aria-label="Explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3M8.2 12.8l1.8-4.4 4.4-1.8-1.8 4.4z"/></svg><span>Explore</span></button>
-<button onclick="showPage('world',this)" aria-label="Clips"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3zM7 2.8l2 2.2m5-2.2 2 2.2"/></svg><span>Clips</span></button>
-<button onclick="showPage('trending',this)" aria-label="Trending"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 10 12l3.5 3.5L21 7"/><path d="M14.5 7H21v6.5"/></svg><span>Trending</span></button>
-<button onclick="showPage('profile',this)" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 21c.5-4.2 3.1-6.5 7.5-6.5s7 2.3 7.5 6.5z"/></svg><span>Profile</span></button>
+<nav aria-label="Main navigation" class="creator-dock">
+<button class="active" onclick="showPage('home',this)" aria-label="Home"><svg viewBox="0 0 24 24"><path d="m3.5 10.5 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-4v6H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg><span>Home</span></button>
+<button onclick="showPage('explore',this)" aria-label="Discover"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3M8.2 12.8l1.8-4.4 4.4-1.8-1.8 4.4z"/></svg><span>Discover</span></button>
+<button onclick="showPage('live',this)" aria-label="Live"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5 3.5-5 3.5z"/></svg><span>Live</span></button>
+<button onclick="showPage('inbox',this)" aria-label="Inbox"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v13H4zM4 13h4l1.5 2h5L16 13h4"/></svg><span>Inbox</span></button>
+<button onclick="showPage('profile',this)" aria-label="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 21c.5-4.2 3.1-6.5 7.5-6.5s7 2.3 7.5 6.5z"/></svg><span>Profile</span></button>
 </nav>
 
 <script>
