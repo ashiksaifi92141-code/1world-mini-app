@@ -285,3 +285,54 @@
   fill:none!important;
   stroke:#fff!important;
 }
+
+
+/* Unified glass selection: identical, stable highlight geometry for every tab,
+   including the raised larger Live icon. */
+@media(max-width:700px){
+  .bottom-nav .nav-item{
+    position:relative!important;
+    isolation:isolate!important;
+  }
+  .bottom-nav .nav-item::before{
+    content:""!important;
+    position:absolute!important;
+    z-index:0!important;
+    left:50%!important;
+    top:50%!important;
+    width:66px!important;
+    height:54px!important;
+    box-sizing:border-box!important;
+    border-radius:18px!important;
+    transform:translate(-50%,-50%)!important;
+    opacity:0!important;
+    background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.10) 52%,rgba(185,202,238,.12))!important;
+    border:1px solid rgba(255,255,255,.32)!important;
+    box-shadow:inset 0 1.5px 1px rgba(255,255,255,.46),inset 0 -2px 3px rgba(0,0,0,.18),0 5px 14px rgba(0,0,0,.22),0 0 12px rgba(210,222,255,.08)!important;
+    -webkit-backdrop-filter:blur(20px) saturate(170%)!important;
+    backdrop-filter:blur(20px) saturate(170%)!important;
+    transition:opacity .22s ease!important;
+  }
+  .bottom-nav .nav-item.active::before{
+    opacity:1!important;
+    transform:translate(-50%,-50%)!important;
+  }
+  .bottom-nav .nav-item.glass-pop::before{
+    animation:navGlassFade .38s ease-out!important;
+  }
+  .bottom-nav .nav-item.glass-pop b{
+    animation:none!important;
+  }
+  .bottom-nav .nav-item b{
+    position:relative!important;
+    z-index:1!important;
+  }
+  .bottom-nav .nav-item small{
+    position:relative!important;
+    z-index:1!important;
+  }
+}
+@keyframes navGlassFade{
+  0%{opacity:.35}
+  100%{opacity:1}
+}
