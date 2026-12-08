@@ -2082,6 +2082,61 @@ nav button.active span{filter:drop-shadow(0 0 7px rgba(176,83,255,.6))}
 }
 body.profile-banner-viewer-open{overflow:hidden!important}
 
+
+/* PROFILE THREE-DOT MENU — MATCH 1WORLD DISPLAY TYPOGRAPHY */
+.profile-menu{
+  min-width:190px!important;
+  padding:8px!important;
+  border:1px solid rgba(255,255,255,.11)!important;
+  border-radius:17px!important;
+  background:rgba(22,22,29,.97)!important;
+  box-shadow:0 18px 42px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.045)!important;
+  transform-origin:top right;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  animation:profileMenuEnter .24s cubic-bezier(.2,.8,.2,1) both!important;
+}
+.profile-menu button,
+.profile-menu .profile-menu-action{
+  box-sizing:border-box!important;
+  display:block!important;width:100%!important;
+  padding:12px 13px!important;margin:2px 0!important;
+  border:0!important;border-radius:10px!important;
+  background:transparent!important;
+  color:#f4f4f7!important;
+  text-align:left!important;
+  font-family:var(--font-display,'Space Grotesk',sans-serif)!important;
+  font-size:14px!important;font-weight:600!important;
+  line-height:1.35!important;letter-spacing:-.045em!important;
+  -webkit-font-smoothing:antialiased;
+  transition:background .18s ease,color .18s ease,transform .18s ease,opacity .22s ease!important;
+  animation:profileMenuItemIn .3s cubic-bezier(.2,.8,.2,1) both;
+}
+.profile-menu button:nth-child(1){animation-delay:.025s}
+.profile-menu .profile-menu-action:nth-child(2){animation-delay:.065s}
+.profile-menu button:nth-child(3){animation-delay:.105s}
+.profile-menu button:active,
+.profile-menu .profile-menu-action:active{
+  background:rgba(255,255,255,.095)!important;
+  color:#fff!important;transform:scale(.975);
+}
+@media(hover:hover){
+ .profile-menu button:hover,.profile-menu .profile-menu-action:hover{
+   background:rgba(255,255,255,.065)!important;
+   transform:translateX(2px);
+ }
+}
+@keyframes profileMenuEnter{
+ from{opacity:0;transform:translateY(-8px) scale(.96);filter:blur(3px)}
+ to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@keyframes profileMenuItemIn{
+ from{opacity:0;transform:translateY(5px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ .profile-menu,.profile-menu button,.profile-menu .profile-menu-action{animation:none!important;transition:none!important}
+}
+
 </style>
 </head>
 <body>
