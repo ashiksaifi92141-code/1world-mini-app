@@ -6,7 +6,10 @@ const COVER_KEY='1world_profile_cover_v1',AVATAR_KEY='1world_profile_avatar_v1';
 function applyCover(src){if(!cover)return;cover.style.setProperty('background-image',src?'url("'+src+'")':'linear-gradient(180deg,#171d2b 0%,#11131b 58%,#101116 100%)','important');cover.classList.toggle('has-image',!!src)}
 function applyAvatar(src){if(!avatarImg)return;avatarImg.src=src||'';avatarImg.hidden=!src;if(avatarFallback)avatarFallback.hidden=!!src}
 try{applyCover(localStorage.getItem(COVER_KEY));applyAvatar(localStorage.getItem(AVATAR_KEY))}catch{}
-function openPicker(input){if(input)input.click()}
+function openPicker(input){if(!input)return;try{if(typeof input.showPicker==='function')input.showPicker();else input.click()}catch{input.click()}}
+const coverBtnEl=$('#editCover'),avatarBtnEl=$('#editAvatar');
+coverBtnEl?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openPicker(coverInput)});
+avatarBtnEl?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openPicker(avatarInput)});
 document.addEventListener('click',e=>{
  const coverBtn=e.target.closest('#editCover'),avatarBtn=e.target.closest('#editAvatar');
  if(!coverBtn&&!avatarBtn)return;
