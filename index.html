@@ -1972,6 +1972,24 @@ nav button.active span{filter:drop-shadow(0 0 7px rgba(176,83,255,.6))}
 
 /* PROFILE COVER BANNER UPLOAD */
 
+/* BANNER PICKER: NATIVE LABEL ACTIVATION + IMAGE LAYER PRIORITY */
+#profileBannerInput{
+  position:fixed!important;left:-100px!important;top:-100px!important;
+  width:1px!important;height:1px!important;opacity:0!important;
+  overflow:hidden!important;clip-path:inset(50%)!important;
+  pointer-events:none!important;z-index:-1!important;
+}
+.profile-menu .profile-menu-action{
+  display:block;width:100%;padding:11px;border:0;border-radius:8px;
+  background:transparent;color:#f1f5ff;text-align:left;
+  font-size:13px;line-height:normal;cursor:pointer;
+}
+.profile-menu .profile-menu-action:active{background:#1c2b45}
+.profile-cover-area.has-cover{
+  background-color:#20212a!important;
+}
+
+
 /* iOS / TELEGRAM WEBVIEW FILE PICKER FIX */
 #profileBannerInput{
   display:block!important;
@@ -2223,7 +2241,7 @@ nav button.active span{filter:drop-shadow(0 0 7px rgba(176,83,255,.6))}
         </div>
         <div class="profile-menu-wrap">
           <button class="profile-menu-button" onclick="toggleProfileMenu()" aria-label="Profile options"><span></span><span></span><span></span></button>
-          <div class="profile-menu" id="profileMenu"><button onclick="openProfileFromMenu()">Edit Profile</button><button onclick="openBannerFromMenu()">Change banner</button></div>
+          <div class="profile-menu" id="profileMenu"><button onclick="openProfileFromMenu()">Edit Profile</button><label class="profile-menu-action" for="profileBannerInput">Change banner</label></div>
         </div>
       </div>
       <p id="profileBio" class="profile-hero-bio">Your global identity starts here.</p>
@@ -2784,12 +2802,12 @@ function renderProfileBanner(){
   const remove=document.getElementById('profileCoverRemove');
   if(!area) return;
   if(p.cover){
-    area.style.backgroundImage='linear-gradient(180deg,rgba(0,0,0,.04),rgba(0,0,0,.34)),url("'+p.cover+'")';
+    area.style.setProperty('background-image','linear-gradient(180deg,rgba(0,0,0,.04),rgba(0,0,0,.34)),url("'+p.cover+'")','important');
     area.classList.add('has-cover');
     if(prompt) prompt.innerHTML='<span class="profile-cover-camera">✎</span><span>Change cover</span>';
     if(remove) remove.hidden=false;
   }else{
-    area.style.backgroundImage='';
+    area.style.removeProperty('background-image');
     area.classList.remove('has-cover');
     if(prompt) prompt.innerHTML='<span class="profile-cover-camera">＋</span><span>Add cover</span>';
     if(remove) remove.hidden=true;
@@ -2840,7 +2858,11 @@ function removeProfileBanner(){
   }catch(e){alert('Could not remove the banner. Please try again.');}
 }
 
-document.getElementById('profileBannerInput')?.addEventListener('change',previewProfileBanner);
+document.getElementById('profileBannerInput')?.addEventListener('change',function(event){
+  const menu=document.getElementById('profileMenu');
+  if(menu) menu.classList.remove('show');
+  previewProfileBanner(event);
+});
 
 function getProfile(){
   try{return JSON.parse(localStorage.getItem(PROFILE_KEY))||{};}
