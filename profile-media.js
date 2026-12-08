@@ -85,7 +85,7 @@ async function resizeImage(file,max,quality,square=false){
  // Detect a centered, bright circular logo on a dark portrait canvas.
  // Its bright outline gives a near-square bounding box; trim the large black
  // gallery margins around that outline, not the dark interior of the globe.
- if(ih>iw*1.15){
+ if(true){
   try{
    const scan=document.createElement('canvas');scan.width=iw;scan.height=ih;
    const sc=scan.getContext('2d',{willReadFrequently:true});sc.drawImage(img,0,0,iw,ih);
