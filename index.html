@@ -2205,7 +2205,7 @@ nav button.active span{filter:drop-shadow(0 0 7px rgba(176,83,255,.6))}
         </div>
         <div class="profile-menu-wrap">
           <button class="profile-menu-button" onclick="toggleProfileMenu()" aria-label="Profile options"><span></span><span></span><span></span></button>
-          <div class="profile-menu" id="profileMenu"><button onclick="openProfileFromMenu()">Edit Profile</button></div>
+          <div class="profile-menu" id="profileMenu"><button onclick="openProfileFromMenu()">Edit Profile</button><button onclick="openBannerFromMenu()">Change banner</button></div>
         </div>
       </div>
       <p id="profileBio" class="profile-hero-bio">Your global identity starts here.</p>
@@ -2747,6 +2747,12 @@ function removeProfilePhoto() {
 
 document.getElementById('profilePhotoInput')
   .addEventListener('change', previewProfilePhoto);
+
+function openBannerFromMenu(){
+  const menu=document.getElementById('profileMenu');
+  if(menu) menu.classList.remove('show');
+  openBannerPicker();
+}
 
 function openBannerPicker(){
   const picker=document.getElementById('profileBannerInput');
