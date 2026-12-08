@@ -2207,6 +2207,110 @@ body.profile-banner-viewer-open{overflow:hidden!important}
  .profile-hero-card{padding-left:17px!important;padding-right:17px!important}
 }
 
+
+/* FINAL PROFILE HEADER POLISH — TRUE IMAGE FADE + CLEAN BRAND TYPE */
+.profile-screen:before{
+  font-family:"Space Grotesk",sans-serif!important;
+  font-size:11px!important;font-weight:700!important;
+  letter-spacing:.19em!important;color:#8793ad!important;
+  padding:8px 7px 16px!important;
+}
+.profile-hero-shell{
+  padding:0!important;border:0!important;
+  border-radius:30px!important;
+  background:#111217!important;
+  box-shadow:0 18px 44px rgba(0,0,0,.22)!important;
+  overflow:hidden!important;isolation:isolate!important;
+}
+.profile-hero-glow.profile-cover-area{
+  position:relative!important;display:block!important;
+  height:178px!important;min-height:178px!important;
+  margin:0!important;padding:12px 14px!important;
+  border:0!important;border-radius:29px 29px 0 0!important;
+  clip-path:none!important;
+  background-color:#111217!important;
+  background-position:center 42%!important;
+  background-size:cover!important;background-repeat:no-repeat!important;
+  -webkit-mask-image:none!important;mask-image:none!important;
+  overflow:visible!important;isolation:isolate!important;
+}
+.profile-hero-glow.profile-cover-area:after{
+  content:""!important;display:block!important;
+  position:absolute!important;left:0!important;right:0!important;
+  bottom:-1px!important;height:150px!important;z-index:1!important;
+  background:linear-gradient(180deg,
+    rgba(17,18,23,0) 0%,
+    rgba(17,18,23,.10) 18%,
+    rgba(17,18,23,.42) 43%,
+    rgba(17,18,23,.82) 72%,
+    #111217 100%)!important;
+  border:0!important;border-radius:0!important;
+  pointer-events:none!important;
+}
+.profile-hero-card{
+  position:relative!important;z-index:2!important;
+  margin-top:-1px!important;padding:0 22px 20px!important;
+  border:0!important;border-radius:0 0 29px 29px!important;
+  background:linear-gradient(180deg,
+    rgba(17,18,23,0) 0px,
+    rgba(17,18,23,.20) 32px,
+    rgba(17,18,23,.78) 86px,
+    #111217 145px)!important;
+  box-shadow:none!important;overflow:visible!important;
+}
+.profile-hero-head{
+  display:flex!important;align-items:flex-start!important;
+  gap:13px!important;margin-top:-62px!important;padding-top:0!important;
+  position:relative!important;
+}
+.profile-hero-avatar{
+  flex:0 0 104px!important;width:104px!important;height:104px!important;
+  margin:0!important;align-self:flex-start!important;
+  position:relative!important;z-index:3!important;
+}
+.profile-hero-identity{
+  min-width:0!important;flex:1 1 auto!important;
+  padding-top:68px!important;margin:0!important;
+}
+.profile-hero-identity h2{
+  font-family:"Space Grotesk","Manrope",sans-serif!important;
+  font-size:clamp(25px,6.2vw,30px)!important;
+  font-weight:600!important;line-height:1.04!important;
+  letter-spacing:-.065em!important;
+  color:#f7f7fa!important;
+}
+.profile-hero-identity>p{
+  font-family:"Manrope",sans-serif!important;
+  font-size:13px!important;font-weight:500!important;
+  letter-spacing:-.025em!important;color:#a6a8b4!important;
+}
+.profile-menu-wrap{top:66px!important;right:0!important}
+.logo{
+  font-family:"Space Grotesk","Manrope",sans-serif!important;
+  font-size:29px!important;font-weight:700!important;
+  line-height:1!important;letter-spacing:-.075em!important;
+  color:#fff!important;font-synthesis:none!important;
+}
+.logo span{
+  color:#c58aff!important;font-weight:600!important;
+  letter-spacing:-.075em!important;
+}
+header{align-items:center!important}
+@media(max-width:380px){
+  .profile-hero-shell{border-radius:26px!important}
+  .profile-hero-glow.profile-cover-area{height:164px!important;min-height:164px!important;border-radius:25px 25px 0 0!important}
+  .profile-hero-glow.profile-cover-area:after{height:138px!important}
+  .profile-hero-card{padding-left:17px!important;padding-right:17px!important;border-radius:0 0 25px 25px!important}
+  .profile-hero-head{gap:10px!important;margin-top:-58px!important}
+  .profile-hero-avatar{flex-basis:96px!important;width:96px!important;height:96px!important}
+  .profile-hero-identity{padding-top:64px!important}
+  .profile-hero-identity h2{font-size:24px!important}
+  .profile-menu-wrap{top:62px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .profile-hero-glow.profile-cover-area{transition:none!important}
+}
+
 </style>
 </head>
 <body>
