@@ -1173,3 +1173,21 @@ html.telegram-fullscreen #page-home .welcome-row{margin-top:32px!important;paddi
   #page-home .stories-section>.section-heading{padding-left:16px!important;padding-right:16px!important;}
   #page-home .stories-rail{padding-left:16px!important;padding-right:16px!important;}
 }
+
+
+/* Navigation cleanup: five evenly spaced destinations, no center Create notch */
+.bottom-nav:before{display:none!important;content:none!important}
+.bottom-nav{justify-content:space-between!important;gap:0!important}
+.bottom-nav>.nav-item{
+  flex:1 1 20%!important;width:20%!important;min-width:0!important;max-width:none!important;
+  height:100%!important;margin:0!important;padding:5px 0 2px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;
+  transform:none!important;
+}
+.bottom-nav>.nav-item .nav-icon{display:block!important;width:23px!important;height:23px!important}
+.bottom-nav>.nav-item small{display:block!important;font-size:9px!important;line-height:1.15!important;margin:0!important}
+.bottom-nav>.nav-item:before{inset:3px 7px!important}
+@media(max-width:360px){
+ .bottom-nav>.nav-item .nav-icon{width:22px!important;height:22px!important}
+ .bottom-nav>.nav-item small{font-size:8px!important}
+}
