@@ -474,7 +474,7 @@ body.modal-open{overflow:hidden;position:fixed;width:100%}
 @media(max-height:520px){#modal.edit-profile-mode .modal-panel{padding-top:12px}.edit-profile-fields h2{margin-bottom:8px!important}.edit-profile-fields label{margin-top:8px!important}.edit-profile-fields textarea{min-height:70px}}
 
 .edit-profile-hint{display:block;margin:6px 0 4px!important;color:#899187;font-size:11px!important;line-height:1.4}
-.edit-profile-fields #edit-website{display:block!important;width:100%!important;height:56px!important;min-height:56px!important;max-height:56px!important;box-sizing:border-box!important;padding:0 14px!important;border:1.5px solid #e5e9e5!important;border-radius:14px!important;background:#fff!important;color:#202326!important;-webkit-text-fill-color:#202326!important;caret-color:#202326!important;font-family:Arial,sans-serif!important;font-size:16px!important;font-weight:400!important;line-height:normal!important;letter-spacing:normal!important;text-align:left!important;vertical-align:middle!important;appearance:none!important;-webkit-appearance:none!important;outline:none!important}
+.edit-profile-fields #edit-website{display:block!important;width:100%!important;height:56px!important;min-height:56px!important;max-height:56px!important;box-sizing:border-box!important;padding:0 14px!important;border:1.5px solid #e5e9e5!important;border-radius:14px!important;background:#fff!important;color:#202326!important;-webkit-text-fill-color:#202326!important;caret-color:#202326!important;font-family:Arial,sans-serif!important;font-size:16px!important;font-weight:400!important;line-height:56px!important;letter-spacing:normal!important;text-align:left!important;vertical-align:middle!important;appearance:none!important;-webkit-appearance:none!important;outline:none!important;touch-action:manipulation!important;-webkit-user-select:text!important;user-select:text!important}
 .edit-profile-fields #edit-website:focus{border-color:#b5d943!important;box-shadow:0 0 0 3px rgba(190,225,75,.16)!important}
 .edit-website-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 4px}
 .edit-website-tools .edit-profile-hint{margin:0!important}
@@ -483,3 +483,8 @@ body.modal-open{overflow:hidden;position:fixed;width:100%}
 .profile-website-link{display:inline-block;max-width:100%;margin:8px 0 2px;color:#287bdc;font-size:13px;font-weight:650;text-decoration:none;overflow-wrap:anywhere}
 .profile-website-link[hidden]{display:none}
 .profile-website-link:before{content:"↗";display:inline-block;margin-right:6px;font-weight:700}
+
+/* Keep edit-profile keyboard closed until the user taps a field */
+#modal.edit-profile-mode .edit-profile-fields #edit-website{font-size:16px!important;line-height:56px!important}
+#modal.edit-profile-mode .edit-profile-fields input,#modal.edit-profile-mode .edit-profile-fields textarea{-webkit-user-select:text!important;user-select:text!important}
+#modal.edit-profile-mode .edit-website-clear{position:relative;z-index:5;min-height:36px;touch-action:manipulation;cursor:pointer}
