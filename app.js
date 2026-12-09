@@ -84,7 +84,7 @@ function startHomeHeadline(){
  const show=()=>{title.classList.remove('hero-headline-enter');void title.offsetWidth;title.textContent=headlines[index];title.classList.add('hero-headline-enter')};
  show();
  if(window.homeHeadlineTimer)clearInterval(window.homeHeadlineTimer);
- window.homeHeadlineTimer=setInterval(()=>{index=(index+1)%headlines.length;if(index===0)headlines[0]=greeting();show()},4200);
+ window.homeHeadlineTimer=setInterval(()=>{index=(index+1)%headlines.length;if(index===0)headlines[0]=greeting();show()},10000);
 }
 
 function avatar(initial,src){return '<span class="avatar">'+(src?'<img src="'+esc(src)+'" alt="">':esc(initial))+'</span>'}
