@@ -150,3 +150,16 @@ body.modal-open{overflow:hidden;overscroll-behavior:none}
 .bottom-nav{z-index:30}
 @media(max-width:380px){.reels-grid{gap:8px}.reel-card{height:clamp(190px,58vw,245px)}.floating-create{margin-top:14px}}
 @media(prefers-reduced-motion:reduce){.page.active{animation:none!important}.story-ring,.story-ring:not(.seen){animation:none!important}}
+
+
+/* Definitive story-line cleanup: no animated streaks or decorative pseudo-elements */
+.stories-section,.stories-rail,.story{position:relative;overflow:hidden}
+.stories-rail{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.story{flex:0 0 68px;width:68px;min-width:68px;max-width:68px;height:auto;padding:0;background:transparent;border:0;box-shadow:none}
+.story::before,.story::after,.story-ring::before,.story-ring::after,.story-face::before,.story-face::after{content:none!important;display:none!important}
+.story-ring,.story-ring:not(.seen),.story-ring.seen{display:block;position:relative;width:62px;height:62px;min-width:62px;max-width:62px;aspect-ratio:1;border-radius:50%;padding:2px;margin:0 auto 7px;background:#d8ff35;box-shadow:none!important;filter:none!important;animation:none!important;transform:none}
+.story-ring.seen{background:#e3e6e8}
+.story-face{position:absolute;inset:2px;width:auto;height:auto;border:2px solid white;border-radius:50%;overflow:hidden;background:#e8e4dc}
+.story-face img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.story-add{position:absolute;z-index:2;right:-1px;bottom:-1px}
+.story-name{display:block;max-width:68px;margin:0 auto;line-height:1.3}
