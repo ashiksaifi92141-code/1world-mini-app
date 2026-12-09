@@ -76,9 +76,7 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 /* Personalized time greeting and rotating 1WORLD brand headlines. */
 function startHomeHeadline(){
  const title=$('#home-hero-title');if(!title)return;
- const telegramUser=tg?.initDataUnsafe?.user;
- const displayName=(telegramUser?.first_name||myName.split(/\s+/)[0]||'there').trim();
- const greeting=()=>{const hour=new Date().getHours();const part=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';return part+', '+displayName+'.'};
+ const greeting=()=>{const hour=new Date().getHours();return hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';};
  const headlines=[greeting(),'Create More','Share Moments','Stay Connected','Explore Freely','Discover Together'];
  let index=0;
  const show=()=>{title.classList.remove('hero-headline-enter');title.textContent=headlines[index];void title.offsetWidth;title.classList.add('hero-headline-enter')};
