@@ -221,7 +221,7 @@ document.addEventListener('click',e=>{
  if(e.target.id==='new-person'){renderNewPeople();return}
 });
 function renderNewPeople(){const el=$('#new-person-list'),input=$('#new-person');if(!el||!input)return;const q=input.value.toLowerCase();el.innerHTML=creators.filter(c=>(c.name+c.user).toLowerCase().includes(q)).map(c=>'<button class="conversation" data-chat="'+esc(c.name)+'">'+avatar(c.initial,photo(c.photo))+'<span class="conversation-copy"><b>'+esc(c.name)+'</b><small>'+esc(c.user)+'</small></span></button>').join('')}
-document.addEventListener('change',e=>{if(e.target.id==='app-language'){appLanguage=e.target.value==='hi'?'hi':'en';saveAppSettings();applyAppLanguage();closeModal();openSettings();toast(appLanguage==='hi'?'भाषा हिन्दी में सेट की गई':'Language set to English')}});
+document.addEventListener('change',e=>{if(e.target.id==='app-language'){appLanguage=e.target.value==='hi'?'hi':'en';saveAppSettings();applyAppLanguage();startHomeHeadline();closeModal();openSettings();toast(appLanguage==='hi'?'भाषा हिन्दी में सेट की गई':'Language set to English')}});
 $('#discover-search').addEventListener('input',renderPeople);$('#message-search').addEventListener('input',renderInbox);document.addEventListener('input',e=>{if(e.target.id==='new-person')renderNewPeople()});
 $('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('open'))closeModal();else navigateBack()}});
