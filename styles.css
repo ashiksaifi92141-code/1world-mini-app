@@ -1144,3 +1144,32 @@ body.modal-open{overscroll-behavior:none}
 #page-home .welcome-row>div:first-child{overflow:visible!important;}
 #page-home .welcome-row .eyebrow{flex:none!important;min-height:16px!important;margin-top:0!important;margin-bottom:12px!important;}
 html.telegram-fullscreen #page-home .welcome-row{margin-top:32px!important;padding-top:0!important;}
+
+
+/* Home stories: full-viewport carousel track with safe inner gutters */
+#page-home .stories-section{
+  margin-left:-20px!important;
+  margin-right:-20px!important;
+  overflow:visible!important;
+}
+#page-home .stories-section>.section-heading{
+  padding-left:20px!important;
+  padding-right:20px!important;
+}
+#page-home .stories-rail{
+  width:100%!important;
+  max-width:100vw!important;
+  box-sizing:border-box!important;
+  margin-left:0!important;
+  padding-left:20px!important;
+  padding-right:20px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+#page-home .stories-rail .story{overflow:visible!important;}
+@media(max-width:380px){
+  #page-home .stories-section{margin-left:-16px!important;margin-right:-16px!important;}
+  #page-home .stories-section>.section-heading{padding-left:16px!important;padding-right:16px!important;}
+  #page-home .stories-rail{padding-left:16px!important;padding-right:16px!important;}
+}
