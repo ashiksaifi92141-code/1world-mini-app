@@ -365,3 +365,31 @@ body.modal-open{overflow:hidden;overscroll-behavior:none}
 .comment-send svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.modal-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.post-action[data-like] svg,.comment-enter,.comment-send{animation:none;transition:none}}
+
+
+/* Feed interaction fix: never replace the feed DOM on a Like tap */
+.post-action[data-like],.post-action[data-comment]{touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center}
+.post-action[data-like] svg{transform-origin:center;transition:transform .2s ease,fill .2s ease,stroke .2s ease}
+.post-action[data-like].liked{color:#f04f69}
+.post-action[data-like].liked svg{fill:#f04f69;stroke:#f04f69}
+.post-action[data-like] svg.heart-pop{animation:heartPopClean .38s cubic-bezier(.2,.8,.25,1)}
+@keyframes heartPopClean{0%{transform:scale(1)}32%{transform:scale(1.35)}62%{transform:scale(.9)}100%{transform:scale(1)}}
+#modal.modal-backdrop{align-items:flex-end}
+#modal .modal-panel{display:flex;flex-direction:column;width:min(520px,100%);height:min(68dvh,620px);max-height:calc(100dvh - env(safe-area-inset-top) - 8px);padding:13px 18px max(12px,env(safe-area-inset-bottom));overflow:hidden;border-radius:22px 22px 0 0}
+#modal-content{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.comments-head{display:flex;align-items:center;justify-content:center;gap:9px;position:relative;flex:0 0 auto;padding:2px 0 14px;border-bottom:1px solid #eff0ed}
+.comments-grip{position:absolute;top:-5px;left:50%;transform:translateX(-50%);width:34px;height:4px;border-radius:4px;background:#d9ddd5}
+.comments-head h2{margin:8px 0 0;font-size:16px}
+.comments-count{margin-top:8px;font-size:10px;color:#92988f}
+.comment-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 2px}
+.comment-row{padding:12px 2px;border-bottom:1px solid #f0f1ed;font-size:12px;line-height:1.45;color:#303630}
+.comment-empty{padding:30px 8px;text-align:center;color:#92988f;font-size:12px}
+.comment-added{animation:commentAdded .22s ease both}
+@keyframes commentAdded{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.comment-composer{display:flex;align-items:flex-end;gap:9px;flex:0 0 auto;padding:11px 0 max(4px,env(safe-area-inset-bottom));border-top:1px solid #eff0ed;background:#fff}
+.comment-composer textarea{flex:1;min-width:0;min-height:42px;max-height:100px;resize:none;border:1px solid #e6e9e2;border-radius:18px;padding:11px 14px;font-size:14px;line-height:1.35;outline:none;background:#f8f9f6}
+.comment-composer textarea:focus{border-color:#c6e45b;box-shadow:0 0 0 3px rgba(216,255,53,.15);background:#fff}
+.comment-send{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:#252a20}
+.comment-send svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.modal-open{overflow:hidden;position:fixed;width:100%}
+@media(prefers-reduced-motion:reduce){.post-action[data-like] svg,.comment-added{animation:none!important;transition:none!important}}
