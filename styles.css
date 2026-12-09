@@ -322,3 +322,20 @@ body.modal-open{overflow:hidden;overscroll-behavior:none}
 .create-nav:before{display:none}
 @media(hover:hover){.nav-item:not(.create-nav):hover:before{opacity:.7;transform:translateY(-2px) scale(1)}}
 @media(prefers-reduced-motion:reduce){.nav-item:before,.nav-item .nav-icon{transition:none}}
+
+
+/* Header profile thumbnail: keep a true square frame and preserve the full image */
+.topbar .mini-avatar{
+  box-sizing:border-box;
+  width:36px;height:36px;min-width:36px;max-width:36px;
+  aspect-ratio:1/1;flex:0 0 36px;
+  display:flex;align-items:center;justify-content:center;
+  padding:2px;overflow:hidden;border-radius:50%;
+  background:#f1f0eb;line-height:0;
+}
+.topbar .mini-avatar img{
+  display:block;width:100%;height:100%;
+  min-width:0;min-height:0;max-width:100%;max-height:100%;
+  object-fit:contain;object-position:center;
+  border-radius:50%;
+}
