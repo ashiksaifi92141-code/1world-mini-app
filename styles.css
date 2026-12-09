@@ -490,3 +490,38 @@ body.modal-open{overflow:hidden;position:fixed;width:100%}
 #modal.edit-profile-mode .edit-profile-fields #edit-website{font-size:16px!important;line-height:normal!important}
 #modal.edit-profile-mode .edit-profile-fields input,#modal.edit-profile-mode .edit-profile-fields textarea{-webkit-user-select:text!important;user-select:text!important}
 #modal.edit-profile-mode .edit-website-clear{position:relative;z-index:5;min-height:36px;touch-action:manipulation;cursor:pointer}
+
+/* Final iPhone fix: native single-line input needs zero vertical padding.
+   Vertical padding was pushing the caret below the text baseline. */
+#modal.edit-profile-mode .edit-profile-fields input#edit-website{
+  box-sizing:border-box!important;
+  display:block!important;
+  width:100%!important;
+  height:56px!important;
+  min-height:56px!important;
+  max-height:56px!important;
+  padding:0 14px!important;
+  margin:0!important;
+  border:1.5px solid #e5e9e5!important;
+  border-radius:14px!important;
+  background:#fff!important;
+  color:#202326!important;
+  -webkit-text-fill-color:#202326!important;
+  caret-color:#202326!important;
+  font:400 16px/normal Arial,sans-serif!important;
+  letter-spacing:normal!important;
+  text-align:left!important;
+  direction:ltr!important;
+  white-space:normal!important;
+  overflow:visible!important;
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  -webkit-user-select:text!important;
+  user-select:text!important;
+  touch-action:manipulation!important;
+}
+#modal.edit-profile-mode .edit-profile-fields input#edit-website:focus{
+  border-color:#b5d943!important;
+  outline:none!important;
+  box-shadow:0 0 0 3px rgba(190,225,75,.16)!important;
+}
