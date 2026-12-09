@@ -1764,3 +1764,44 @@ html[data-theme="dark"] .file-picker-name,html[data-theme="dark"] .file-picker-h
  .profile-avatar img,.cover-decoration{transition:filter .22s ease}
  .profile-avatar:active{transform:scale(.98)}
 }
+
+
+/* Image viewer should wrap its content instead of inheriting tall sheet height */
+#modal:has(.profile-image-viewer).modal-backdrop{
+ align-items:center!important;
+ justify-content:center!important;
+ padding:16px!important;
+}
+#modal:has(.profile-image-viewer) .modal-panel{
+ display:flex!important;
+ flex-direction:column!important;
+ width:min(94vw,760px)!important;
+ height:auto!important;
+ min-height:0!important;
+ max-height:88dvh!important;
+ margin:auto!important;
+ padding:22px 18px max(18px,env(safe-area-inset-bottom))!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ border-radius:22px!important;
+ transform:translateY(12px);
+}
+#modal:has(.profile-image-viewer).open .modal-panel{transform:translateY(0)}
+#modal:has(.profile-image-viewer) .profile-image-viewer{
+ flex:0 0 auto;
+ width:100%;
+ min-height:0;
+}
+#modal:has(.profile-image-viewer) .profile-image-viewer img{
+ width:100%;
+ height:auto!important;
+ max-height:68dvh!important;
+ object-fit:contain!important;
+ object-position:center;
+}
+#modal:has(.profile-image-viewer) .modal-close{
+ position:absolute!important;
+ top:12px!important;
+ right:12px!important;
+ z-index:3;
+}
