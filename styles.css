@@ -1705,3 +1705,62 @@ html[data-theme="dark"] .file-picker-name,html[data-theme="dark"] .file-picker-h
 .profile-cover.has-cover-photo .cover-decoration{
  background-color:#111719;
 }
+
+
+/* Profile cover finish: natural image ratio, softened top edge, no cropped feel */
+.profile-cover{
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ aspect-ratio:3.2 / 1;
+ border-radius:18px 18px 16px 16px!important;
+ background:#111719!important;
+ overflow:hidden;
+ box-shadow:0 8px 24px rgba(0,0,0,.14);
+}
+.cover-decoration{
+ background-size:contain!important;
+ background-repeat:no-repeat!important;
+ background-position:center center!important;
+ border-radius:inherit;
+}
+.profile-cover.has-cover-photo .cover-decoration{
+ background-color:#111719;
+}
+.profile-image-viewer{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:14px;
+ width:100%;
+}
+.profile-image-viewer h2{align-self:flex-start;margin:0 42px 2px 0}
+.profile-image-viewer img{
+ display:block;
+ width:100%;
+ max-width:100%;
+ max-height:78dvh;
+ height:auto;
+ object-fit:contain;
+ object-position:center;
+ border-radius:16px;
+ background:#0b1011;
+}
+#modal:has(.profile-image-viewer) .modal-panel{
+ width:min(94vw,760px);
+ max-height:90dvh;
+ overflow-y:auto;
+ background:#111719;
+ color:#f2f4f3;
+ border:1px solid #30393b;
+}
+#modal:has(.profile-image-viewer) .modal-close{
+ background:#273033;
+ color:#f2f4f3;
+}
+.profile-avatar{cursor:zoom-in}
+.profile-cover{cursor:zoom-in}
+@media(prefers-reduced-motion:no-preference){
+ .profile-avatar img,.cover-decoration{transition:filter .22s ease}
+ .profile-avatar:active{transform:scale(.98)}
+}
