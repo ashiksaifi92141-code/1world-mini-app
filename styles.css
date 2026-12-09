@@ -9,3 +9,23 @@
 .request-actions button+button{background:#f1f2f1;color:#6d7378;padding:7px 10px}
 #story-preview-wrap,#avatar-preview-wrap{margin-top:10px}
 #story-preview-wrap img,#story-preview-wrap video,#avatar-preview-wrap img{display:block;max-width:100%;max-height:190px;object-fit:contain;border-radius:10px}
+
+
+/* Post composer: clear media selection and a prominent publish action */
+.post-composer{display:flex;flex-direction:column;gap:2px}
+.post-composer h2{font-size:21px!important;margin-bottom:4px!important}
+.post-composer>p:first-of-type{font-size:13px;line-height:1.5;margin:0 0 12px}
+.post-composer label:not(.post-file-label){font-size:12px;margin:12px 0 7px}
+.post-composer #post-caption{min-height:104px;font-size:14px;line-height:1.45;padding:13px 14px;border-radius:13px;background:#fbfcf9}
+.post-file-input{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.post-file-label{display:flex!important;align-items:center;gap:12px;min-height:66px;margin:8px 0 0!important;padding:12px 14px;border:1.5px dashed #cbd4bf;border-radius:14px;background:#f8faF3;cursor:pointer}
+.post-file-plus{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#eaffad;color:#263019;font-size:25px;font-weight:500}
+.post-file-label>span:last-child{display:flex;flex-direction:column;gap:3px}
+.post-file-label b{font-size:13px;color:#252b24}
+.post-file-label small{font-size:11px;font-weight:500;color:#8a9185}
+#media-preview-wrap:empty{display:none}
+#media-preview-wrap .media-preview{max-height:250px;margin-top:12px;border-radius:14px}
+.post-publish-button{min-height:50px;margin-top:18px!important;border-radius:14px!important;background:var(--lime)!important;color:#20251b!important;font-size:15px!important;font-weight:800!important;letter-spacing:.1px;box-shadow:0 5px 14px rgba(130,158,42,.18);transition:transform .18s ease,opacity .18s ease}
+.post-publish-button:active{transform:scale(.985)}
+.post-publish-button:disabled{opacity:.65;cursor:wait}
+.post-publish-note{margin:9px 0 0!important;text-align:center;font-size:10px!important;color:#9ba194!important}
