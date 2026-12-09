@@ -26,9 +26,17 @@ document.addEventListener('click',e=>{
  else if(control.matches('[data-like],[data-save],[data-follow],[data-story],.round-create,.nav-plus,.lime-button,.modal-primary'))haptic('light');
  else haptic('selection');
 },true);
-function go(tab){const p=$('#page-'+tab);if(!p)return;activeTab=tab;$$('.page').forEach(x=>x.classList.toggle('active',x===p));$$('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));window.scrollTo({top:0,behavior:'smooth'});haptic()}
-function openModal(content){$('#modal-content').innerHTML=content;$('#modal').classList.add('open');$('#modal').setAttribute('aria-hidden','false');setTimeout(()=>$('#modal-content input,#modal-content textarea')?.focus(),100)}
-function closeModal(){$('#modal').classList.remove('open');$('#modal').setAttribute('aria-hidden','true');$('#modal-content').innerHTML='';if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null}}
+function go(tab){
+ const p=$('#page-'+tab);if(!p)return;
+ activeTab=tab;
+ $('.page').forEach(x=>{if(x!==p)x.classList.remove('active')});
+ p.classList.remove('active');void p.offsetWidth;p.classList.add('active');
+ $('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
+ window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ haptic('medium');
+}
+function openModal(content){$('#modal-content').innerHTML=content;$('#modal').classList.add('open');$('#modal').setAttribute('aria-hidden','false');document.body.classList.add('modal-open');$('#modal-panel')?.scrollTo?.(0,0);requestAnimationFrame(()=>$('#modal-content input,#modal-content textarea')?.focus())}
+function closeModal(){$('#modal').classList.remove('open');$('#modal').setAttribute('aria-hidden','true');document.body.classList.remove('modal-open');$('#modal-content').innerHTML='';if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null}}
 function renderStories(){$('#stories').innerHTML='<button class="story" data-story="0"><span class="story-ring '+(myStory?'':'seen')+'"><span class="story-face">'+(myStory&&myStory.image?'<img src="'+esc(myStory.image)+'" alt="">':avatarUrl?'<img src="'+esc(avatarUrl)+'" alt="">':esc(myName[0]||'A'))+'</span><i class="story-add">+</i></span><span class="story-name">Your story</span></button>'+creators.map((c,i)=>'<button class="story" data-story="'+(i+1)+'"><span class="story-ring"><span class="story-face"><img src="'+photo(c.photo)+'" alt=""></span></span><span class="story-name">'+esc(c.name.split(' ')[0])+'</span></button>').join('')}
 function icon(name){const paths={heart:'<path d="M20.8 8.7c0 5.2-8.8 10-8.8 10s-8.8-4.8-8.8-10A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/>',comment:'<path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.8 8.8 0 0 1-4-.9L4 20l1.2-3.5A7.2 7.2 0 0 1 4 12c0-4.1 3.6-7.5 8-7.5s8 3.1 8 7Z"/>',send:'<path d="m21 3-7.5 18-3.2-7.3L3 10.5 21 3Z"/><path d="m10.3 13.7 4.2-4.2"/>',save:'<path d="M6 4h12v17l-6-4-6 4z"/>'};return '<svg viewBox="0 0 24 24">'+paths[name]+'</svg>'}
 function renderFeed(){const all=[...myPosts,...posts];const list=feedMode==='following'?all.filter(p=>p.user==='@'+myHandle||following.has(p.user)):all;$('#feed').innerHTML=list.length?list.map(p=>'<article class="post-card" data-post="'+p.id+'"><div class="post-head">'+avatar(p.initial,p.photo)+'<div class="post-author"><strong>'+esc(p.name)+' <span class="verified">✓</span></strong><small>'+esc(p.place||'1WORLD')+' · '+esc(p.time)+'</small></div><button class="more-button" data-post-menu="'+p.id+'" aria-label="Post options">···</button></div><p class="post-copy">'+esc(p.text)+'</p>'+(p.image?'<img class="post-media" src="'+esc(p.image)+'" alt="Post by '+esc(p.name)+'" loading="lazy">':'<div class="post-art"><span>'+esc(p.art||'A MOMENT TO REMEMBER')+'</span></div>')+'<div class="post-actions"><button class="post-action '+(p.liked?'liked':'')+'" data-like="'+p.id+'" aria-label="Like">'+icon('heart')+'<span>'+(p.likes+(p.liked?1:0))+'</span></button><button class="post-action" data-comment="'+p.id+'" aria-label="Comment">'+icon('comment')+'<span>'+p.comments.length+'</span></button><button class="post-action" data-share="'+p.id+'" aria-label="Share">'+icon('send')+'</button><button class="post-action post-save '+(p.saved?'saved':'')+'" data-save="'+p.id+'" aria-label="Save">'+icon('save')+'</button></div><div class="post-meta"><b>'+(p.likes+(p.liked?1:0))+' likes</b> · '+p.comments.length+' comments</div></article>').join(''):'<div class="empty-state">Your Following feed is ready. Follow creators in Discover to see their posts here.</div>'}
@@ -79,7 +87,11 @@ document.addEventListener('click',e=>{
 function renderNewPeople(){const el=$('#new-person-list'),input=$('#new-person');if(!el||!input)return;const q=input.value.toLowerCase();el.innerHTML=creators.filter(c=>(c.name+c.user).toLowerCase().includes(q)).map(c=>'<button class="conversation" data-chat="'+esc(c.name)+'">'+avatar(c.initial,photo(c.photo))+'<span class="conversation-copy"><b>'+esc(c.name)+'</b><small>'+esc(c.user)+'</small></span></button>').join('')}
 $('#discover-search').addEventListener('input',renderPeople);$('#message-search').addEventListener('input',renderInbox);document.addEventListener('input',e=>{if(e.target.id==='new-person')renderNewPeople()});
 $('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeModal()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('open'))closeModal()});
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 document.addEventListener('dblclick',e=>{const card=e.target.closest('[data-post]');if(!card||e.target.closest('button,img'))return;const id=+card.dataset.post,p=posts.find(x=>x.id===id)||myPosts.find(x=>x.id===id);if(p){p.liked=true;renderFeed();haptic()}});
 renderAll();
 })();
