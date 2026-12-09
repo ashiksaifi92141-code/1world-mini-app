@@ -1128,37 +1128,7 @@ body.modal-open{overscroll-behavior:none}
 
 
 
-/* Animated personalized home greeting and 1WORLD tagline rotator */
-#home-hero-title{display:block;box-sizing:border-box;height:59.4px;min-height:59.4px;max-height:59.4px;overflow:visible;line-height:1.1;font-size:27px;transform-origin:left center}#home-hero-title.hero-headline-two-lines{font-size:24px;line-height:1.1}
+/* Home headline transition only; typography and spacing use the original layout styles */
 #home-hero-title.hero-headline-enter{animation:homeHeadlineIn .52s cubic-bezier(.2,.75,.25,1) both}
 @keyframes homeHeadlineIn{from{opacity:0;transform:translate3d(0,13px,0);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){#home-hero-title.hero-headline-enter{animation:none!important}}
-
-
-/* Home subtitle spacing for wrapped animated headlines */
-#page-home .welcome-row .muted{margin-top:17px!important}
-
-
-/* Keep subtitle close to actual headline; reserve remaining hero height below it */
-#page-home .welcome-row>div:first-child{min-height:112px!important;display:block}
-#home-hero-title{height:auto!important;min-height:0!important;max-height:none!important}
-#home-hero-title.hero-headline-two-lines{font-size:24px!important;line-height:1.1!important}
-#home-hero-title:not(.hero-headline-two-lines){font-size:27px!important;line-height:1.1!important}
-
-
-/* Final home hero alignment without the subtitle */
-#page-home .welcome-row{align-items:flex-start!important}
-#page-home .welcome-row>div:first-child{min-height:84px!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important}
-#page-home .welcome-row .eyebrow{margin-bottom:8px!important}
-#home-hero-title{height:auto!important;min-height:0!important;max-height:none!important;margin:0!important}
-#home-hero-title.hero-headline-two-lines{font-size:24px!important;line-height:1.1!important}
-#home-hero-title:not(.hero-headline-two-lines){font-size:27px!important;line-height:1.1!important}
-
-
-/* Home hero final spacing and restored headline scale */
-#page-home .welcome-row{padding-top:18px!important;align-items:flex-start!important}
-#page-home .welcome-row>div:first-child{min-height:112px!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important}
-#page-home .welcome-row .eyebrow{margin:0 0 10px!important}
-#home-hero-title{height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;line-height:1.12!important;letter-spacing:-1.35px!important}
-#home-hero-title:not(.hero-headline-two-lines){font-size:clamp(30px,7.5vw,34px)!important}
-#home-hero-title.hero-headline-two-lines{font-size:clamp(26px,6.4vw,29px)!important;line-height:1.12!important}
