@@ -474,7 +474,12 @@ body.modal-open{overflow:hidden;position:fixed;width:100%}
 @media(max-height:520px){#modal.edit-profile-mode .modal-panel{padding-top:12px}.edit-profile-fields h2{margin-bottom:8px!important}.edit-profile-fields label{margin-top:8px!important}.edit-profile-fields textarea{min-height:70px}}
 
 .edit-profile-hint{display:block;margin:6px 0 4px!important;color:#899187;font-size:11px!important;line-height:1.4}
-.edit-profile-fields #edit-website{color:#202326!important;-webkit-text-fill-color:#202326!important;caret-color:#202326!important}
+.edit-profile-fields #edit-website{display:block!important;width:100%!important;height:56px!important;min-height:56px!important;max-height:56px!important;box-sizing:border-box!important;padding:0 14px!important;border:1.5px solid #e5e9e5!important;border-radius:14px!important;background:#fff!important;color:#202326!important;-webkit-text-fill-color:#202326!important;caret-color:#202326!important;font-family:Arial,sans-serif!important;font-size:16px!important;font-weight:400!important;line-height:normal!important;letter-spacing:normal!important;text-align:left!important;vertical-align:middle!important;appearance:none!important;-webkit-appearance:none!important;outline:none!important}
+.edit-profile-fields #edit-website:focus{border-color:#b5d943!important;box-shadow:0 0 0 3px rgba(190,225,75,.16)!important}
+.edit-website-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 4px}
+.edit-website-tools .edit-profile-hint{margin:0!important}
+.edit-website-clear{flex:0 0 auto;border:0;border-radius:9px;background:#f1f3ee;color:#5c6655;padding:7px 11px;font:600 12px Arial,sans-serif}
+.edit-website-clear:active{background:#e6ebdc;transform:scale(.97)}
 .profile-website-link{display:inline-block;max-width:100%;margin:8px 0 2px;color:#287bdc;font-size:13px;font-weight:650;text-decoration:none;overflow-wrap:anywhere}
 .profile-website-link[hidden]{display:none}
 .profile-website-link:before{content:"↗";display:inline-block;margin-right:6px;font-weight:700}
