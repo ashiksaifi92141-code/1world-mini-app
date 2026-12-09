@@ -110,8 +110,7 @@ const uiPhrases={
 'Notifications':['Notifications','नोटिफ़िकेशन','اطلاعات','الإشعارات','নোটিফিকেশন','Notificaciones','Notifications','Notificações','Notifikasi','Bildirimler'],
 'Help & support':['Help & support','मदद और सपोर्ट','مدد اور معاونت','المساعدة والدعم','সহায়তা ও সমর্থন','Ayuda y soporte','Aide et assistance','Ajuda e suporte','Bantuan & dukungan','Yardım ve destek'],
 'Your story':['Your story','आपकी स्टोरी','آپ کی اسٹوری','قصتك','আপনার স্টোরি','Tu historia','Votre story','Seu story','Cerita Anda','Hikâyen'],
-'No conversations found.':['No conversations found.','कोई बातचीत नहीं मिली।','کوئی گفتگو نہیں ملی۔','لم يتم العثور على محادثات.','কোনো কথোপকথন পাওয়া যায়নি।','No se encontraron conversaciones.','Aucune conversation trouvée.','Nenhuma conversa encontrada.','Tidak ada percakapan.','Konuşma bulunamadı.']
-
+'No conversations found.':['No conversations found.','कोई बातचीत नहीं मिली।','کوئی گفتگو نہیں ملی۔','لم يتم العثور على محادثات.','কোনো কথোপকথন পাওয়া যায়নি।','No se encontraron conversaciones.','Aucune conversation trouvée.','Nenhuma conversa encontrada.','Tidak ada percakapan.','Konuşma bulunamadı.'],
 'PERSONAL SPACE':['PERSONAL SPACE','आपकी निजी जगह','ذاتی جگہ','مساحتك الشخصية','ব্যক্তিগত পরিসর','ESPACIO PERSONAL','ESPACE PERSONNEL','ESPAÇO PESSOAL','RUANG PRIBADI','KİŞİSEL ALAN'],
 'Make 1WORLD feel right for you.':['Make 1WORLD feel right for you.','1WORLD को अपनी पसंद के अनुसार बनाएं।','1WORLD کو اپنی پسند کے مطابق بنائیں۔','اجعل 1WORLD مناسبًا لك.','1WORLD-কে নিজের মতো সাজান।','Personaliza 1WORLD a tu gusto.','Adaptez 1WORLD à vos préférences.','Deixe o 1WORLD do seu jeito.','Atur 1WORLD sesuai keinginan Anda.','1WORLD’ü kendine göre düzenle.'],
 'Preferences':['Preferences','प्राथमिकताएँ','ترجیحات','التفضيلات','পছন্দসমূহ','Preferencias','Préférences','Preferências','Preferensi','Tercihler'],
