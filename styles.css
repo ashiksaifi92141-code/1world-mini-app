@@ -916,3 +916,26 @@ body.modal-open{overscroll-behavior:none}
 .reel-creator-main>p{margin:0!important;color:#92999a;font-size:13px!important}
 .reel-creator-bio{margin:16px 0 4px;color:#596064;font-size:14px;line-height:1.5}
 @media(max-width:380px){#modal.reels-viewer-mode .reel-viewer-actions{right:max(8px,env(safe-area-inset-right))!important;gap:18px!important;width:46px!important}#modal.reels-viewer-mode .reel-action{width:46px!important;min-width:46px!important}#modal.reels-viewer-mode .reel-viewer-caption{left:max(13px,env(safe-area-inset-left))!important;right:calc(67px + env(safe-area-inset-right))!important}#modal.reels-viewer-mode .reel-caption-text{font-size:15px!important}}
+
+
+/* Reel comments overlay must sit above every viewer control/caption.
+   Hide the underlying Reel chrome while the comments sheet is active. */
+#modal.reels-viewer-mode .reel-viewer.has-reel-comments .reel-comments-overlay{
+  z-index:100!important;
+  isolation:isolate!important;
+}
+#modal.reels-viewer-mode .reel-viewer.has-reel-comments .reel-viewer-actions,
+#modal.reels-viewer-mode .reel-viewer.has-reel-comments .reel-viewer-caption,
+#modal.reels-viewer-mode .reel-viewer.has-reel-comments .reel-play-indicator{
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+#modal.reels-viewer-mode .reel-viewer.has-reel-comments .reel-comments-sheet{
+  z-index:1!important;
+  background:#fff!important;
+  color:#171a18!important;
+}
+#modal.reels-viewer-mode .reel-viewer.has-reel-comments .reel-comments-scrim{
+  z-index:0!important;
+}
