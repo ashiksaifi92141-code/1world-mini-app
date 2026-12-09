@@ -1654,3 +1654,34 @@ html[data-theme="dark"] #modal .ig-comment-send{
 html[data-theme="dark"] #modal .ig-comment-row{
   border-bottom-color:#30393b!important;
 }
+
+
+/* Unified animated file picker for every upload surface */
+.file-picker{position:relative;display:block;width:100%;margin:10px 0 18px;animation:filePickerEnter .38s cubic-bezier(.2,.75,.25,1) both}
+.file-picker-control{position:relative;display:flex;align-items:center;gap:13px;min-height:76px;padding:13px 14px;border:1px solid var(--line,#dfe5df);border-radius:17px;background:var(--surface-soft,#f5f7f3);color:var(--ink,#202620);overflow:hidden;transition:border-color .22s ease,background .22s ease,box-shadow .22s ease,transform .22s ease}
+.file-picker-control:before{content:"";position:absolute;inset:0;transform:translateX(-120%);background:linear-gradient(105deg,transparent 25%,rgba(190,230,55,.13) 50%,transparent 75%);pointer-events:none}
+.file-picker:focus-within .file-picker-control{border-color:var(--lime,#c6f522);box-shadow:0 0 0 3px rgba(198,245,34,.13);transform:translateY(-1px)}
+.file-picker:focus-within .file-picker-control:before{animation:filePickerShimmer .8s ease}
+.file-picker-icon{width:43px;height:43px;flex:0 0 43px;border-radius:13px;display:grid;place-items:center;background:rgba(190,220,60,.14);color:var(--accent-strong,#718b1e);transition:transform .25s ease,background .25s ease}
+.file-picker-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.file-picker-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.file-picker-copy strong{font-size:14px;font-weight:750;line-height:1.2}
+.file-picker-name{font-size:12px;color:var(--muted,#858d84);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-picker-browse{flex:0 0 auto;padding:9px 12px;border-radius:11px;background:var(--lime,#c6f522);color:#20251b;font-size:12px;font-weight:800;transition:transform .2s ease,filter .2s ease}
+.file-picker input[type=file]{position:absolute;inset:0;width:100%;height:76px;opacity:0;cursor:pointer;z-index:2;font-size:0}
+.file-picker input[type=file]::-webkit-file-upload-button{cursor:pointer}
+.file-picker:active .file-picker-browse{transform:scale(.95)}
+.file-picker:active .file-picker-icon{transform:scale(.92) rotate(-5deg)}
+.file-picker.has-file .file-picker-icon{background:var(--lime,#c6f522);color:#20251b}
+.file-picker.has-file .file-picker-icon svg{animation:filePickerCheck .32s ease}
+.file-picker.file-picked .file-picker-control{animation:filePickerSelected .42s ease}
+.file-picker-hint{margin:7px 2px 0;color:var(--muted,#858d84);font-size:11px;line-height:1.4}
+html[data-theme="dark"] .file-picker-control{background:#202729;border-color:#3a4547;color:#f2f4f3}
+html[data-theme="dark"] .file-picker-icon{background:rgba(216,255,53,.12);color:#d8ff35}
+html[data-theme="dark"] .file-picker-browse{background:var(--lime);color:#20251b}
+html[data-theme="dark"] .file-picker-name,html[data-theme="dark"] .file-picker-hint{color:#9ba5a6}
+@keyframes filePickerEnter{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes filePickerShimmer{to{transform:translateX(120%)}}
+@keyframes filePickerSelected{0%{transform:scale(1)}45%{transform:scale(1.012)}100%{transform:scale(1)}}
+@keyframes filePickerCheck{0%{transform:scale(.75) rotate(-12deg)}70%{transform:scale(1.12) rotate(4deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.file-picker,.file-picker-control,.file-picker-icon,.file-picker-browse{animation:none!important;transition:none!important}.file-picker:focus-within .file-picker-control:before{animation:none!important}}
