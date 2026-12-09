@@ -2165,3 +2165,28 @@ html[data-theme="dark"] #page-profile .empty-state{background:rgba(255,255,255,.
   border-radius:0;
   box-sizing:border-box;
 }
+
+
+/* v80 — clean rectangular Reels feed cards, matching profile grid */
+#page-reels .reels-grid,
+#page-reels #reels-feed,
+#page-reels .reel-feed{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+#page-reels .reel-card{
+  height:auto;
+  aspect-ratio:3/4;
+  min-width:0;
+  border-radius:2px!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:hidden;
+}
+#page-reels .reel-card img,
+#page-reels .reel-card video{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+#page-reels .reel-card .reel-video-indicator{display:none!important}
