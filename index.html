@@ -1,97 +1,86 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#080d18">
-<title>1WORLD</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800&family=Plus+Jakarta+Sans:wght@500;600;650;700;750;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="redesign.css?v=20261209">
-<link rel="stylesheet" href="live-experience.css?v=20261209-1">
-<link rel="stylesheet" href="alignment-fix.css?v=20261208-1">
-<link rel="stylesheet" href="layout-final.css?v=20261209-7">
-<link rel="stylesheet" href="nav-icons.css?v=20261209-3">
-<link rel="stylesheet" href="nav-glass.css?v=20261209-17">
-<link rel="stylesheet" href="home-premium.css?v=20261209-5">
-<link rel="stylesheet" href="live-nav-animation.css?v=20261209-3">
-<link rel="stylesheet" href="nav-unified.css?v=20261209-1">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="profile-media.css?v=20261209-17">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="1WORLD — your people, your moments, your world.">
+  <title>1WORLD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=1">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
-<div class="ambient a"></div>
-<header class="topbar glass"><a class="brand"><b>1</b>WORLD</a><div><button id="searchShortcut" aria-label="Search">⌕</button><button id="notificationsBtn" aria-label="Notifications">♧</button><button id="topProfile" aria-label="Profile settings" title="Profile settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2v2M12 18.8v2M3.2 12h2m13.6 0h2M5.8 5.8l1.4 1.4m9.6 9.6 1.4 1.4m0-12.4-1.4 1.4m-9.6 9.6-1.4 1.4"/><circle cx="12" cy="12" r="6.3"/><circle cx="12" cy="12" r="2.2"/></svg></button></div></header>
-<div class="layout-shell"><aside class="desktop-sidebar" aria-label="Explore navigation">
-<div class="side-brand">YOUR SPACE</div>
-<button class="side-link active" data-tab="home"><b>⌂</b> Home</button>
-<button class="side-link" data-tab="discover"><b>⌕</b> Discover</button>
-<button class="side-link" data-tab="live"><b>◉</b> Live rooms</button>
-<button class="side-link" data-tab="inbox"><b>▤</b> Messages</button>
-<button class="side-link" data-tab="profile"><b>◉</b> My profile</button>
-<div class="side-divider"></div><div class="side-brand">YOUR COMMUNITY</div>
-<button class="side-link" data-goto="discover"><b>♧</b> Following</button>
-<button class="side-link" data-goto="discover"><b>✦</b> Trending topics</button>
-<button class="side-link" data-goto="live"><b>◷</b> Live now</button>
-<div class="side-live"><i></i> Live community · Safe space</div>
-</aside>
-<main class="app-shell">
-<section class="page active" id="page-home">
-<header class="heading"><div><small>WELCOME TO 1WORLD</small><h1>Explore your world<span>.</span></h1><p>Creators, conversations and communities—all in one place.</p></div><button class="round" id="newPostShortcut" aria-label="Create post">＋</button></header>
-<div class="section-head"><h2>Stories</h2><button data-goto="discover">View all ↗</button></div><div class="stories" id="stories"></div>
-<div class="composer glass"><div class="composer-row"><i class="avatar">A</i><button id="openComposer">Share something with the community…</button></div><div class="composer-tools"><button data-compose>▧ Photo</button><button data-compose>▷ Reel</button><button data-compose>☼ Update</button></div></div>
-<div class="section-head"><h2>Recommended for you</h2><small>Picked for your interests</small></div><div id="feed" class="feed"></div>
-</section>
-<section class="page" id="page-discover">
-<header class="heading"><div><small>FIND YOUR NEXT FAVOURITE</small><h1>Discover<span>.</span></h1><p>Explore creators, interests and new communities.</p></div></header>
-<label class="search glass">⌕ <input id="discoverSearch" placeholder="Search creators, topics or interests"></label>
-<div class="section-head"><h2>Popular topics</h2><small>Explore what's moving</small></div><div id="trends" class="trends"></div>
-<div class="section-head"><h2>Creators you may like</h2><button data-goto="profile">See all ↗</button></div><div id="creators" class="creators"></div>
-<div class="section-head"><h2>Explore by interest</h2></div><div id="exploreGrid" class="explore"></div>
-</section>
-<section class="page" id="page-live">
-<header class="heading"><div><small>HAPPENING RIGHT NOW</small><h1>Live<span>.</span></h1><p>Join real-time conversations and meet your community.</p></div></header>
-<div class="live-hero"><div class="orbit"></div><small>● 1WORLD LIVE</small><div class="live-icon">◉</div><h2>Your community.<br>Your moment.</h2><p>Host a conversation, invite a co-host and connect with people around the world.</p><button class="gradient" id="startLive">＋ Start a live room</button></div>
-<div class="section-head"><h2>Live directory</h2><small>Public rooms</small></div><div id="liveRooms"></div><div class="note glass">Live broadcasts become available after secure streaming services are configured.</div>
-</section>
-<section class="page" id="page-inbox">
-<header class="heading"><div><small>STAY CONNECTED</small><h1>Messages<span>.</span></h1><p>Your conversations, all in one place.</p></div><button class="round" id="newMessage" aria-label="New message">＋</button></header>
-<div class="inbox-tabs"><button class="selected">Messages</button><button>Requests</button><button>Groups</button></div><label class="search glass">⌕ <input id="messageSearch" placeholder="Search conversations"></label><div id="conversations"></div>
-</section>
-<section class="page" id="page-profile">
-<div class="profile-hero">
-<div class="profile-cover" id="profileCover" aria-hidden="true"></div>
-<input id="coverImageInput" type="file" accept="image/*" hidden>
+  <div class="app" id="app">
+    <header class="topbar">
+      <a class="wordmark" href="#" aria-label="1WORLD home" data-tab="home"><span>1</span>WORLD</a>
+      <div class="top-actions">
+        <button class="icon-btn" data-action="search" aria-label="Search">SEARCH</button>
+        <button class="icon-btn" data-action="notifications" aria-label="Notifications">BELL</button>
+        <button class="profile-mini" data-tab="profile" aria-label="Open profile">A</button>
+      </div>
+    </header>
 
-<div class="profile-identity"><h1 id="profileName">Ashiqq Khan <sup>✓</sup></h1><p id="profileHandle">@ashiqq</p><p id="profileBio">Creating my own little universe. ✦</p><small id="profileExternal">⌖ India　 ↗ 1world.me/ashiqq</small></div>
-<div class="stats"><div><b id="postCount">3</b><small>Posts</small></div><div><b>1.2k</b><small>Followers</small></div><div><b>384</b><small>Following</small></div></div>
-<button class="profile-follow-button" id="profileFollowButton" type="button" data-profile-follow>Follow</button>
-</div>
+    <main class="main">
+      <section class="page active" id="page-home" aria-labelledby="home-title">
+        <div class="page-heading"><div><p class="eyebrow">YOUR DAILY SPACE</p><h1 id="home-title">Good to see you.</h1><p class="subheading">Catch up with your world.</p></div><button class="primary-icon" data-action="compose" aria-label="Create a post">＋</button></div>
+        <div class="stories-wrap"><div class="section-title"><h2>Stories</h2><button class="text-action" data-action="all-stories">See all</button></div><div class="stories" id="stories"></div></div>
+        <button class="composer" data-action="compose"><span class="avatar avatar-you">A</span><span>Share a moment with your world…</span><b>＋</b></button>
+        <div class="section-title feed-title"><h2>For you</h2><button class="filter-button" data-action="feed-filter">Following⌄</button></div>
+        <div id="feed" class="feed"></div>
+      </section>
 
-<div class="section-head"><h2>Your posts</h2><small>Posts　 Reels　 Saved</small></div><div class="profile-grid" id="profileGrid"></div>
-<div class="note glass"><small>CREATOR STUDIO</small><h3>Build your community</h3><p>Insights, subscriptions and creator tools.</p><button id="creatorStudio">Open studio ↗</button></div>
-</section>
-</main>
-<aside class="right-rail" aria-label="Community suggestions">
-<div class="rail-block"><h3>People to discover</h3>
-<div class="rail-person"><div class="face">M</div><div><b>Maya Kapoor</b><small>Design · Lifestyle</small></div><button data-follow="@mayak">Follow</button></div>
-<div class="rail-person"><div class="face">N</div><div><b>Noor Ali</b><small>Travel · Photography</small></div><button data-follow="@noor.a">Follow</button></div>
-<div class="rail-person"><div class="face">L</div><div><b>Leo Martin</b><small>Music · Culture</small></div><button data-follow="@leom">Follow</button></div>
-</div>
-<div class="rail-block"><h3>Community guidelines</h3><p style="font-size:11px;line-height:1.65;color:#a1a5b1;margin:0">A respectful, creative and adult-content-free space. Be kind, stay safe and report harmful content.</p></div>
-</aside>
-<nav class="bottom-nav glass" aria-label="Main navigation">
-<button class="nav-item active" data-tab="home"><b class="nav-icon3d home-3d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.7 12 3l9 7.7v9.1a1.2 1.2 0 0 1-1.2 1.2h-5.1v-6.1H9.3V21H4.2A1.2 1.2 0 0 1 3 19.8z"/></svg></b><small>Home</small></button>
-<button class="nav-item" data-tab="discover"><b>⌕</b><small>Discover</small></button>
-<button class="nav-item live-nav" data-tab="live" aria-label="Live"><b aria-hidden="true"><svg viewBox="0 0 64 64" role="img"><defs><linearGradient id="worldLiveGradient" x1="8%" y1="5%" x2="92%" y2="95%"><stop offset="0%" stop-color="#ff9a18"/><stop offset="48%" stop-color="#ff3c35"/><stop offset="100%" stop-color="#f0008b"/></linearGradient></defs><g fill="none" stroke="url(#worldLiveGradient)" stroke-linecap="round" stroke-linejoin="round"><path d="M27 11C16.5 13.1 9 22.1 9 32.8c0 12.7 10.3 23 23 23 4.1 0 7.9-1.1 11.2-3" stroke-width="9.5"/><path d="M39 7.8c2.8.1 5.5.7 8 1.8" stroke-width="8.5"/><path d="M54.2 27.2c-.3 2.7-1.1 5.2-2.3 7.4" stroke-width="8.5"/></g></svg></b><small>Live</small></button>
-<button class="nav-item" data-tab="inbox"><b class="nav-icon3d inbox-3d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v10a2.5 2.5 0 0 1-2.5 2.5H13l-4.5 3v-3H6.5A2.5 2.5 0 0 1 4 15.5z"/><path class="icon-cut" d="M7.5 8.5h9M7.5 12h6"/></svg></b><small>Inbox</small></button>
-<button class="nav-item" data-tab="profile"><b class="nav-icon3d profile-3d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2Zm0 2c-4.2 0-7.5 2.2-7.5 5v1.5h15V19c0-2.8-3.3-5-7.5-5Z"/></svg></b><small>Profile</small></button>
-</nav>
-<div id="toast" class="toast" role="status" aria-live="polite"></div><div class="modal-backdrop" id="modalBackdrop"><section class="modal glass" role="dialog" aria-modal="true"><div class="handle"></div><div id="modalContent"></div></section></div>
-<script src="config.js"></script><script src="app.js?v=20261209-8"></script>
-<script src="live-experience.js?v=20261209-1"></script>
-<script src="profile-media.js?v=20261209-31"></script>
-</body></html>
+      <section class="page" id="page-discover" aria-labelledby="discover-title">
+        <div class="page-heading"><div><p class="eyebrow">FIND YOUR PEOPLE</p><h1 id="discover-title">Discover</h1><p class="subheading">Fresh ideas, creators and communities.</p></div></div>
+        <label class="searchbox"><span class="search-symbol">⌕</span><input id="discover-search" type="search" placeholder="Search people, posts and topics" autocomplete="off"><button data-action="clear-search" aria-label="Clear search">×</button></label>
+        <div class="section-title"><h2>Trending topics</h2><button class="text-action" data-action="all-trends">View all</button></div>
+        <div class="topic-list" id="topics"></div>
+        <div class="section-title section-gap"><h2>People to follow</h2><button class="text-action" data-action="refresh-people">Refresh</button></div>
+        <div class="people-list" id="people"></div>
+      </section>
+
+      <section class="page" id="page-reels" aria-labelledby="reels-title">
+        <div class="page-heading"><div><p class="eyebrow">SHORT FORM VIDEO</p><h1 id="reels-title">Reels</h1><p class="subheading">A little inspiration, one swipe away.</p></div></div>
+        <div class="reels-placeholder"><div class="reel-art"><span>1</span></div><h2>Your next favourite video is waiting.</h2><p>Reels uploaded by creators will appear here.</p><button class="button-primary" data-action="compose-reel">Create a reel</button></div>
+      </section>
+
+      <section class="page" id="page-live" aria-labelledby="live-title">
+        <div class="page-heading"><div><p class="eyebrow">HAPPENING TOGETHER</p><h1 id="live-title">Live</h1><p class="subheading">Join conversations happening now.</p></div></div>
+        <div class="live-card"><div class="live-symbol"><span></span><span></span><span></span></div><p class="eyebrow">1WORLD LIVE</p><h2>Make it a moment.</h2><p>Start a conversation and bring your community together.</p><button class="button-primary" data-action="start-live">＋ Start a live</button></div>
+        <div class="section-title section-gap"><h2>Live rooms</h2><span class="muted-label">Explore</span></div><div id="live-list" class="empty-state">No one is live right now. Check back soon.</div>
+      </section>
+
+      <section class="page" id="page-inbox" aria-labelledby="inbox-title">
+        <div class="page-heading"><div><p class="eyebrow">YOUR CONVERSATIONS</p><h1 id="inbox-title">Inbox</h1><p class="subheading">Good conversations start here.</p></div><button class="primary-icon" data-action="new-message" aria-label="New message">＋</button></div>
+        <label class="searchbox"><span class="search-symbol">⌕</span><input id="message-search" type="search" placeholder="Search messages" autocomplete="off"><button data-action="clear-message-search" aria-label="Clear search">×</button></label>
+        <div class="inbox-tabs"><button class="selected" data-inbox-filter="primary">Primary</button><button data-inbox-filter="requests">Requests</button></div>
+        <div id="conversations" class="conversations"></div>
+      </section>
+
+      <section class="page" id="page-profile" aria-labelledby="profile-title">
+        <div class="profile-cover"><button data-action="edit-cover" aria-label="Edit cover photo">Edit cover</button></div>
+        <div class="profile-main">
+          <div class="profile-top"><div class="avatar profile-avatar">A</div><button class="button-outline" data-action="edit-profile">Edit profile</button></div>
+          <h1 id="profile-title">Ashiqq Khan</h1><p class="handle">@ashiqq</p><p class="bio" id="profile-bio">Creating my own little universe. ✦</p>
+          <div class="profile-stats"><div><b id="post-count">3</b><span>Posts</span></div><div><b>1.2k</b><span>Followers</span></div><div><b>384</b><span>Following</span></div></div>
+        </div>
+        <div class="profile-tabs"><button class="selected" data-profile-filter="posts">Posts</button><button data-profile-filter="reels">Reels</button><button data-profile-filter="saved">Saved</button></div>
+        <div class="profile-grid" id="profile-grid"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-tab="home" aria-label="Home"><span class="nav-glyph">⌂</span><small>Home</small></button>
+      <button class="nav-item" data-tab="discover" aria-label="Discover"><span class="nav-glyph">⌕</span><small>Discover</small></button>
+      <button class="nav-item create-nav" data-action="compose" aria-label="Create"><span class="create-glyph">＋</span><small>Create</small></button>
+      <button class="nav-item" data-tab="reels" aria-label="Reels"><span class="nav-glyph">▷</span><small>Reels</small></button>
+      <button class="nav-item" data-tab="inbox" aria-label="Inbox"><span class="nav-glyph">▱</span><small>Inbox</small></button>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="modal" aria-hidden="true"><div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" data-action="close-modal" aria-label="Close">×</button><div id="modal-content"></div></div></div>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
