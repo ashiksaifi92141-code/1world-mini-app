@@ -1548,10 +1548,10 @@ html[data-theme="dark"] .language-choice.selected{background:rgba(198,245,34,.1)
 html[dir="rtl"]{direction:rtl}
 html[dir="rtl"] body{text-align:right}
 html[dir="rtl"] .topbar,html[dir="rtl"] .topbar-actions{direction:inherit}
-html[dir="rtl"] .settings-row,.settings-preference,.settings-language,.language-choice{direction:rtl;text-align:right}
+html[dir="rtl"] .settings-row,html[dir="rtl"] .settings-preference,html[dir="rtl"] .settings-language,html[dir="rtl"] .language-choice{direction:rtl;text-align:right}
 html[dir="rtl"] .language-picker-head{direction:rtl}
 html[dir="rtl"] .language-choice-copy{text-align:right}
-html[dir="rtl"] .post-author,.creator-info,.conversation-copy{text-align:right}
+html[dir="rtl"] .post-author,html[dir="rtl"] .creator-info,html[dir="rtl"] .conversation-copy{text-align:right}
 html[dir="rtl"] .profile-stats{direction:rtl}
 html[dir="rtl"] .search-field input{text-align:right}
 html[dir="rtl"] .ig-comment-composer,html[dir="rtl"] .ig-comment-row{direction:rtl}
