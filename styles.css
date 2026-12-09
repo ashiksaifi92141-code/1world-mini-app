@@ -430,3 +430,28 @@ body.modal-open{overflow:hidden;position:fixed;width:100%}
 #modal.comments-mode .ig-comments-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #modal.comments-mode .ig-comment-composer{position:relative;flex:0 0 auto;width:100%;padding-bottom:max(8px,env(safe-area-inset-bottom));background:#fff}
 #modal.comments-mode .modal-close{z-index:2}
+
+
+/* 1WORLD share flow — Instagram-like recipient picker with native iOS handoff */
+.share-sheet-head{position:relative;flex:0 0 auto;text-align:center;padding:24px 8px 16px;border-bottom:1px solid #eef0eb}
+.share-sheet-grip{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:36px;height:4px;border-radius:8px;background:#d9ddd8}
+.share-sheet-head h2{margin:0;font-size:19px;font-weight:800;color:#20251f}
+.share-sheet-head p{max-width:310px;margin:8px auto 0;color:#858c83;font-size:12px;line-height:1.5}
+.share-people-list{flex:1 1 auto;min-height:90px;overflow-y:auto;overscroll-behavior:contain;padding:8px 0}
+.share-person{display:flex;align-items:center;gap:12px;min-height:66px;padding:8px 10px;border-radius:15px;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.share-person:has(input:checked){background:#f3f8e8}
+.share-person:active{transform:scale(.985)}
+.share-person input{position:absolute;opacity:0;pointer-events:none}
+.share-person-avatar{width:42px;height:42px;flex:0 0 42px;overflow:hidden;display:grid;place-items:center;border-radius:50%;background:#edf2e5;color:#4d593b;font-size:14px;font-weight:800}
+.share-person-avatar img{width:100%;height:100%;object-fit:cover}
+.share-person-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.share-person-info b{font-size:13px;color:#282d28}
+.share-person-info small{font-size:11px;color:#969c94}
+.share-person-checkmark{width:23px;height:23px;flex:0 0 23px;border:1.5px solid #d9dfd2;border-radius:50%;display:grid;place-items:center;color:transparent;font-size:12px;transform:scale(.88);transition:all .18s ease}
+.share-person input:checked~.share-person-checkmark{background:var(--lime);border-color:var(--lime);color:#252a20;transform:scale(1)}
+.share-empty{padding:32px 18px;text-align:center;color:#92988f;font-size:13px;line-height:1.8}
+.share-continue{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 0}
+.share-continue span{font-size:18px;transition:transform .18s ease}
+.share-continue:active span{transform:translateX(4px)}
+.share-sheet-footnote{flex:0 0 auto;margin:10px 4px 4px;text-align:center;color:#a0a59e;font-size:10px;line-height:1.45}
+@media(prefers-reduced-motion:reduce){.share-person,.share-person-checkmark,.share-continue span{transition:none}}
