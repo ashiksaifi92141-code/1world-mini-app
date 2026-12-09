@@ -1143,3 +1143,7 @@ body.modal-open{overscroll-behavior:none}
 #page-home .welcome-row{padding-top:18px!important;overflow:visible!important;}
 #page-home .welcome-row>div:first-child{overflow:visible!important;}
 #page-home .welcome-row .eyebrow{flex:none!important;min-height:16px!important;margin-top:0!important;margin-bottom:12px!important;}
+
+
+/* Short expanded Telegram viewport: keep the full home eyebrow below the sticky header */
+@media(max-height:520px){#page-home .main-content,#page-home{scroll-margin-top:0}#page-home{padding-top:0!important}#page-home .welcome-row{padding-top:46px!important}}
