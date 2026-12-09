@@ -89,14 +89,21 @@ document.addEventListener('click',e=>{
  else if(control.matches('[data-like],[data-save],[data-follow],[data-story],.round-create,.nav-plus,.lime-button,.modal-primary'))haptic('light');
  else haptic('selection');
 },true);
-function go(tab){
+const tabHistory=[];
+function go(tab,fromBack=false){
  const p=$('#page-'+tab);if(!p)return;
+ if(tab!==activeTab&&!fromBack&&activeTab)tabHistory.push(activeTab);
  activeTab=tab;
- $$('.page').forEach(x=>{if(x!==p)x.classList.remove('active')});
+ $('.page').forEach(x=>{if(x!==p)x.classList.remove('active')});
  p.classList.remove('active');void p.offsetWidth;p.classList.add('active');
- $$('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
+ $('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
  window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
  haptic('medium');
+}
+function navigateBack(){
+ if($('#modal')?.classList.contains('open')){closeModal();return}
+ const previous=tabHistory.pop()||'home';
+ if(previous!==activeTab)go(previous,true);
 }
 function syncModalViewport(){const modal=$('#modal');if(!modal?.classList.contains('edit-profile-mode'))return;const vv=window.visualViewport;if(vv){modal.style.height=vv.height+'px';modal.style.top=vv.offsetTop+'px'}else{modal.style.height='100dvh';modal.style.top='0'}}
 if(window.visualViewport){window.visualViewport.addEventListener('resize',syncModalViewport);window.visualViewport.addEventListener('scroll',syncModalViewport)}
@@ -170,7 +177,25 @@ document.addEventListener('click',e=>{
 function renderNewPeople(){const el=$('#new-person-list'),input=$('#new-person');if(!el||!input)return;const q=input.value.toLowerCase();el.innerHTML=creators.filter(c=>(c.name+c.user).toLowerCase().includes(q)).map(c=>'<button class="conversation" data-chat="'+esc(c.name)+'">'+avatar(c.initial,photo(c.photo))+'<span class="conversation-copy"><b>'+esc(c.name)+'</b><small>'+esc(c.user)+'</small></span></button>').join('')}
 $('#discover-search').addEventListener('input',renderPeople);$('#message-search').addEventListener('input',renderInbox);document.addEventListener('input',e=>{if(e.target.id==='new-person')renderNewPeople()});
 $('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeModal()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('open'))closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('open'))closeModal();else navigateBack()}});
+/* Native-feeling left-edge swipe back gesture. */
+let backSwipeStart=null;
+document.addEventListener('touchstart',e=>{
+ if(e.touches.length!==1)return;
+ const t=e.target;
+ if(t.closest('input,textarea,select,[contenteditable="true"],.reel-viewer-actions,.reels-grid,.horizontal-scroll')){backSwipeStart=null;return}
+ const touch=e.touches[0];
+ if(touch.clientX<=28)backSwipeStart={x:touch.clientX,y:touch.clientY,id:touch.identifier};
+},{passive:true,capture:true});
+document.addEventListener('touchend',e=>{
+ if(!backSwipeStart)return;
+ const touch=[...e.changedTouches].find(t=>t.identifier===backSwipeStart.id);
+ if(!touch){backSwipeStart=null;return}
+ const dx=touch.clientX-backSwipeStart.x,dy=Math.abs(touch.clientY-backSwipeStart.y);
+ backSwipeStart=null;
+ if(dx>=88&&dy<=72)navigateBack();
+},{passive:true,capture:true});
+document.addEventListener('touchcancel',()=>{backSwipeStart=null},{passive:true,capture:true});
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
 document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});
