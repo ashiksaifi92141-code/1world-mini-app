@@ -73,6 +73,20 @@ async function restoreProfilePhotos(){
 }
 
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+/* Personalized time greeting and rotating 1WORLD brand headlines. */
+function startHomeHeadline(){
+ const title=$('#home-hero-title');if(!title)return;
+ const telegramUser=tg?.initDataUnsafe?.user;
+ const displayName=(telegramUser?.first_name||myName.split(/\\s+/)[0]||'there').trim();
+ const greeting=()=>{const hour=new Date().getHours();const part=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';return part+', '+displayName};
+ const headlines=[greeting(),'Your world. Your way.','Create. Connect. Belong.','Discover more. Share more.','Make every moment yours.','One world. Endless possibilities.'];
+ let index=0;
+ const show=()=>{title.classList.remove('hero-headline-enter');void title.offsetWidth;title.textContent=headlines[index];title.classList.add('hero-headline-enter')};
+ show();
+ if(window.homeHeadlineTimer)clearInterval(window.homeHeadlineTimer);
+ window.homeHeadlineTimer=setInterval(()=>{index=(index+1)%headlines.length;if(index===0)headlines[0]=greeting();show()},4200);
+}
+
 function avatar(initial,src){return '<span class="avatar">'+(src?'<img src="'+esc(src)+'" alt="">':esc(initial))+'</span>'}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2200)}
 let lastHapticAt=0;
@@ -207,5 +221,5 @@ function applyDoubleLike(card){const id=card?.dataset.post,p=posts.find(x=>Strin
 document.addEventListener('dblclick',e=>{const card=e.target.closest('.post-card[data-post]');if(!card||e.target.closest('button'))return;applyDoubleLike(card)});
 let lastPostTap={id:null,time:0};document.addEventListener('touchend',e=>{const card=e.target.closest('.post-card[data-post]');if(!card||e.target.closest('button'))return;const now=Date.now(),id=card.dataset.post;if(lastPostTap.id===id&&now-lastPostTap.time<330){e.preventDefault();applyDoubleLike(card);lastPostTap={id:null,time:0}}else lastPostTap={id,time:now}},{passive:false});
 document.addEventListener('submit',e=>{const form=e.target.closest('#comment-form');if(!form)return;e.preventDefault();const id=form.dataset.id,isReel=form.dataset.kind==='reel',p=isReel?null:(posts.find(x=>String(x.id)===String(id))||myPosts.find(x=>String(x.id)===String(id))),state=isReel?reelState(id):null,input=$('#comment-input'),v=input?.value.trim();if((!isReel&&!p)||!v)return;const comment={text:v,username:myHandle,initial:(myName||'Y').charAt(0).toUpperCase(),createdAt:new Date().toISOString()};if(isReel){state.comments.push(comment);saveReelSocial()}else{if(!Array.isArray(p.comments))p.comments=[];p.comments.push(comment);saveSocialState()}const comments=isReel?state.comments:p.comments;const list=$('#comment-list');if(list){list.querySelector('.ig-comments-empty')?.remove();const row=document.createElement('div');row.className='ig-comment-row ig-comment-new';row.innerHTML='<span class="ig-comment-avatar">'+esc(comment.initial)+'</span><div class="ig-comment-copy"><div><b>'+esc(comment.username)+'</b> '+esc(comment.text)+'</div><small>'+commentTime(comment.createdAt)+'</small></div>';list.appendChild(row);list.scrollTop=list.scrollHeight}const total=$('.ig-comments-total');if(total)total.textContent=comments.length;if(!isReel){const count=document.querySelector('.post-card[data-post="'+id+'"] [data-comment] span');if(count)count.textContent=comments.length}input.value='';input.focus();haptic('light')});
-Promise.all([restoreProfilePhotos(),restoreMyPosts(),restoreUserReels()]).finally(()=>renderAll());
+Promise.all([restoreProfilePhotos(),restoreMyPosts(),restoreUserReels()]).finally(()=>{renderAll();startHomeHeadline()});
 })();
