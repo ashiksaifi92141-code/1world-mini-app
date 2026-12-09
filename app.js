@@ -103,7 +103,7 @@ const uiPhrases={
 'Edit profile':['Edit profile','प्रोफ़ाइल संपादित करें','پروفائل میں ترمیم کریں','تعديل الملف الشخصي','প্রোফাইল সম্পাদনা','Editar perfil','Modifier le profil','Editar perfil','Edit profil','Profili düzenle'],
 'Message':['Message','मैसेज','پیغام','رسالة','বার্তা','Mensaje','Message','Mensagem','Pesan','Mesaj'],
 'Send message':['Send message','मैसेज भेजें','پیغام بھیجیں','إرسال رسالة','বার্তা পাঠান','Enviar mensaje','Envoyer un message','Enviar mensagem','Kirim pesan','Mesaj gönder'],
-'Start a live':['लाइव शुरू करें','लाइव शुरू करें','لائیو شروع کریں','ابدأ البث','লাইভ শুরু করুন','Iniciar en vivo','Démarrer un direct','Começar ao vivo','Mulai siaran langsung','Canlı başlat'],
+'Start a live':['Start a live','लाइव शुरू करें','لائیو شروع کریں','ابدأ البث','লাইভ শুরু করুন','Iniciar en vivo','Démarrer un direct','Começar ao vivo','Mulai siaran langsung','Canlı başlat'],
 'Everyone':['Everyone','सभी','سب','الجميع','সবাই','Todos','Tout le monde','Todos','Semua orang','Herkes'],
 'Followers':['Followers','फ़ॉलोअर्स','فالوورز','المتابعون','অনুসরণকারী','Seguidores','Abonnés','Seguidores','Pengikut','Takipçiler'],
 'Privacy & safety':['Privacy & safety','प्राइवेसी और सुरक्षा','رازداری اور تحفظ','الخصوصية والأمان','গোপনীয়তা ও নিরাপত্তা','Privacidad y seguridad','Confidentialité et sécurité','Privacidade e segurança','Privasi & keamanan','Gizlilik ve güvenlik'],
