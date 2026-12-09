@@ -77,7 +77,7 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function startHomeHeadline(){
  const title=$('#home-hero-title');if(!title)return;
  const telegramUser=tg?.initDataUnsafe?.user;
- const displayName=(telegramUser?.first_name||myName.split(/\\s+/)[0]||'there').trim();
+ const displayName=(telegramUser?.first_name||myName.split(/\s+/)[0]||'there').trim();
  const greeting=()=>{const hour=new Date().getHours();const part=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';return part+', '+displayName};
  const headlines=[greeting(),'Your world. Your way.','Create. Connect. Belong.','Discover more. Share more.','Make every moment yours.','One world. Endless possibilities.'];
  let index=0;
