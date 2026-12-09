@@ -1990,3 +1990,69 @@ html[data-theme="dark"] .bottom-nav>.nav-item.active small{
  color:#fff!important;
  text-shadow:none!important;
 }
+
+
+/* Dark theme — Live page surfaces and contrast */
+html[data-theme="dark"] #page-live .live-hero{
+ background:
+  radial-gradient(ellipse at 92% 18%,rgba(216,255,53,.09),transparent 38%),
+  linear-gradient(145deg,#202829 0%,#171e20 58%,#141a1c 100%)!important;
+ border:1px solid rgba(218,232,225,.12);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 12px 30px rgba(0,0,0,.18);
+ color:#f2f5f2!important;
+}
+html[data-theme="dark"] #page-live .live-pill{
+ color:#d9e3d9!important;
+}
+html[data-theme="dark"] #page-live .live-pill i{
+ background:#ff625f!important;
+ box-shadow:0 0 0 4px rgba(255,98,95,.12);
+}
+html[data-theme="dark"] #page-live .live-hero h2{
+ color:#f4f7f4!important;
+}
+html[data-theme="dark"] #page-live .live-hero p{
+ color:#aab5b1!important;
+}
+html[data-theme="dark"] #page-live .lime-button{
+ background:var(--lime,#d8ff35)!important;
+ color:#172015!important;
+ box-shadow:0 5px 16px rgba(216,255,53,.12);
+}
+html[data-theme="dark"] #page-live .lime-button span{
+ color:#172015!important;
+}
+html[data-theme="dark"] #page-live .live-orbit .orbit{
+ border-color:rgba(216,255,53,.25)!important;
+}
+html[data-theme="dark"] #page-live .live-orbit .orbit-two{
+ border-color:rgba(216,255,53,.32)!important;
+}
+html[data-theme="dark"] #page-live .live-orbit b{
+ color:#172015!important;
+ background:var(--lime,#d8ff35)!important;
+ box-shadow:0 8px 24px rgba(216,255,53,.13);
+}
+html[data-theme="dark"] #page-live .section-heading,
+html[data-theme="dark"] #page-live .section-heading h2,
+html[data-theme="dark"] #page-live .count-label{
+ color:var(--ink,#f2f4f3)!important;
+}
+html[data-theme="dark"] #page-live .live-room{
+ background:#171e20!important;
+ border-color:#343e40!important;
+}
+html[data-theme="dark"] #page-live .live-room-info b{
+ color:#edf2ef!important;
+}
+html[data-theme="dark"] #page-live .live-room-info small{
+ color:#9ba7a5!important;
+}
+html[data-theme="dark"] #page-live .live-tag{
+ color:#ff7772!important;
+}
+html[data-theme="dark"] #page-live .empty-state{
+ background:rgba(255,255,255,.018)!important;
+ border-color:#3b4648!important;
+ color:#a7b1b0!important;
+}
