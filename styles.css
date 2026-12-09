@@ -604,3 +604,172 @@ body.modal-open{overflow:hidden;position:fixed;width:100%}
 .reel-play-indicator{width:82px;height:82px;background:rgba(12,16,20,.42);border:1px solid #ffffff66;box-shadow:0 6px 28px #0004}
 .reel-play-indicator:before{border-top-width:14px;border-bottom-width:14px;border-left-width:23px}
 @media(max-width:380px){.reel-viewer-actions{right:8px;gap:12px}.reel-viewer-caption{left:14px;right:78px}.reel-viewer-caption .avatar{width:42px;height:42px;flex-basis:42px}.reel-action-icon{width:40px;height:40px;flex-basis:40px}}
+
+
+/* Reels viewer final layout correction: use the full mini-app viewport,
+   keep the action rail safely inside the right edge, and protect the caption. */
+#modal.reels-viewer-mode,
+#modal.reels-viewer-mode.modal-backdrop{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  max-width:none!important;
+  height:100dvh!important;
+  min-height:100dvh!important;
+  max-height:100dvh!important;
+  padding:0!important;
+  margin:0!important;
+  align-items:stretch!important;
+  justify-content:stretch!important;
+  overflow:hidden!important;
+  background:#000!important;
+}
+#modal.reels-viewer-mode .modal-panel{
+  position:absolute!important;
+  inset:0!important;
+  width:100vw!important;
+  min-width:100vw!important;
+  max-width:100vw!important;
+  height:100dvh!important;
+  min-height:100dvh!important;
+  max-height:100dvh!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  overflow:hidden!important;
+  transform:none!important;
+  box-sizing:border-box!important;
+}
+#modal.reels-viewer-mode #modal-content{
+  position:relative!important;
+  display:block!important;
+  width:100vw!important;
+  min-width:100vw!important;
+  max-width:100vw!important;
+  height:100dvh!important;
+  min-height:100dvh!important;
+  max-height:100dvh!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+#modal.reels-viewer-mode .reel-viewer{
+  position:absolute!important;
+  inset:0!important;
+  width:100vw!important;
+  min-width:100vw!important;
+  max-width:100vw!important;
+  height:100dvh!important;
+  min-height:100dvh!important;
+  max-height:100dvh!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  background:#000!important;
+  box-sizing:border-box!important;
+}
+#modal.reels-viewer-mode .reel-viewer-stage{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+#modal.reels-viewer-mode .reel-viewer-media{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+  margin:0!important;
+  padding:0!important;
+  object-position:center center!important;
+}
+#modal.reels-viewer-mode .reel-viewer-actions{
+  position:absolute!important;
+  z-index:20!important;
+  right:max(12px,env(safe-area-inset-right))!important;
+  bottom:calc(116px + env(safe-area-inset-bottom))!important;
+  width:50px!important;
+  min-width:50px!important;
+  max-width:50px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  gap:14px!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+}
+#modal.reels-viewer-mode .reel-action{
+  position:relative!important;
+  display:flex!important;
+  flex:0 0 auto!important;
+  width:50px!important;
+  min-width:50px!important;
+  max-width:50px!important;
+  min-height:48px!important;
+  padding:0!important;
+  margin:0!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+}
+#modal.reels-viewer-mode .reel-action-icon{
+  width:44px!important;
+  height:44px!important;
+  flex:0 0 44px!important;
+}
+#modal.reels-viewer-mode .reel-action-icon svg{
+  width:32px!important;
+  height:32px!important;
+}
+#modal.reels-viewer-mode .reel-viewer-caption{
+  position:absolute!important;
+  z-index:15!important;
+  left:max(16px,env(safe-area-inset-left))!important;
+  right:calc(72px + env(safe-area-inset-right))!important;
+  bottom:calc(28px + env(safe-area-inset-bottom))!important;
+  width:auto!important;
+  max-width:none!important;
+  min-width:0!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+}
+#modal.reels-viewer-mode .reel-caption-copy{
+  min-width:0!important;
+  max-width:100%!important;
+  overflow-wrap:anywhere!important;
+}
+#modal.reels-viewer-mode .reel-sound-float{z-index:21!important}
+#modal.reels-viewer-mode .reel-play-indicator{z-index:19!important}
+@media(max-width:380px){
+  #modal.reels-viewer-mode .reel-viewer-actions{
+    right:max(8px,env(safe-area-inset-right))!important;
+    width:46px!important;
+    min-width:46px!important;
+    max-width:46px!important;
+    gap:11px!important;
+  }
+  #modal.reels-viewer-mode .reel-action{
+    width:46px!important;
+    min-width:46px!important;
+    max-width:46px!important;
+  }
+  #modal.reels-viewer-mode .reel-viewer-caption{
+    left:max(12px,env(safe-area-inset-left))!important;
+    right:calc(64px + env(safe-area-inset-right))!important;
+  }
+}
