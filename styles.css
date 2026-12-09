@@ -1133,3 +1133,7 @@ body.modal-open{overscroll-behavior:none}
 #home-hero-title.hero-headline-enter{animation:homeHeadlineIn .52s cubic-bezier(.2,.75,.25,1) both}
 @keyframes homeHeadlineIn{from{opacity:0;transform:translate3d(0,13px,0);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){#home-hero-title.hero-headline-enter{animation:none!important}}
+
+
+/* Home subtitle spacing for wrapped animated headlines */
+#page-home .welcome-row .muted{margin-top:17px!important}
