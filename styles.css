@@ -997,3 +997,46 @@ body.modal-open{overscroll-behavior:none}
  #modal.reels-viewer-mode .reel-action{width:42px!important;min-width:42px!important}
  #modal.reels-viewer-mode .reel-viewer-caption{left:max(13px,env(safe-area-inset-left))!important;right:calc(58px + env(safe-area-inset-right))!important}
 }
+
+
+/* Reel viewer refinement: lower, compact actions and guaranteed inline caption expansion. */
+#modal.reels-viewer-mode .reel-viewer-actions{
+  top:69%!important;
+  right:max(9px,calc(env(safe-area-inset-right) + 9px))!important;
+  width:42px!important;max-width:42px!important;gap:10px!important;padding:4px 0!important;
+}
+#modal.reels-viewer-mode .reel-action{
+  width:42px!important;min-width:42px!important;min-height:42px!important;gap:2px!important;
+}
+#modal.reels-viewer-mode .reel-action-icon{
+  width:34px!important;height:34px!important;flex:0 0 34px!important;
+}
+#modal.reels-viewer-mode .reel-action-icon svg{
+  width:26px!important;height:26px!important;stroke-width:1.9!important;
+}
+#modal.reels-viewer-mode .reel-action b{font-size:10px!important;line-height:1!important}
+#modal.reels-viewer-mode .reel-action[data-reel-share] .reel-action-icon svg{
+  width:26px!important;height:26px!important;
+}
+#modal.reels-viewer-mode .reel-viewer-caption{
+  right:calc(59px + env(safe-area-inset-right))!important;
+}
+#modal.reels-viewer-mode .reel-caption-text{
+  display:block!important;margin:0!important;font-size:15px!important;line-height:1.42!important;
+}
+#modal.reels-viewer-mode .reel-caption-preview{display:inline!important}
+#modal.reels-viewer-mode .reel-caption-full{display:none!important}
+#modal.reels-viewer-mode .reel-caption-text.is-expanded .reel-caption-preview{display:none!important}
+#modal.reels-viewer-mode .reel-caption-text.is-expanded .reel-caption-full{display:inline!important}
+#modal.reels-viewer-mode .reel-caption-more{
+  display:inline!important;position:static!important;vertical-align:baseline!important;
+  margin:0 0 0 5px!important;padding:0!important;border:0!important;
+  background:transparent!important;color:#fff!important;font-size:14px!important;
+  line-height:inherit!important;font-weight:800!important;white-space:nowrap!important;
+  text-shadow:0 2px 8px #000!important;
+}
+@media(max-width:380px){
+ #modal.reels-viewer-mode .reel-viewer-actions{top:69%!important;right:max(7px,env(safe-area-inset-right))!important;width:40px!important;gap:9px!important}
+ #modal.reels-viewer-mode .reel-action{width:40px!important;min-width:40px!important}
+ #modal.reels-viewer-mode .reel-viewer-caption{left:max(13px,env(safe-area-inset-left))!important;right:calc(55px + env(safe-area-inset-right))!important}
+}
