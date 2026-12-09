@@ -10,7 +10,22 @@ let following=new Set(),userReels=[],activeTab='home',feedMode='for-you',inboxMo
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function avatar(initial,src){return '<span class="avatar">'+(src?'<img src="'+esc(src)+'" alt="">':esc(initial))+'</span>'}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2200)}
-function haptic(){try{tg?.HapticFeedback?.selectionChanged?.()}catch{}}
+let lastHapticAt=0;
+function haptic(kind='selection'){
+ const now=Date.now();if(now-lastHapticAt<65)return;lastHapticAt=now;
+ try{
+  const api=tg?.HapticFeedback;if(!api)return;
+  if(kind==='success'||kind==='error'||kind==='warning')api.notificationOccurred?.(kind);
+  else if(kind==='light'||kind==='medium'||kind==='heavy'||kind==='rigid'||kind==='soft')api.impactOccurred?.(kind);
+  else api.selectionChanged?.();
+ }catch{}
+}
+document.addEventListener('click',e=>{
+ const control=e.target.closest('button,[role="button"],a');if(!control||control.disabled||control.getAttribute('aria-disabled')==='true')return;
+ if(control.matches('[data-tab],.nav-item'))haptic('medium');
+ else if(control.matches('[data-like],[data-save],[data-follow],[data-story],.round-create,.nav-plus,.lime-button,.modal-primary'))haptic('light');
+ else haptic('selection');
+},true);
 function go(tab){const p=$('#page-'+tab);if(!p)return;activeTab=tab;$$('.page').forEach(x=>x.classList.toggle('active',x===p));$$('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));window.scrollTo({top:0,behavior:'smooth'});haptic()}
 function openModal(content){$('#modal-content').innerHTML=content;$('#modal').classList.add('open');$('#modal').setAttribute('aria-hidden','false');setTimeout(()=>$('#modal-content input,#modal-content textarea')?.focus(),100)}
 function closeModal(){$('#modal').classList.remove('open');$('#modal').setAttribute('aria-hidden','true');$('#modal-content').innerHTML='';if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null}}
