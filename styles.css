@@ -1137,3 +1137,9 @@ body.modal-open{overscroll-behavior:none}
 /* Explicitly restore the 1WORLD home brand eyebrow */
 #page-home .welcome-row>div:first-child{display:flex!important;flex-direction:column!important;align-items:flex-start!important;min-width:0!important}
 #page-home .welcome-row .eyebrow{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:1!important;width:auto!important;height:auto!important;overflow:visible!important;color:#969ba2!important;font-size:11px!important;font-weight:800!important;letter-spacing:1.7px!important;line-height:1.4!important;margin:0 0 12px!important;white-space:normal!important}
+
+
+/* Keep the home brand eyebrow clear of Telegram's expanding header */
+#page-home .welcome-row{padding-top:18px!important;overflow:visible!important;}
+#page-home .welcome-row>div:first-child{overflow:visible!important;}
+#page-home .welcome-row .eyebrow{flex:none!important;min-height:16px!important;margin-top:0!important;margin-bottom:12px!important;}
