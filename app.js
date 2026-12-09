@@ -1,7 +1,9 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const tg=window.Telegram?.WebApp;let reelFullscreenRequested=false;
+const tg=window.Telegram?.WebApp;let reelFullscreenRequested=false,appFullscreenAttempted=false;
 function syncTelegramViewport(){const h=Number(tg?.viewportHeight||window.visualViewport?.height||window.innerHeight);if(h>0)document.documentElement.style.setProperty('--oneworld-viewport-height',h+'px')}
+function requestAppFullscreen(){if(appFullscreenAttempted||!tg)return;appFullscreenAttempted=true;try{if(tg.isVersionAtLeast?.('8.0')&&typeof tg.requestFullscreen==='function'&&!tg.isFullscreen)tg.requestFullscreen();else tg.expand?.()}catch(error){try{tg.expand?.()}catch{}}}
+document.addEventListener('click',requestAppFullscreen,{capture:true,once:true});
 function enterReelFullscreen(){try{if(tg?.isVersionAtLeast?.('8.0')&&typeof tg.requestFullscreen==='function'&&!tg.isFullscreen){tg.requestFullscreen();reelFullscreenRequested=true}else tg?.expand?.()}catch{try{tg?.expand?.()}catch{}}}
 function exitReelFullscreen(){try{if(reelFullscreenRequested&&tg?.isFullscreen&&typeof tg.exitFullscreen==='function')tg.exitFullscreen()}catch{}reelFullscreenRequested=false}
 try{tg?.ready();tg?.expand();tg?.setHeaderColor?.('#ffffff');tg?.setBackgroundColor?.('#ffffff');syncTelegramViewport();tg?.onEvent?.('viewportChanged',syncTelegramViewport);tg?.onEvent?.('fullscreenChanged',syncTelegramViewport)}catch{}
