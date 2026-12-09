@@ -1153,3 +1153,12 @@ body.modal-open{overscroll-behavior:none}
 #home-hero-title{height:auto!important;min-height:0!important;max-height:none!important;margin:0!important}
 #home-hero-title.hero-headline-two-lines{font-size:24px!important;line-height:1.1!important}
 #home-hero-title:not(.hero-headline-two-lines){font-size:27px!important;line-height:1.1!important}
+
+
+/* Home hero final spacing and restored headline scale */
+#page-home .welcome-row{padding-top:18px!important;align-items:flex-start!important}
+#page-home .welcome-row>div:first-child{min-height:112px!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important}
+#page-home .welcome-row .eyebrow{margin:0 0 10px!important}
+#home-hero-title{height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;line-height:1.12!important;letter-spacing:-1.35px!important}
+#home-hero-title:not(.hero-headline-two-lines){font-size:clamp(30px,7.5vw,34px)!important}
+#home-hero-title.hero-headline-two-lines{font-size:clamp(26px,6.4vw,29px)!important;line-height:1.12!important}
