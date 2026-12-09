@@ -2191,3 +2191,37 @@ html[data-theme="dark"] #page-profile .empty-state{background:rgba(255,255,255,.
   object-fit:cover;
 }
 #page-reels #reels-feed .reel-video-indicator{display:block!important}
+
+
+/* v82 — Profile media grid edge-to-edge with square corners */
+#page-profile #profile-grid.profile-grid{
+  width:calc(100% + 38px);
+  max-width:none;
+  margin-left:-19px;
+  margin-right:-19px;
+  padding:12px 0 30px;
+  box-sizing:border-box;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+#page-profile #profile-grid .profile-tile{
+  display:block;
+  width:100%;
+  min-width:0;
+  aspect-ratio:3/4;
+  margin:0;
+  padding:0;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  overflow:hidden;
+  box-sizing:border-box;
+}
+#page-profile #profile-grid .profile-tile img,
+#page-profile #profile-grid .profile-tile video{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:0!important;
+}
