@@ -1113,3 +1113,10 @@ body.modal-open{overscroll-behavior:none}
   stroke-linecap:round!important;
   stroke-linejoin:round!important;
 }
+
+
+/* 1WORLD fullscreen safe-area correction */
+.app-shell{
+  padding-top:var(--oneworld-content-safe-top, env(safe-area-inset-top, 0px))!important;
+  padding-bottom:calc(112px + var(--oneworld-content-safe-bottom, env(safe-area-inset-bottom, 0px)))!important;
+}
