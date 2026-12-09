@@ -1555,3 +1555,102 @@ html[dir="rtl"] .post-author,html[dir="rtl"] .creator-info,html[dir="rtl"] .conv
 html[dir="rtl"] .profile-stats{direction:rtl}
 html[dir="rtl"] .search-field input{text-align:right}
 html[dir="rtl"] .ig-comment-composer,html[dir="rtl"] .ig-comment-row{direction:rtl}
+
+
+/* Dark theme completion: edit profile + Instagram-style comments surfaces */
+html[data-theme="dark"] #modal.edit-profile-mode .modal-panel{
+  background:#111719!important;
+  color:#f2f4f3!important;
+}
+html[data-theme="dark"] #modal.edit-profile-mode .edit-profile-fields,
+html[data-theme="dark"] #modal.edit-profile-mode .edit-profile-layout{
+  background:transparent!important;
+  color:#f2f4f3!important;
+}
+html[data-theme="dark"] #modal.edit-profile-mode .edit-profile-fields label,
+html[data-theme="dark"] #modal.edit-profile-mode .edit-profile-fields h2,
+html[data-theme="dark"] #modal.edit-profile-mode .edit-profile-hint{
+  color:#eef2f0!important;
+}
+html[data-theme="dark"] #modal.edit-profile-mode .edit-profile-fields input,
+html[data-theme="dark"] #modal.edit-profile-mode .edit-profile-fields textarea{
+  background:#202729!important;
+  color:#f2f4f3!important;
+  -webkit-text-fill-color:#f2f4f3!important;
+  caret-color:#d8ff35!important;
+  border:1.5px solid #3a4547!important;
+  box-shadow:none!important;
+}
+html[data-theme="dark"] #modal.edit-profile-mode .edit-profile-fields input:focus,
+html[data-theme="dark"] #modal.edit-profile-mode .edit-profile-fields textarea:focus{
+  background:#242d2f!important;
+  border-color:#b9e51d!important;
+  box-shadow:0 0 0 3px rgba(216,255,53,.12)!important;
+}
+html[data-theme="dark"] #modal.edit-profile-mode .edit-profile-fields input::placeholder,
+html[data-theme="dark"] #modal.edit-profile-mode .edit-profile-fields textarea::placeholder{
+  color:#929c9e!important;
+  -webkit-text-fill-color:#929c9e!important;
+}
+html[data-theme="dark"] #modal.edit-profile-mode .edit-profile-actions{
+  background:#111719!important;
+  border-top:1px solid #30393b!important;
+}
+html[data-theme="dark"] #modal.edit-profile-mode .edit-profile-actions .modal-primary{
+  background:var(--lime)!important;
+  color:#20251b!important;
+}
+html[data-theme="dark"] #modal:not(.edit-profile-mode) .modal-panel:has(.ig-comments-top){
+  background:#151b1d!important;
+  color:#f2f4f3!important;
+}
+html[data-theme="dark"] #modal .ig-comments-top{
+  background:#151b1d!important;
+  border-bottom-color:#30393b!important;
+  color:#f2f4f3!important;
+}
+html[data-theme="dark"] #modal .ig-comments-top h2,
+html[data-theme="dark"] #modal .ig-comment-copy{
+  color:#edf1ef!important;
+}
+html[data-theme="dark"] #modal .ig-comments-grip{
+  background:#596466!important;
+}
+html[data-theme="dark"] #modal .ig-comments-total,
+html[data-theme="dark"] #modal .ig-comment-copy small,
+html[data-theme="dark"] #modal .ig-comments-empty{
+  color:#9ba5a6!important;
+}
+html[data-theme="dark"] #modal .ig-comments-list{
+  background:#151b1d!important;
+}
+html[data-theme="dark"] #modal .ig-comment-avatar,
+html[data-theme="dark"] #modal .ig-your-avatar{
+  background:#293335!important;
+  color:#e2ebdf!important;
+}
+html[data-theme="dark"] #modal .ig-comment-composer{
+  background:#151b1d!important;
+  border-top-color:#30393b!important;
+}
+html[data-theme="dark"] #modal .ig-comment-composer textarea{
+  background:#202729!important;
+  color:#f2f4f3!important;
+  border-color:#3a4547!important;
+  caret-color:#d8ff35!important;
+}
+html[data-theme="dark"] #modal .ig-comment-composer textarea::placeholder{
+  color:#9ba5a6!important;
+}
+html[data-theme="dark"] #modal .ig-comment-composer textarea:focus{
+  background:#242d2f!important;
+  border-color:#b9e51d!important;
+  box-shadow:0 0 0 3px rgba(216,255,53,.12)!important;
+}
+html[data-theme="dark"] #modal .ig-comment-send{
+  background:var(--lime)!important;
+  color:#20251b!important;
+}
+html[data-theme="dark"] #modal .ig-comment-row{
+  border-bottom-color:#30393b!important;
+}
