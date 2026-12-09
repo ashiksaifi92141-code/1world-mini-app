@@ -2202,7 +2202,9 @@ html[data-theme="dark"] #page-profile .empty-state{background:rgba(255,255,255,.
   padding:12px 0 30px;
   box-sizing:border-box;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
+  gap:1px;
+  column-gap:1px;
+  row-gap:1px;
 }
 #page-profile #profile-grid .profile-tile{
   display:block;
