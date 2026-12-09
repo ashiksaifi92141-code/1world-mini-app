@@ -1,36 +1,29 @@
 # 1WORLD — Telegram Mini App
 
-Mobile-first Telegram Web App frontend with a premium glass UI, dark/light themes, five-tab navigation and demo social interactions.
+Mobile-first social app frontend rebuilt with a clean, white, image-led interface inspired by the Pipel social app reference. The visual system uses restrained lime accents, simple line icons, story rings, creator cards, feed posts and a compact bottom navigation.
 
-## Run
-Serve this folder over HTTP (for example `python3 -m http.server 8080`) and open localhost:8080. It can run in preview mode without backend credentials.
+## Run locally
 
-## Supabase setup
-1. Create a Supabase project and run `supabase/schema.sql` in SQL Editor.
-2. Copy Project URL and anon/public key into `config.js`. Never put a service-role key in browser code.
-3. Configure phone OTP and redirect URLs in Supabase Auth.
-4. Create private Storage buckets for avatars, posts, stories and replays; add per-user policies.
-5. Enable Realtime for messages, live_chat and live_rooms.
-6. Complete the remaining RLS hardening described in the schema comments before production.
+Serve this folder over HTTP (for example, `python3 -m http.server 8080`) and open `http://localhost:8080`. The frontend includes local preview data so screens can be explored without backend credentials.
 
-## Telegram deployment
-Deploy the static site to HTTPS hosting, then configure the Telegram bot Mini App URL in BotFather. Verify Telegram initData on a trusted backend before trusting Telegram user identity.
+## Frontend screens
 
-## Live streaming
-Use LiveKit. A trusted Edge Function/backend must authenticate users, check room permissions/subscription entitlements, and issue short-lived LiveKit JWTs. Keep API secrets server-side. Implement camera/mic publishing, viewer subscriptions, chat moderation and replay recording using the LiveKit client SDK.
+- Home: stories, For You / Following feed, post cards, likes, comments, save and share actions.
+- Discover: creator search, trending topics, follow actions and an image-led explore grid.
+- Reels: reel gallery and local reel creation preview.
+- Live: live-room setup and room-list preview.
+- Inbox: message list, Requests view, creator search, conversation and local message preview.
+- Profile: cover preview, editable profile details, post grid, reels and saved tabs.
+- Shared UI: responsive bottom navigation, accessible labels, modal sheets, toast feedback and Telegram WebApp ready/expand hooks.
 
-## Payments and creator subscriptions
-Use Razorpay/Stripe through a trusted server. Verify signed provider webhooks before changing subscription entitlements. Never unlock paid content based only on a client callback. Review Telegram and app-store billing rules applicable to your distribution.
+## Preview-only behavior
 
-## Implemented in this branch
-- Mobile-first Home, Discover, Live, Inbox and Profile sections
-- Story/feed preview, likes, double-tap like, follow interactions, search and profile editing
-- Live room setup preview, theme switching, modal flows and Telegram haptics
-- Supabase client bootstrap and OTP initiation hook
-- Initial Postgres schema and RLS starter policies
+This branch is a frontend implementation. User accounts, authentication, persistent posts/media, real-time messaging, actual live video broadcasting, notifications, moderation, payments and admin tools are not connected yet. Interactions that create or update content currently run in local browser memory and are not synced between users.
 
-## Still requires backend credentials and engineering
-Persistent data and media, complete phone OTP verification flow, production DMs/realtime, actual LiveKit streaming/co-hosting/viewer counts/replay, payments/webhooks, push notifications, admin moderation, payout ledger and dashboard, comprehensive privacy/block/report controls, storage policies and security review. UI preview interactions do not mean those backend services are active.
+## Backend and security work — later phase
 
-## Production checklist
-Validate Telegram initData server-side; review all RLS policies and private/follower/subscriber visibility; implement safe membership creation for DMs; issue LiveKit tokens server-side; verify payment webhooks; enforce moderation/rate limits; configure push delivery; add monitoring/backups and complete legal/privacy review.
+When the frontend is approved, connect a trusted backend such as Supabase. Verify Telegram `initData` server-side; use row-level security for all user data; keep service-role keys and streaming/payment secrets off the client; issue short-lived streaming tokens from a trusted server; verify payment webhooks; and add moderation, rate limits, monitoring and backups before production.
+
+## Deployment
+
+Deploy the static frontend to HTTPS hosting, then configure the Telegram Mini App URL in BotFather. Do not treat the preview UI as production-ready until authentication, backend policies, media storage, realtime services and security review are complete.
