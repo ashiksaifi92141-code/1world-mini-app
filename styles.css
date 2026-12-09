@@ -1334,9 +1334,9 @@ html.telegram-fullscreen #page-home .welcome-row{margin-top:32px!important;paddi
 }
 
 
-/* Uniform story ring: single consistent 2px border on every side */
+/* Story ring restored: visible, circular, and evenly thick */
 #page-home #stories .story > .story-ring,
-#page-home #stories .story > .story-ring:not(.seen),
+#page-home #stories .story > .story-ring.unseen,
 #page-home #stories .story > .story-ring.seen{
   display:block!important;
   position:relative!important;
@@ -1349,10 +1349,10 @@ html.telegram-fullscreen #page-home .welcome-row{margin-top:32px!important;paddi
   max-block-size:64px!important;
   aspect-ratio:1 / 1!important;
   flex:0 0 64px!important;
-  padding:0!important;
-  border:2px solid #d8ff35!important;
+  padding:3px!important;
+  border:0!important;
   border-radius:50%!important;
-  background:transparent!important;
+  background:#d8ff35!important;
   box-shadow:none!important;
   filter:none!important;
   animation:none!important;
@@ -1360,11 +1360,12 @@ html.telegram-fullscreen #page-home .welcome-row{margin-top:32px!important;paddi
   overflow:visible!important;
 }
 #page-home #stories .story > .story-ring.seen{
-  border-color:#e3e6e8!important;
+  background:#e3e6e8!important;
 }
 #page-home #stories .story > .story-ring > .story-face{
+  display:block!important;
   position:absolute!important;
-  inset:0!important;
+  inset:3px!important;
   inline-size:auto!important;
   block-size:auto!important;
   box-sizing:border-box!important;
@@ -1376,6 +1377,7 @@ html.telegram-fullscreen #page-home .welcome-row{margin-top:32px!important;paddi
   background:#e8e4dc!important;
 }
 #page-home #stories .story > .story-ring > .story-face > img{
+  display:block!important;
   position:absolute!important;
   inset:0!important;
   inline-size:100%!important;
