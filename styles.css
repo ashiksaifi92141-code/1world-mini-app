@@ -2153,3 +2153,15 @@ html[data-theme="dark"] #page-profile .empty-state{background:rgba(255,255,255,.
   inset:0;
 }
 #page-profile .profile-tile-play{display:none!important}
+
+
+/* v79 — full-bleed Live hero card */
+#page-live .live-hero{
+  width:calc(100% + 38px);
+  margin-left:-19px;
+  margin-right:-19px;
+  border-left:0;
+  border-right:0;
+  border-radius:0;
+  box-sizing:border-box;
+}
