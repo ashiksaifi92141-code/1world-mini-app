@@ -1332,3 +1332,55 @@ html.telegram-fullscreen #page-home .welcome-row{margin-top:32px!important;paddi
   border-radius:50%!important;
   object-fit:cover!important;
 }
+
+
+/* Uniform story ring: single consistent 2px border on every side */
+#page-home #stories .story > .story-ring,
+#page-home #stories .story > .story-ring:not(.seen),
+#page-home #stories .story > .story-ring.seen{
+  display:block!important;
+  position:relative!important;
+  box-sizing:border-box!important;
+  inline-size:64px!important;
+  block-size:64px!important;
+  min-inline-size:64px!important;
+  max-inline-size:64px!important;
+  min-block-size:64px!important;
+  max-block-size:64px!important;
+  aspect-ratio:1 / 1!important;
+  flex:0 0 64px!important;
+  padding:0!important;
+  border:2px solid #d8ff35!important;
+  border-radius:50%!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  filter:none!important;
+  animation:none!important;
+  transform:none!important;
+  overflow:visible!important;
+}
+#page-home #stories .story > .story-ring.seen{
+  border-color:#e3e6e8!important;
+}
+#page-home #stories .story > .story-ring > .story-face{
+  position:absolute!important;
+  inset:0!important;
+  inline-size:auto!important;
+  block-size:auto!important;
+  box-sizing:border-box!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+  background:#e8e4dc!important;
+}
+#page-home #stories .story > .story-ring > .story-face > img{
+  position:absolute!important;
+  inset:0!important;
+  inline-size:100%!important;
+  block-size:100%!important;
+  border:0!important;
+  border-radius:50%!important;
+  object-fit:cover!important;
+}
