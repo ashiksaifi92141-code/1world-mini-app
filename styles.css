@@ -939,3 +939,36 @@ body.modal-open{overscroll-behavior:none}
 #modal.reels-viewer-mode .reel-viewer.has-reel-comments .reel-comments-scrim{
   z-index:0!important;
 }
+
+
+/* Reel viewer: place the action rail lower and refine the share glyph. */
+#modal.reels-viewer-mode .reel-viewer-actions{
+  top:56%!important;
+  bottom:auto!important;
+  transform:translateY(-50%)!important;
+  gap:19px!important;
+}
+#modal.reels-viewer-mode .reel-action[data-reel-share] .reel-action-icon svg{
+  width:36px!important;
+  height:36px!important;
+  stroke-width:1.75!important;
+  transform:rotate(-4deg) scale(1.02)!important;
+}
+#modal.reels-viewer-mode .reel-caption-more{
+  display:inline-flex!important;
+  align-items:center!important;
+  margin:5px 0 0 2px!important;
+  padding:2px 0!important;
+  color:#fff!important;
+  font-size:13px!important;
+  line-height:1.25!important;
+  font-weight:800!important;
+  text-decoration:none!important;
+  border-bottom:1px solid rgba(255,255,255,.85)!important;
+}
+#modal.reels-viewer-mode .reel-caption-text.is-expanded .reel-caption-more{
+  margin-top:7px!important;
+}
+@media(max-width:380px){
+  #modal.reels-viewer-mode .reel-viewer-actions{top:56%!important;gap:16px!important}
+}
