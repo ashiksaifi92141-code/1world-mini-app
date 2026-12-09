@@ -1125,3 +1125,11 @@ body.modal-open{overscroll-behavior:none}
 
 /* Home spacing refinement: tighten intro-to-stories and stories-to-feed gaps */
 #page-home .stories-section{margin-top:20px!important;margin-bottom:16px!important}
+
+
+
+/* Animated personalized home greeting and 1WORLD tagline rotator */
+#home-hero-title{min-height:1.18em;transform-origin:left center}
+#home-hero-title.hero-headline-enter{animation:homeHeadlineIn .52s cubic-bezier(.2,.75,.25,1) both}
+@keyframes homeHeadlineIn{from{opacity:0;transform:translate3d(0,13px,0);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){#home-hero-title.hero-headline-enter{animation:none!important}}
