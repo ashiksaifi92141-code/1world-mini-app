@@ -113,7 +113,7 @@ const uiPhrases={
 'No conversations found.':['No conversations found.','कोई बातचीत नहीं मिली।','کوئی گفتگو نہیں ملی۔','لم يتم العثور على محادثات.','কোনো কথোপকথন পাওয়া যায়নি।','No se encontraron conversaciones.','Aucune conversation trouvée.','Nenhuma conversa encontrada.','Tidak ada percakapan.','Konuşma bulunamadı.']
 };
 const textOriginals=new WeakMap(),attrOriginals=new WeakMap();
-function translateValue(value){const key=String(value??'').trim();const row=uiPhrases[key];if(!row)return value;const index=supportedLanguages.indexOf(appLanguage);return row[index]||value}
+function translateValue(value){const raw=String(value??''),match=raw.match(/^(\\s*)([\\s\\S]*?)(\\s*)$/),key=match?match[2]:raw,row=uiPhrases[key];if(!row)return value;const index=supportedLanguages.indexOf(appLanguage);return (match?match[1]:'')+(row[index]||key)+(match?match[3]:'')}
 function translateNode(node){if(node.nodeType===Node.TEXT_NODE){if(!textOriginals.has(node))textOriginals.set(node,node.nodeValue);const original=textOriginals.get(node);const translated=translateValue(original);if(node.nodeValue!==translated)node.nodeValue=translated;return}
  if(node.nodeType!==Node.ELEMENT_NODE)return;
  const attrs=['placeholder','aria-label','title'];for(const name of attrs){if(node.hasAttribute(name)){let saved=attrOriginals.get(node);if(!saved){saved={};attrOriginals.set(node,saved)}if(!(name in saved))saved[name]=node.getAttribute(name);const translated=translateValue(saved[name]);if(node.getAttribute(name)!==translated)node.setAttribute(name,translated)}}
