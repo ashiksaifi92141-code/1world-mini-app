@@ -1120,6 +1120,7 @@ body.modal-open{overscroll-behavior:none}
   padding-top:var(--oneworld-content-safe-top, env(safe-area-inset-top, 0px))!important;
   padding-bottom:calc(112px + var(--oneworld-content-safe-bottom, env(safe-area-inset-bottom, 0px)))!important;
 }
+.app-shell .topbar{top:var(--oneworld-content-safe-top, env(safe-area-inset-top, 0px))!important;}
 
 
 /* Home spacing refinement: tighten intro-to-stories and stories-to-feed gaps */
