@@ -1956,3 +1956,37 @@ html[data-theme="dark"] .bottom-nav>.nav-item.active small{
 @media(prefers-reduced-motion:reduce){
  html[data-theme="dark"] .bottom-nav>.nav-item:before{transition:none!important}
 }
+
+
+/* v72 — remove the unreliable per-tab glass highlight; keep clean nav */
+html[data-theme="dark"] .bottom-nav>.nav-item:before{
+ content:none!important;
+ display:none!important;
+ opacity:0!important;
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ animation:none!important;
+}
+html[data-theme="dark"] .bottom-nav>.nav-item,
+html[data-theme="dark"] .bottom-nav>.nav-item.active{
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+}
+html[data-theme="dark"] .bottom-nav>.nav-item .nav-icon{
+ animation:none!important;
+ filter:none!important;
+ transform:none!important;
+}
+html[data-theme="dark"] .bottom-nav>.nav-item.active .nav-icon{
+ color:#fff!important;
+ filter:none!important;
+ transform:none!important;
+}
+html[data-theme="dark"] .bottom-nav>.nav-item.active small{
+ color:#fff!important;
+ text-shadow:none!important;
+}
