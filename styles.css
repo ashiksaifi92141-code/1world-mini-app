@@ -2350,3 +2350,88 @@ html[data-theme="dark"] #page-profile .profile-tabs button.active:after{
   height:3px;
   box-shadow:0 0 12px rgba(216,255,53,.28);
 }
+
+
+/* v88 — refined profile tab motion: glass sweep + icon-specific micro-interactions */
+@keyframes profileTabEnter{
+  0%{transform:translateY(5px) scale(.88);filter:brightness(.82)}
+  62%{transform:translateY(-2px) scale(1.055);filter:brightness(1.12)}
+  100%{transform:translateY(0) scale(1);filter:brightness(1)}
+}
+@keyframes profileGlassSweep{
+  0%{transform:translateX(-135%) skewX(-18deg);opacity:0}
+  18%{opacity:.8}
+  68%{opacity:.35}
+  100%{transform:translateX(145%) skewX(-18deg);opacity:0}
+}
+@keyframes mosaicTileIn{
+  0%{transform:scale(.72) translateY(3px);opacity:.55}
+  65%{transform:scale(1.08) translateY(-1px)}
+  100%{transform:scale(1);opacity:1}
+}
+@keyframes clapperSnap{
+  0%{transform:rotate(0);transform-origin:12% 34%}
+  35%{transform:rotate(-9deg);transform-origin:12% 34%}
+  68%{transform:rotate(3deg);transform-origin:12% 34%}
+  100%{transform:rotate(0);transform-origin:12% 34%}
+}
+@keyframes crownRise{
+  0%{transform:translateY(4px) scale(.92)}
+  58%{transform:translateY(-3px) scale(1.06)}
+  100%{transform:translateY(0) scale(1)}
+}
+html[data-theme="dark"] #page-profile .profile-tabs button .profile-tab-glass{
+  overflow:hidden;
+  will-change:transform;
+}
+html[data-theme="dark"] #page-profile .profile-tabs button .profile-tab-glass:after{
+  content:"";
+  position:absolute;
+  z-index:2;
+  top:-12%;
+  bottom:-12%;
+  left:-42%;
+  width:34%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.24),transparent);
+  transform:translateX(-135%) skewX(-18deg);
+  opacity:0;
+  pointer-events:none;
+}
+html[data-theme="dark"] #page-profile .profile-tabs button.active .profile-tab-glass:after{
+  animation:profileGlassSweep .85s cubic-bezier(.2,.7,.2,1) .08s both;
+}
+html[data-theme="dark"] #page-profile .profile-tabs button.active svg.profile-tab-symbol{
+  animation:profileTabEnter .42s cubic-bezier(.2,.85,.25,1) both;
+}
+html[data-theme="dark"] #page-profile .profile-tabs button.active .profile-tab-mosaic rect{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:mosaicTileIn .42s cubic-bezier(.2,.85,.25,1) both;
+}
+html[data-theme="dark"] #page-profile .profile-tabs button.active .profile-tab-mosaic rect:nth-child(2){animation-delay:.035s}
+html[data-theme="dark"] #page-profile .profile-tabs button.active .profile-tab-mosaic rect:nth-child(3){animation-delay:.07s}
+html[data-theme="dark"] #page-profile .profile-tabs button.active .profile-tab-mosaic rect:nth-child(4){animation-delay:.045s}
+html[data-theme="dark"] #page-profile .profile-tabs button.active .profile-tab-mosaic rect:nth-child(5){animation-delay:.09s}
+html[data-theme="dark"] #page-profile .profile-tabs button.active .profile-tab-mosaic rect:nth-child(6){animation-delay:.12s}
+html[data-theme="dark"] #page-profile .profile-tabs button.active .profile-tab-mosaic rect:nth-child(7){animation-delay:.14s}
+html[data-theme="dark"] #page-profile .profile-tabs button.active .profile-tab-mosaic rect:nth-child(8){animation-delay:.17s}
+html[data-theme="dark"] #page-profile .profile-tabs button.active .profile-tab-clapper path:first-child{
+  transform-box:fill-box;
+  animation:clapperSnap .48s cubic-bezier(.2,.8,.2,1) both;
+}
+html[data-theme="dark"] #page-profile .profile-tabs button.active .profile-tab-crown{
+  animation:crownRise .46s cubic-bezier(.2,.85,.25,1) both;
+}
+html[data-theme="dark"] #page-profile .profile-tabs button:focus-visible{
+  outline:2px solid rgba(216,255,53,.78);
+  outline-offset:3px;
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-theme="dark"] #page-profile .profile-tabs button,
+  html[data-theme="dark"] #page-profile .profile-tabs button *,
+  html[data-theme="dark"] #page-profile .profile-tabs button:before,
+  html[data-theme="dark"] #page-profile .profile-tabs button:after{
+    animation:none!important;
+    transition:none!important;
+  }
+}
