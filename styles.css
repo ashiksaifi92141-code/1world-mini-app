@@ -773,3 +773,116 @@ body.modal-open{overflow:hidden;position:fixed;width:100%}
     right:calc(64px + env(safe-area-inset-right))!important;
   }
 }
+
+
+/* Edge-to-edge Telegram Reel viewer: use Telegram's actual expanded/fullscreen
+   viewport rather than the mini-app's constrained modal height. */
+#modal.reels-viewer-mode{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:var(--oneworld-viewport-height, var(--tg-viewport-height, 100dvh))!important;
+  min-height:var(--oneworld-viewport-height, var(--tg-viewport-height, 100dvh))!important;
+  max-height:var(--oneworld-viewport-height, var(--tg-viewport-height, 100dvh))!important;
+  padding:0!important;
+  margin:0!important;
+  display:flex!important;
+  align-items:stretch!important;
+  justify-content:stretch!important;
+  overflow:hidden!important;
+  background:#000!important;
+  z-index:9999!important;
+}
+#modal.reels-viewer-mode .modal-panel{
+  position:absolute!important;
+  inset:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  width:100vw!important;
+  min-width:100vw!important;
+  max-width:100vw!important;
+  height:100%!important;
+  min-height:100%!important;
+  max-height:100%!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  overflow:hidden!important;
+  background:#000!important;
+  transform:none!important;
+  box-sizing:border-box!important;
+}
+#modal.reels-viewer-mode #modal-content{
+  position:relative!important;
+  display:block!important;
+  flex:1 1 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  height:100%!important;
+  max-height:100%!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+#modal.reels-viewer-mode .reel-viewer,
+#modal.reels-viewer-mode .reel-viewer-stage{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  background:#000!important;
+}
+#modal.reels-viewer-mode .reel-viewer-media{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+  margin:0!important;
+  object-position:center center!important;
+}
+#modal.reels-viewer-mode .reel-viewer-actions{
+  right:max(14px,env(safe-area-inset-right))!important;
+  bottom:calc(108px + env(safe-area-inset-bottom))!important;
+  z-index:30!important;
+  width:48px!important;
+  max-width:48px!important;
+}
+#modal.reels-viewer-mode .reel-viewer-caption{
+  left:max(16px,env(safe-area-inset-left))!important;
+  right:calc(76px + env(safe-area-inset-right))!important;
+  bottom:calc(28px + env(safe-area-inset-bottom))!important;
+  z-index:25!important;
+  max-width:none!important;
+}
+#modal.reels-viewer-mode .modal-close{
+  position:absolute!important;
+  z-index:50!important;
+  top:calc(env(safe-area-inset-top) + 12px)!important;
+  right:max(14px,env(safe-area-inset-right))!important;
+  width:40px!important;
+  height:40px!important;
+  border:1px solid #ffffff55!important;
+  background:#17171766!important;
+  color:#fff!important;
+  backdrop-filter:blur(12px)!important;
+}
+body.modal-open{overscroll-behavior:none}
+@media(max-width:380px){
+  #modal.reels-viewer-mode .reel-viewer-actions{right:max(9px,env(safe-area-inset-right))!important}
+  #modal.reels-viewer-mode .reel-viewer-caption{left:max(12px,env(safe-area-inset-left))!important;right:calc(68px + env(safe-area-inset-right))!important}
+}
