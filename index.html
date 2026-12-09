@@ -6,7 +6,7 @@
 <title>1WORLD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://telegram.org/js/telegram-web-app.js"></script><link rel="stylesheet" href="styles.css?v=38">
+<script src="https://telegram.org/js/telegram-web-app.js"></script><link rel="stylesheet" href="styles.css?v=39">
 </head>
 <body>
 <div class="app-shell" id="app">
@@ -20,7 +20,7 @@
 </header>
 <main class="main-content">
 <section class="page active" id="page-home">
- <div class="welcome-row"><div><p class="eyebrow">YOUR WORLD, YOUR WAY</p><h1>Good morning<span class="lime-dot">.</span></h1><p class="muted">Here’s what’s happening around you.</p></div><button class="round-create" data-action="compose" aria-label="Create post">+</button></div>
+ <div class="welcome-row"><div><p class="eyebrow">YOUR WORLD, YOUR WAY</p><h1 id="home-hero-title" aria-live="polite">Good morning<span class="lime-dot">.</span></h1><p class="muted">Here’s what’s happening around you.</p></div><button class="round-create" data-action="compose" aria-label="Create post">+</button></div>
  <div class="stories-section"><div class="section-heading"><h2>Stories</h2><button class="subtle-link" data-action="all-stories">See all</button></div><div class="stories-rail" id="stories"></div></div>
  <div class="feed-switch"><button class="feed-tab active" data-feed="for-you">For you</button><button class="feed-tab" data-feed="following">Following</button><button class="feed-filter" data-action="feed-options" aria-label="Feed options"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10m-7 6h4"/></svg></button></div>
  <div id="feed" class="feed-list"></div>
@@ -68,5 +68,5 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal-backdrop" id="modal" aria-hidden="true"><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" data-action="close-modal" aria-label="Close">×</button><div id="modal-content"></div></div></div>
-<script src="app.js?v=40"></script>
+<script src="app.js?v=41"></script>
 </body></html>
