@@ -482,7 +482,7 @@ body.modal-open{overflow:hidden;position:fixed;width:100%}
 .edit-website-clear:active{background:#e6ebdc;transform:scale(.97)}
 .profile-website-link{display:inline-block;max-width:100%;margin:8px 0 2px;color:#287bdc;font-size:13px;font-weight:650;text-decoration:none;overflow-wrap:anywhere}
 .profile-website-link[hidden]{display:none}
-.profile-website-link:before{content:"↗";display:inline-block;margin-right:6px;font-weight:700}
+.profile-website-link:before{content:"";display:inline-block;width:8px;height:8px;margin:0 7px 1px 0;border-radius:50%;background:#b9e51d;vertical-align:middle;box-shadow:0 0 0 2px rgba(185,229,29,.14)}
 
 /* iOS single-line URL input: use normal line box; fixed 56px line-height displaces the caret */
 .edit-profile-fields #edit-website{line-height:normal!important;padding:16px 14px!important;white-space:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;text-align:left!important;direction:ltr!important;}
