@@ -1282,3 +1282,53 @@ html.telegram-fullscreen #page-home .welcome-row{margin-top:32px!important;paddi
   right:0!important;
   bottom:0!important;
 }
+
+
+/* Final story avatar geometry lock: equal physical dimensions on every device */
+#page-home #stories .story{
+  display:flex!important;
+  flex:0 0 68px!important;
+  width:68px!important;
+  min-width:68px!important;
+  max-width:68px!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  overflow:visible!important;
+}
+#page-home #stories .story > .story-ring{
+  display:block!important;
+  flex:0 0 64px!important;
+  inline-size:64px!important;
+  block-size:64px!important;
+  min-inline-size:64px!important;
+  max-inline-size:64px!important;
+  min-block-size:64px!important;
+  max-block-size:64px!important;
+  aspect-ratio:1 / 1!important;
+  box-sizing:border-box!important;
+  position:relative!important;
+  border-radius:50%!important;
+  padding:3px!important;
+  margin:0 auto 7px!important;
+  overflow:visible!important;
+  transform:none!important;
+}
+#page-home #stories .story > .story-ring > .story-face{
+  position:absolute!important;
+  inset:3px!important;
+  inline-size:auto!important;
+  block-size:auto!important;
+  aspect-ratio:1 / 1!important;
+  box-sizing:border-box!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+}
+#page-home #stories .story > .story-ring > .story-face > img{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  inline-size:100%!important;
+  block-size:100%!important;
+  border-radius:50%!important;
+  object-fit:cover!important;
+}
