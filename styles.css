@@ -1542,3 +1542,16 @@ html[data-theme="dark"] .page-intro h1,html[data-theme="dark"] .section-heading 
 @media(prefers-reduced-motion:reduce){.language-picker,.language-choice{animation:none!important;transition:none!important}}
 html[data-theme="dark"] .language-choice{background:#202729;border-color:#30393b;color:var(--ink)}
 html[data-theme="dark"] .language-choice.selected{background:rgba(198,245,34,.1);border-color:var(--lime)}
+
+
+/* RTL language support for Urdu and Arabic interface text */
+html[dir="rtl"]{direction:rtl}
+html[dir="rtl"] body{text-align:right}
+html[dir="rtl"] .topbar,.topbar-actions{direction:inherit}
+html[dir="rtl"] .settings-row,.settings-preference,.settings-language,.language-choice{direction:rtl;text-align:right}
+html[dir="rtl"] .language-picker-head{direction:rtl}
+html[dir="rtl"] .language-choice-copy{text-align:right}
+html[dir="rtl"] .post-author,.creator-info,.conversation-copy{text-align:right}
+html[dir="rtl"] .profile-stats{direction:rtl}
+html[dir="rtl"] .search-field input{text-align:right}
+html[dir="rtl"] .ig-comment-composer,html[dir="rtl"] .ig-comment-row{direction:rtl}
