@@ -422,3 +422,11 @@ body.modal-open{overflow:hidden;position:fixed;width:100%}
 .ig-comment-send{width:40px;height:40px;flex:0 0 40px;border:0;border-radius:50%;background:var(--lime);color:#20251b;display:grid;place-items:center}
 .ig-comment-send svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(prefers-reduced-motion:reduce){.ig-like-burst,.ig-comment-new,.post-action[data-like] svg{animation:none!important;transition:none!important}}
+
+
+/* Instagram-style comments sheet: keep list scrollable and composer docked */
+#modal.comments-mode .modal-panel{display:flex;flex-direction:column;height:min(78dvh,680px);max-height:86dvh;overflow:hidden;padding:25px 18px max(10px,env(safe-area-inset-bottom))}
+#modal.comments-mode .ig-comments-top{width:100%}
+#modal.comments-mode .ig-comments-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#modal.comments-mode .ig-comment-composer{position:relative;flex:0 0 auto;width:100%;padding-bottom:max(8px,env(safe-area-inset-bottom));background:#fff}
+#modal.comments-mode .modal-close{z-index:2}
