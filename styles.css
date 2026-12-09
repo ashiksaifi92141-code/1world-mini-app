@@ -535,10 +535,14 @@ body.modal-open{overflow:hidden;position:fixed;width:100%}
 .modal-backdrop.reels-viewer-mode{align-items:stretch;background:#000;z-index:90}
 .modal-backdrop.reels-viewer-mode .modal-panel{width:100%;max-width:none;height:100dvh;max-height:100dvh;min-height:100dvh;padding:0;border-radius:0;background:#000;color:#fff;overflow:hidden;transform:none}
 .modal-backdrop.reels-viewer-mode .modal-close{z-index:12;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:38px;height:38px;background:#ffffff22;color:#fff;font-size:26px}
-#modal.reels-viewer-mode #modal-content{height:100%;min-height:100%}
+#modal.reels-viewer-mode .modal-panel{display:flex;flex-direction:column;align-items:stretch}
+#modal.reels-viewer-mode #modal-content{display:flex;flex:1 1 auto;width:100%;min-width:0;min-height:0;height:100%;padding:0!important;margin:0!important;overflow:hidden;align-items:stretch}
 .reel-viewer{position:relative;width:100vw;height:100%;min-height:100%;max-width:none;margin-left:calc(50% - 50vw);background:#000;overflow:hidden}
 .reel-viewer-stage{position:relative;display:flex;align-items:center;justify-content:center;width:100vw;height:100%;min-height:100%;max-width:none;margin:0;background:#000;overflow:hidden}
-.reel-viewer-media{display:block;flex:0 0 100%;width:100vw;height:100%;min-width:100vw;max-width:100vw;max-height:100%;object-fit:contain;object-position:center;background:#000}
+.reel-viewer-media{display:block;flex:0 0 100%;width:100vw;height:100%;min-width:100vw;max-width:100vw;max-height:100%;object-fit:contain;object-position:center;background:#000;cursor:pointer;touch-action:manipulation}
+.reel-viewer-media.is-portrait{object-fit:cover}
+.reel-play-indicator{position:absolute;z-index:4;left:50%;top:50%;width:66px;height:66px;display:grid;place-items:center;padding-left:5px;border-radius:50%;background:#0007;color:#fff;font-size:25px;opacity:0;transform:translate(-50%,-50%) scale(.85);pointer-events:none;transition:opacity .16s,transform .16s}
+.reel-viewer-media.is-paused~.reel-play-indicator{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .reel-viewer-actions{position:absolute;z-index:5;right:12px;bottom:calc(105px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:19px}
 .reel-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:42px;padding:0;border:0;background:transparent;color:#fff;text-shadow:0 1px 5px #0009}
 .reel-action-icon{display:flex;width:36px;height:36px;align-items:center;justify-content:center}
