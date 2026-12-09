@@ -2193,7 +2193,7 @@ html[data-theme="dark"] #page-profile .empty-state{background:rgba(255,255,255,.
 #page-reels #reels-feed .reel-video-indicator{display:block!important}
 
 
-/* v82 — Profile media grid edge-to-edge with square corners */
+/* v84 — edge-to-edge 3-column profile gallery */
 #page-profile #profile-grid.profile-grid{
   width:calc(100% + 38px);
   max-width:none;
@@ -2201,7 +2201,8 @@ html[data-theme="dark"] #page-profile .empty-state{background:rgba(255,255,255,.
   margin-right:-19px;
   padding:12px 0 30px;
   box-sizing:border-box;
-  grid-template-columns:repeat(2,minmax(0,1fr));
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
   gap:1px;
   column-gap:1px;
   row-gap:1px;
@@ -2210,7 +2211,7 @@ html[data-theme="dark"] #page-profile .empty-state{background:rgba(255,255,255,.
   display:block;
   width:100%;
   min-width:0;
-  aspect-ratio:3/4;
+  aspect-ratio:9/16;
   margin:0;
   padding:0;
   border:0!important;
@@ -2218,6 +2219,7 @@ html[data-theme="dark"] #page-profile .empty-state{background:rgba(255,255,255,.
   box-shadow:none!important;
   overflow:hidden;
   box-sizing:border-box;
+  background:#171b1c;
 }
 #page-profile #profile-grid .profile-tile img,
 #page-profile #profile-grid .profile-tile video{
