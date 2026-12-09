@@ -100,7 +100,7 @@ function haptic(kind='selection'){
 document.addEventListener('click',e=>{
  const control=e.target.closest('button,[role="button"],a');if(!control||control.disabled||control.getAttribute('aria-disabled')==='true')return;
  if(control.matches('[data-tab],.nav-item'))haptic('medium');
- else if(control.matches('[data-like],[data-save],[data-follow],[data-story],.round-create,.nav-plus,.lime-button,.modal-primary'))haptic('light');
+ else if(control.matches('[data-like],[data-save],[data-follow],[data-story],.round-create,.lime-button,.modal-primary'))haptic('light');
  else haptic('selection');
 },true);
 const tabHistory=[];
