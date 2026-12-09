@@ -1547,7 +1547,7 @@ html[data-theme="dark"] .language-choice.selected{background:rgba(198,245,34,.1)
 /* RTL language support for Urdu and Arabic interface text */
 html[dir="rtl"]{direction:rtl}
 html[dir="rtl"] body{text-align:right}
-html[dir="rtl"] .topbar,.topbar-actions{direction:inherit}
+html[dir="rtl"] .topbar,html[dir="rtl"] .topbar-actions{direction:inherit}
 html[dir="rtl"] .settings-row,.settings-preference,.settings-language,.language-choice{direction:rtl;text-align:right}
 html[dir="rtl"] .language-picker-head{direction:rtl}
 html[dir="rtl"] .language-choice-copy{text-align:right}
