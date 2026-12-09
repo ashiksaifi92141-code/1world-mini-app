@@ -1805,3 +1805,19 @@ html[data-theme="dark"] .file-picker-name,html[data-theme="dark"] .file-picker-h
  right:12px!important;
  z-index:3;
 }
+
+
+/* Clearly rounded upper cover-photo corners, including the image layer */
+.profile-cover{
+ border-radius:24px!important;
+ clip-path:inset(0 round 24px);
+ isolation:isolate;
+}
+.profile-cover>.cover-decoration{
+ inset:0!important;
+ border-radius:24px!important;
+ overflow:hidden;
+}
+.profile-cover.has-cover-photo>.cover-decoration{
+ background-clip:padding-box;
+}
