@@ -250,10 +250,25 @@ async function readPhoto(key){
  const db=await openPhotoDb();
  return new Promise((resolve,reject)=>{const tx=db.transaction(PHOTO_STORE,'readonly'),request=tx.objectStore(PHOTO_STORE).get(key);request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error||new Error('Could not load saved photo'))});
 }
+function applyCoverPhoto(src){
+ const el=$('.cover-decoration'),cover=el?.closest('.profile-cover');if(!el||!cover)return;
+ const img=new Image();
+ img.onload=()=>{
+  const ratio=img.naturalWidth/img.naturalHeight;
+  if(Number.isFinite(ratio)&&ratio>0)cover.style.aspectRatio=String(ratio);
+  cover.classList.add('has-cover-photo');
+ };
+ img.onerror=()=>{cover.classList.add('has-cover-photo')};
+ img.src=src;
+ el.style.backgroundImage='url("'+src+'")';
+ el.style.backgroundSize='contain';
+ el.style.backgroundRepeat='no-repeat';
+ el.style.backgroundPosition='center';
+}
 async function restoreProfilePhotos(){
  try{const [avatarBlob,coverBlob]=await Promise.all([readPhoto('avatar'),readPhoto('cover')]);
   if(avatarBlob)avatarUrl=URL.createObjectURL(avatarBlob);
-  if(coverBlob){coverUrl=URL.createObjectURL(coverBlob);const el=$('.cover-decoration');if(el){el.style.backgroundImage='url("'+coverUrl+'")';el.style.backgroundSize='cover';el.style.backgroundPosition='center'}}
+  if(coverBlob){coverUrl=URL.createObjectURL(coverBlob);applyCoverPhoto(coverUrl)}
  }catch(error){console.warn('1WORLD photo restore:',error)}
 }
 
@@ -374,7 +389,7 @@ document.addEventListener('click',e=>{
  if(e.target.id==='send-message'){const name=e.target.dataset.name,v=$('#chat-input').value.trim();if(!v){toast('Write a message first');return}(messages[name]??=[]).push(v);const c=chats.find(x=>x.name===name);if(c)c.last=v;renderInbox();chatModal(name);return}
  if(e.target.id==='create-live'){const title=$('#live-title').value.trim();if(!title){toast('Add a room title');return}liveRooms.unshift({title,access:$('#live-access').value});closeModal();renderLive();toast('Live room preview created');return}
  if(e.target.id==='report-post'){closeModal();toast('Report noted in preview');return}
- if(e.target.id==='save-cover'){const file=$('#cover-file').files[0];if(!file)return toast('Choose a photo first');if(!file.type.startsWith('image/'))return toast('Please choose an image');const button=e.target;button.disabled=true;button.textContent='Saving…';storePhoto('cover',file).then(()=>{if(coverUrl)URL.revokeObjectURL(coverUrl);coverUrl=URL.createObjectURL(file);$('.cover-decoration').style.backgroundImage='url("'+coverUrl+'")';$('.cover-decoration').style.backgroundSize='cover';$('.cover-decoration').style.backgroundPosition='center';closeModal();toast('Cover photo saved on this device')}).catch(error=>{console.error(error);button.disabled=false;button.textContent='Apply cover preview';toast('Could not save cover. Please try again')});return}
+ if(e.target.id==='save-cover'){const file=$('#cover-file').files[0];if(!file)return toast('Choose a photo first');if(!file.type.startsWith('image/'))return toast('Please choose an image');const button=e.target;button.disabled=true;button.textContent='Saving…';storePhoto('cover',file).then(()=>{if(coverUrl)URL.revokeObjectURL(coverUrl);coverUrl=URL.createObjectURL(file);applyCoverPhoto(coverUrl);closeModal();toast('Cover photo saved on this device')}).catch(error=>{console.error(error);button.disabled=false;button.textContent='Apply cover preview';toast('Could not save cover. Please try again')});return}
  if(e.target.id==='save-avatar'){const file=$('#avatar-file').files[0];if(!file)return toast('Choose a photo first');if(!file.type.startsWith('image/'))return toast('Please choose an image');const button=e.target;button.disabled=true;button.textContent='Saving…';storePhoto('avatar',file).then(()=>{if(avatarUrl)URL.revokeObjectURL(avatarUrl);avatarUrl=URL.createObjectURL(file);closeModal();renderStories();renderProfile();toast('Profile photo saved on this device')}).catch(error=>{console.error(error);button.disabled=false;button.textContent='Save profile photo';toast('Could not save photo. Please try again')});return}
  if(e.target.id==='add-story'){closeModal();document.querySelector('[data-story="0"]')?.click();return}
  if(e.target.id==='publish-story'){const file=$('#story-file').files[0],caption=$('#story-caption').value.trim();if(!file&&!caption)return toast('Add a photo, video or caption');if(file&&!file.type.startsWith('image/')&&!file.type.startsWith('video/'))return toast('Choose an image or video');if(myStory?.image?.startsWith('blob:'))URL.revokeObjectURL(myStory.image);myStory={image:file?URL.createObjectURL(file):'',caption,video:!!(file&&file.type.startsWith('video/'))};closeModal();renderStories();toast('Story added to this preview');return}
