@@ -393,3 +393,32 @@ body.modal-open{overflow:hidden}
 .comment-send svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.modal-open{overflow:hidden;position:fixed;width:100%}
 @media(prefers-reduced-motion:reduce){.post-action[data-like] svg,.comment-added{animation:none!important;transition:none!important}}
+
+/* Instagram-like social actions and comments */
+.post-meta{display:none!important}
+.post-action[data-like].liked{color:#f04462}.post-action[data-like].liked svg{fill:#f04462;stroke:#f04462}
+.post-action[data-like] svg.heart-pop{animation:igHeartTap .42s cubic-bezier(.18,.8,.28,1)}
+@keyframes igHeartTap{0%{transform:scale(1)}30%{transform:scale(1.42)}58%{transform:scale(.86)}78%{transform:scale(1.12)}100%{transform:scale(1)}}
+.post-card{position:relative}
+.ig-like-burst{position:absolute;z-index:5;left:50%;top:48%;width:92px;height:92px;display:grid;place-items:center;opacity:0;transform:translate(-50%,-50%) scale(.35);pointer-events:none;color:white;filter:drop-shadow(0 5px 16px rgba(0,0,0,.24))}
+.ig-like-burst svg{width:92px;height:92px;fill:white;stroke:white;stroke-width:1}
+.ig-like-burst.show{animation:igCenterHeart .68s cubic-bezier(.16,.8,.25,1) forwards}
+@keyframes igCenterHeart{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}48%{opacity:1;transform:translate(-50%,-50%) scale(.92)}72%{opacity:.9;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.12)}}
+#modal.modal-backdrop{align-items:flex-end;padding:0}
+#modal .modal-panel{width:min(620px,100%);height:min(82dvh,760px);max-height:calc(100dvh - env(safe-area-inset-top) - 8px);padding:0 18px max(10px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0;overflow:hidden;display:flex;flex-direction:column}
+#modal-content{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.ig-comments-top{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;flex:0 0 auto;padding:22px 0 16px;border-bottom:1px solid #eee}
+.ig-comments-grip{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:36px;height:4px;border-radius:8px;background:#d9ddd8}
+.ig-comments-top h2{margin:0;font-size:16px;font-weight:700}.ig-comments-total{font-size:11px;color:#92978f}
+.ig-comments-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 0}
+.ig-comment-row{display:flex;align-items:flex-start;gap:10px;padding:12px 2px}
+.ig-comment-avatar,.ig-your-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:#eff3e7;color:#515c3b;font-size:12px;font-weight:700}
+.ig-comment-copy{font-size:13px;line-height:1.45;color:#272b27;overflow-wrap:anywhere}.ig-comment-copy b{font-weight:700;margin-right:4px}.ig-comment-copy small{display:block;color:#9a9e99;font-size:10px;margin-top:4px}
+.ig-comments-empty{height:100%;min-height:160px;display:grid;align-content:center;text-align:center;color:#92988f;font-size:13px;line-height:1.8}
+.ig-comment-new{animation:igCommentIn .24s ease both}@keyframes igCommentIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.ig-comment-composer{display:flex;align-items:center;gap:10px;flex:0 0 auto;padding:12px 0 max(6px,env(safe-area-inset-bottom));border-top:1px solid #eee;background:#fff}
+.ig-comment-composer textarea{flex:1;min-width:0;min-height:42px;max-height:100px;resize:none;border:1px solid #e5e8e2;border-radius:22px;padding:11px 15px;background:#f7f8f5;font:inherit;font-size:13px;line-height:1.4;outline:none}
+.ig-comment-composer textarea:focus{background:#fff;border-color:#c7e45d;box-shadow:0 0 0 3px rgba(210,244,83,.17)}
+.ig-comment-send{width:40px;height:40px;flex:0 0 40px;border:0;border-radius:50%;background:var(--lime);color:#20251b;display:grid;place-items:center}
+.ig-comment-send svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){.ig-like-burst,.ig-comment-new,.post-action[data-like] svg{animation:none!important;transition:none!important}}
