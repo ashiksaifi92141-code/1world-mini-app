@@ -81,7 +81,7 @@ function startHomeHeadline(){
  const greeting=()=>{const hour=new Date().getHours();const part=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';return part+', '+displayName};
  const headlines=[greeting(),'Your world. Your way.','Create. Connect. Belong.','Discover more. Share more.','Make every moment yours.','One world. Endless possibilities.'];
  let index=0;
- const show=()=>{title.classList.remove('hero-headline-enter');void title.offsetWidth;title.textContent=headlines[index];title.classList.add('hero-headline-enter')};
+ const show=()=>{title.classList.remove('hero-headline-enter','hero-headline-two-lines');title.textContent=headlines[index];const range=document.createRange();range.selectNodeContents(title);const rects=[...range.getClientRects()];const lineTops=[...new Set(rects.map(r=>Math.round(r.top)))];if(lineTops.length>1)title.classList.add('hero-headline-two-lines');void title.offsetWidth;title.classList.add('hero-headline-enter')};
  show();
  if(window.homeHeadlineTimer)clearInterval(window.homeHeadlineTimer);
  window.homeHeadlineTimer=setInterval(()=>{index=(index+1)%headlines.length;if(index===0)headlines[0]=greeting();show()},10000);
