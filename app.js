@@ -7,6 +7,32 @@ let posts=[{id:1,name:'Maya Kapoor',user:'@mayak',initial:'M',photo:creators[0].
 let chats=[{name:'Maya Kapoor',initial:'M',photo:creators[0].photo,last:'That sunset photo is unreal ✨',time:'2m',unread:true},{name:'Arjun Mehta',initial:'A',photo:creators[1].photo,last:'Are we still on for tomorrow?',time:'18m',unread:true},{name:'Noor Ali',initial:'N',photo:creators[2].photo,last:'Sent you a voice note',time:'1h'},{name:'Design Circle',initial:'D',last:'Kiara: added a new reference',time:'3h'},{name:'Leo Martin',initial:'L',photo:creators[3].photo,last:'Sounds perfect!',time:'1d'}];
 let requests=[{name:'Sana Malik',initial:'S',last:'Hey! I loved your recent post.',time:'1h'},{name:'Rohan Verma',initial:'R',last:'Would love to connect.',time:'4h'}];
 let following=new Set(),userReels=[],activeTab='home',feedMode='for-you',inboxMode='primary',profileMode='posts',mediaUrl=null,mediaType='',myName='Ashiqq Khan',myHandle='ashiqq',myBio='Creating my own little universe. ✦',myPosts=[],liveRooms=[],messages={},avatarUrl='',coverUrl='',myStory=null;
+const PHOTO_DB='1world-profile-assets',PHOTO_STORE='assets';
+let photoDbPromise;
+function openPhotoDb(){
+ if(!('indexedDB' in window))return Promise.reject(new Error('Persistent photo storage is unavailable'));
+ if(!photoDbPromise)photoDbPromise=new Promise((resolve,reject)=>{
+  const request=indexedDB.open(PHOTO_DB,1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(PHOTO_STORE))db.createObjectStore(PHOTO_STORE)};
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Could not open photo storage'));
+ });
+ return photoDbPromise;
+}
+async function storePhoto(key,file){
+ const db=await openPhotoDb();
+ await new Promise((resolve,reject)=>{const tx=db.transaction(PHOTO_STORE,'readwrite');tx.objectStore(PHOTO_STORE).put(file,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Could not save photo'));tx.onabort=()=>reject(tx.error||new Error('Photo save was cancelled'))});
+}
+async function readPhoto(key){
+ const db=await openPhotoDb();
+ return new Promise((resolve,reject)=>{const tx=db.transaction(PHOTO_STORE,'readonly'),request=tx.objectStore(PHOTO_STORE).get(key);request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error||new Error('Could not load saved photo'))});
+}
+async function restoreProfilePhotos(){
+ try{const [avatarBlob,coverBlob]=await Promise.all([readPhoto('avatar'),readPhoto('cover')]);
+  if(avatarBlob)avatarUrl=URL.createObjectURL(avatarBlob);
+  if(coverBlob){coverUrl=URL.createObjectURL(coverBlob);const el=$('.cover-decoration');if(el){el.style.backgroundImage='url("'+coverUrl+'")';el.style.backgroundSize='cover';el.style.backgroundPosition='center'}}
+ }catch(error){console.warn('1WORLD photo restore:',error)}
+}
+
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function avatar(initial,src){return '<span class="avatar">'+(src?'<img src="'+esc(src)+'" alt="">':esc(initial))+'</span>'}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2200)}
@@ -78,8 +104,8 @@ document.addEventListener('click',e=>{
  if(e.target.id==='send-message'){const name=e.target.dataset.name,v=$('#chat-input').value.trim();if(!v){toast('Write a message first');return}(messages[name]??=[]).push(v);const c=chats.find(x=>x.name===name);if(c)c.last=v;renderInbox();chatModal(name);return}
  if(e.target.id==='create-live'){const title=$('#live-title').value.trim();if(!title){toast('Add a room title');return}liveRooms.unshift({title,access:$('#live-access').value});closeModal();renderLive();toast('Live room preview created');return}
  if(e.target.id==='report-post'){closeModal();toast('Report noted in preview');return}
- if(e.target.id==='save-cover'){const file=$('#cover-file').files[0];if(!file)return toast('Choose a photo first');if(coverUrl)URL.revokeObjectURL(coverUrl);coverUrl=URL.createObjectURL(file);$('.cover-decoration').style.backgroundImage='url('+coverUrl+')';$('.cover-decoration').style.backgroundSize='cover';$('.cover-decoration').style.backgroundPosition='center';closeModal();toast('Cover preview updated');return}
- if(e.target.id==='save-avatar'){const file=$('#avatar-file').files[0];if(!file)return toast('Choose a photo first');if(!file.type.startsWith('image/'))return toast('Please choose an image');if(avatarUrl)URL.revokeObjectURL(avatarUrl);avatarUrl=URL.createObjectURL(file);closeModal();renderStories();renderProfile();toast('Profile photo updated in this preview');return}
+ if(e.target.id==='save-cover'){const file=$('#cover-file').files[0];if(!file)return toast('Choose a photo first');if(!file.type.startsWith('image/'))return toast('Please choose an image');const button=e.target;button.disabled=true;button.textContent='Saving…';storePhoto('cover',file).then(()=>{if(coverUrl)URL.revokeObjectURL(coverUrl);coverUrl=URL.createObjectURL(file);$('.cover-decoration').style.backgroundImage='url("'+coverUrl+'")';$('.cover-decoration').style.backgroundSize='cover';$('.cover-decoration').style.backgroundPosition='center';closeModal();toast('Cover photo saved on this device')}).catch(error=>{console.error(error);button.disabled=false;button.textContent='Apply cover preview';toast('Could not save cover. Please try again')});return}
+ if(e.target.id==='save-avatar'){const file=$('#avatar-file').files[0];if(!file)return toast('Choose a photo first');if(!file.type.startsWith('image/'))return toast('Please choose an image');const button=e.target;button.disabled=true;button.textContent='Saving…';storePhoto('avatar',file).then(()=>{if(avatarUrl)URL.revokeObjectURL(avatarUrl);avatarUrl=URL.createObjectURL(file);closeModal();renderStories();renderProfile();toast('Profile photo saved on this device')}).catch(error=>{console.error(error);button.disabled=false;button.textContent='Save profile photo';toast('Could not save photo. Please try again')});return}
  if(e.target.id==='add-story'){closeModal();document.querySelector('[data-story="0"]')?.click();return}
  if(e.target.id==='publish-story'){const file=$('#story-file').files[0],caption=$('#story-caption').value.trim();if(!file&&!caption)return toast('Add a photo, video or caption');if(file&&!file.type.startsWith('image/')&&!file.type.startsWith('video/'))return toast('Choose an image or video');if(myStory?.image?.startsWith('blob:'))URL.revokeObjectURL(myStory.image);myStory={image:file?URL.createObjectURL(file):'',caption,video:!!(file&&file.type.startsWith('video/'))};closeModal();renderStories();toast('Story added to this preview');return}
  if(e.target.id==='new-person'){renderNewPeople();return}
@@ -93,5 +119,5 @@ document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false})
 document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 document.addEventListener('dblclick',e=>{const card=e.target.closest('[data-post]');if(!card||e.target.closest('button,img'))return;const id=+card.dataset.post,p=posts.find(x=>x.id===id)||myPosts.find(x=>x.id===id);if(p){p.liked=true;renderFeed();haptic()}});
-renderAll();
+restoreProfilePhotos().finally(()=>renderAll());
 })();
