@@ -1073,3 +1073,43 @@ body.modal-open{overscroll-behavior:none}
   margin-left:1px;
 }
 @media(max-width:380px){.reels-grid{gap:8px}.reels-grid .reel-card{height:clamp(225px,64vw,285px)!important}}
+
+
+/* 1WORLD reel grid: transparent outline play mark, matching the supplied reference. */
+.reels-grid .reel-card .reel-video-indicator{
+  position:absolute!important;
+  top:9px!important;
+  right:9px!important;
+  width:30px!important;
+  height:30px!important;
+  display:grid!important;
+  place-items:center!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  color:#fff!important;
+  opacity:1!important;
+}
+.reels-grid .reel-card .reel-video-indicator svg{
+  display:block!important;
+  width:27px!important;
+  height:27px!important;
+  margin:0!important;
+  fill:none!important;
+  stroke:#fff!important;
+  stroke-width:2.15!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))!important;
+}
+.reels-grid .reel-card .reel-video-indicator svg path{
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:2.15!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}
