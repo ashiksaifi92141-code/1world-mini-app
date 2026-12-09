@@ -22,17 +22,108 @@ function saveProfileDetails(){localStorage.setItem(PROFILE_DETAILS_KEY,JSON.stri
 function normalizeWebsite(value){let v=value.trim();if(!v)return '';if(!/^https?:\/\//i.test(v))v='https://'+v;try{const u=new URL(v);if(!['http:','https:'].includes(u.protocol)||!u.hostname.includes('.'))return null;return u.href}catch{return null}}
 
 let appTheme='light',appLanguage='en';
-try{const prefs=JSON.parse(localStorage.getItem('1world-app-settings-v1')||'{}');appTheme=prefs.theme==='dark'?'dark':'light';appLanguage=prefs.language==='hi'?'hi':'en'}catch{}
+const supportedLanguages=['en','hi','ur','ar','bn','es','fr','pt','id','tr'];
+const languageNames={en:'English',hi:'हिन्दी',ur:'اردو',ar:'العربية',bn:'বাংলা',es:'Español',fr:'Français',pt:'Português',id:'Bahasa Indonesia',tr:'Türkçe'};
+try{const prefs=JSON.parse(localStorage.getItem('1world-app-settings-v1')||'{}');appTheme=prefs.theme==='dark'?'dark':'light';appLanguage=supportedLanguages.includes(prefs.language)?prefs.language:'en'}catch{}
 function saveAppSettings(){try{localStorage.setItem('1world-app-settings-v1',JSON.stringify({theme:appTheme,language:appLanguage}))}catch(error){console.warn('Settings save:',error)}}
 function applyAppTheme(){document.documentElement.dataset.theme=appTheme;try{tg?.setHeaderColor?.(appTheme==='dark'?'#111315':'#ffffff');tg?.setBackgroundColor?.(appTheme==='dark'?'#111315':'#ffffff')}catch{}}
-function applyAppLanguage(){
- const hi=appLanguage==='hi';
- const labels=hi?['होम','खोजें','रील्स','लाइव','इनबॉक्स']:['Home','Explore','Reels','Live','Inbox'];
- $$('.nav-item small').forEach((el,i)=>{if(labels[i])el.textContent=labels[i]});
- const home=$('#page-home');if(home){const h=home.querySelector('.stories-section .section-heading h2');if(h)h.textContent=hi?'स्टोरीज़':'Stories';const see=home.querySelector('.stories-section .subtle-link');if(see)see.textContent=hi?'सभी देखें':'See all';const feeds=home.querySelectorAll('.feed-tab');if(feeds[0])feeds[0].textContent=hi?'आपके लिए':'For you';if(feeds[1])feeds[1].textContent=hi?'फ़ॉलो कर रहे हैं':'Following'}
- const profile=$('#page-profile');if(profile){const tabs=profile.querySelectorAll('.profile-tabs button');if(tabs[0])tabs[0].setAttribute('aria-label',hi?'पोस्ट':'Posts');if(tabs[1])tabs[1].setAttribute('aria-label',hi?'रील्स':'Reels');if(tabs[2])tabs[2].setAttribute('aria-label',hi?'सेव किए गए':'Saved')}
- document.documentElement.lang=hi?'hi':'en';
+/* 1WORLD interface translations. Creator names, handles and user-written posts remain unchanged. */
+const uiPhrases={
+'Home':['Home','होम','ہوم','الرئيسية','হোম','Inicio','Accueil','Início','Beranda','Ana Sayfa'],
+'Explore':['Explore','खोजें','دریافت','استكشاف','এক্সপ্লোর','Explorar','Explorer','Explorar','Jelajahi','Keşfet'],
+'Reels':['Reels','रील्स','ریلز','ريلز','রিলস','Reels','Reels','Reels','Reels','Reels'],
+'Live':['Live','लाइव','لائیو','مباشر','লাইভ','En vivo','En direct','Ao vivo','Siaran langsung','Canlı'],
+'Inbox':['Inbox','इनबॉक्स','ان باکس','الوارد','ইনবক্স','Bandeja de entrada','Boîte de réception','Caixa de entrada','Kotak masuk','Gelen kutusu'],
+'Stories':['Stories','स्टोरीज़','اسٹوریز','القصص','স্টোরি','Historias','Stories','Stories','Cerita','Hikâyeler'],
+'See all':['See all','सभी देखें','سب دیکھیں','عرض الكل','সব দেখুন','Ver todo','Tout voir','Ver tudo','Lihat semua','Tümünü gör'],
+'For you':['For you','आपके लिए','آپ کے لیے','لك','আপনার জন্য','Para ti','Pour vous','Para você','Untuk Anda','Senin için'],
+'Following':['Following','फ़ॉलो कर रहे हैं','فالو کر رہے ہیں','المتابَعون','অনুসরণ করছেন','Siguiendo','Abonnements','Seguindo','Mengikuti','Takip ediliyor'],
+'YOUR WORLD, YOUR WAY':['YOUR WORLD, YOUR WAY','आपकी दुनिया, आपका अंदाज़','آپ کی دنیا، آپ کا انداز','عالمك، بطريقتك','আপনার দুনিয়া, আপনার মতো','TU MUNDO, A TU MANERA','VOTRE MONDE, À VOTRE FAÇON','SEU MUNDO, DO SEU JEITO','DUNIA ANDA, CARA ANDA','DÜNYAN, SENİN TARZIN'],
+'Good morning':['Good morning','सुप्रभात','صبح بخیر','صباح الخير','সুপ্রভাত','Buenos días','Bonjour','Bom dia','Selamat pagi','Günaydın'],
+'Good afternoon':['Good afternoon','शुभ दोपहर','دوپہر بخیر','مساء الخير','শুভ অপরাহ্ণ','Buenas tardes','Bon après-midi','Boa tarde','Selamat siang','Tünaydın'],
+'Good evening':['Good evening','शुभ संध्या','شام بخیر','مساء الخير','শুভ সন্ধ্যা','Buenas noches','Bonsoir','Boa noite','Selamat malam','İyi akşamlar'],
+'Here’s what’s happening around you.':['Here’s what’s happening around you.','आपके आसपास क्या हो रहा है, जानें।','آپ کے آس پاس کیا ہو رہا ہے۔','اكتشف ما يحدث من حولك.','আপনার আশেপাশে কী ঘটছে দেখুন।','Esto es lo que pasa a tu alrededor.','Voici ce qui se passe autour de vous.','Veja o que está acontecendo ao seu redor.','Lihat apa yang terjadi di sekitar Anda.','Çevrende neler oluyor, keşfet.'],
+'Discover':['Discover','डिस्कवर','دریافت کریں','اكتشف','আবিষ্কার','Descubrir','Découvrir','Descobrir','Temukan','Keşfet'],
+'Find people, ideas and moments worth following.':['Find people, ideas and moments worth following.','लोगों, विचारों और खास पलों को खोजें।','لوگ، خیالات اور یادگار لمحات تلاش کریں۔','اعثر على أشخاص وأفكار ولحظات تستحق المتابعة.','অনুসরণ করার মতো মানুষ, ভাবনা ও মুহূর্ত খুঁজুন।','Encuentra personas, ideas y momentos que vale la pena seguir.','Trouvez des personnes, des idées et des moments à suivre.','Encontre pessoas, ideias e momentos para acompanhar.','Temukan orang, ide, dan momen menarik untuk diikuti.','Takip etmeye değer insanları, fikirleri ve anları bul.'],
+'Search people, topics, places':['Search people, topics, places','लोग, विषय और जगह खोजें','لوگ، موضوعات اور مقامات تلاش کریں','ابحث عن أشخاص وموضوعات وأماكن','মানুষ, বিষয় ও স্থান খুঁজুন','Buscar personas, temas y lugares','Rechercher des personnes, sujets et lieux','Buscar pessoas, temas e lugares','Cari orang, topik, tempat','Kişi, konu ve yer ara'],
+'Trending now':['Trending now','अभी ट्रेंडिंग','ابھی مقبول','الرائج الآن','এখন ট্রেন্ডিং','Tendencias ahora','Tendances du moment','Em alta agora','Sedang tren','Şu an trend'],
+'Creators to follow':['Creators to follow','फ़ॉलो करने के क्रिएटर्स','فالو کرنے والے تخلیق کار','مبدعون لمتابعتهم','যাদের অনুসরণ করবেন','Creadores para seguir','Créateurs à suivre','Criadores para seguir','Kreator untuk diikuti','Takip edilecek içerik üreticileri'],
+'Refresh':['Refresh','रिफ्रेश','تازہ کریں','تحديث','রিফ্রেশ','Actualizar','Actualiser','Atualizar','Segarkan','Yenile'],
+'Explore posts':['Explore posts','पोस्ट देखें','پوسٹس دیکھیں','استكشف المنشورات','পোস্ট ঘুরে দেখুন','Explorar publicaciones','Explorer les publications','Explorar publicações','Jelajahi postingan','Gönderileri keşfet'],
+'Made to move':['Made to move','चलने के लिए बना','حرکت کے لیے بنایا','مصمم للحركة','চলমান মুহূর্ত','Hecho para moverse','Fait pour bouger','Feito para se mover','Dibuat untuk bergerak','Hareket için tasarlandı'],
+'Short videos. Big inspiration.':['Short videos. Big inspiration.','छोटे वीडियो, बड़ी प्रेरणा।','مختصر ویڈیوز، بڑی ترغیب۔','فيديوهات قصيرة، إلهام كبير.','ছোট ভিডিও, বড় অনুপ্রেরণা।','Videos cortos. Gran inspiración.','Vidéos courtes. Grande inspiration.','Vídeos curtos. Grande inspiração.','Video singkat. Inspirasi besar.','Kısa videolar. Büyük ilham.'],
+'Create reel':['Create reel','रील बनाएं','ریل بنائیں','إنشاء ريل','রিল তৈরি করুন','Crear reel','Créer un reel','Criar reel','Buat reel','Reel oluştur'],
+'Create a reel':['Create a reel','रील बनाएं','ریل بنائیں','إنشاء ريل','রিল তৈরি করুন','Crear un reel','Créer un reel','Criar um reel','Buat reel','Reel oluştur'],
+'Create a post':['Create a post','पोस्ट बनाएं','پوسٹ بنائیں','إنشاء منشور','পোস্ট তৈরি করুন','Crear una publicación','Créer une publication','Criar publicação','Buat postingan','Gönderi oluştur'],
+'Happening right now':['Happening right now','अभी हो रहा है','ابھی ہو رہا ہے','يحدث الآن','এই মুহূর্তে ঘটছে','Ocurriendo ahora','En cours maintenant','Acontecendo agora','Sedang berlangsung','Şu anda oluyor'],
+'Be there when it happens.':['Be there when it happens.','जब हो, तब मौजूद रहें।','جب ہو رہا ہو تو وہاں ہوں۔','كن حاضرًا وقت حدوثه.','ঘটনার মুহূর্তে থাকুন।','Estate ahí cuando suceda.','Soyez là quand ça arrive.','Esteja lá quando acontecer.','Hadirlah saat itu terjadi.','Olduğu anda orada ol.'],
+'Your people.':['Your people.','आपके लोग।','آپ کے لوگ۔','أهلك.','আপনার মানুষ।','Tu gente.','Vos proches.','Sua gente.','Orang-orang Anda.','Senin insanların.'],
+'In real time.':['In real time.','रीयल टाइम में।','حقیقی وقت میں۔','في الوقت الفعلي.','সরাসরি।','En tiempo real.','En temps réel.','Em tempo real.','Secara langsung.','Gerçek zamanlı.'],
+'Go live, bring your community together and make moments happen.':['Go live, bring your community together and make moments happen.','लाइव आएं, अपनी कम्युनिटी को जोड़ें और यादगार पल बनाएं।','لائیو آئیں، اپنی کمیونٹی کو جوڑیں اور یادگار لمحات بنائیں۔','ابدأ البث المباشر واجمع مجتمعك واصنع لحظات مميزة.','লাইভে আসুন, কমিউনিটিকে এক করুন এবং মুহূর্ত তৈরি করুন।','Transmite en vivo, reúne a tu comunidad y crea momentos.','Passez en direct, rassemblez votre communauté et créez des moments.','Entre ao vivo, reúna sua comunidade e crie momentos.','Mulai siaran langsung, satukan komunitas, dan ciptakan momen.','Canlı yayın aç, topluluğunu bir araya getir ve anlar yarat.'],
+'Start a live':['Start a live','लाइव शुरू करें','لائیو شروع کریں','ابدأ البث','লাইভ শুরু করুন','Iniciar en vivo','Démarrer un direct','Começar ao vivo','Mulai siaran langsung','Canlı başlat'],
+'Live rooms':['Live rooms','लाइव रूम','لائیو رومز','غرف البث المباشر','লাইভ রুম','Salas en vivo','Salons en direct','Salas ao vivo','Ruang siaran langsung','Canlı odalar'],
+'Stay in the loop':['Stay in the loop','अपडेट रहें','باخبر رہیں','ابقَ على اطلاع','খোঁজখবর রাখুন','Mantente al día','Restez informé','Fique por dentro','Tetap terhubung','Gelişmelerden haberdar ol'],
+'Your conversations, all in one place.':['Your conversations, all in one place.','आपकी सभी बातचीत एक ही जगह।','آپ کی تمام گفتگو ایک جگہ۔','كل محادثاتك في مكان واحد.','আপনার সব কথোপকথন এক জায়গায়।','Todas tus conversaciones en un solo lugar.','Toutes vos conversations au même endroit.','Todas as suas conversas em um só lugar.','Semua percakapan Anda di satu tempat.','Tüm konuşmaların tek bir yerde.'],
+'Search messages':['Search messages','मैसेज खोजें','پیغامات تلاش کریں','ابحث في الرسائل','মেসেজ খুঁজুন','Buscar mensajes','Rechercher des messages','Buscar mensagens','Cari pesan','Mesajları ara'],
+'Messages':['Messages','मैसेज','پیغامات','الرسائل','মেসেজ','Mensajes','Messages','Mensagens','Pesan','Mesajlar'],
+'Requests':['Requests','अनुरोध','درخواستیں','الطلبات','অনুরোধ','Solicitudes','Demandes','Solicitações','Permintaan','İstekler'],
+'Posts':['Posts','पोस्ट','پوسٹس','المنشورات','পোস্ট','Publicaciones','Publications','Publicações','Postingan','Gönderiler'],
+'Followers':['Followers','फ़ॉलोअर्स','فالوورز','المتابعون','অনুসরণকারী','Seguidores','Abonnés','Seguidores','Pengikut','Takipçiler'],
+'Following':['Following','फ़ॉलोइंग','فالو کر رہے ہیں','يتابع','অনুসরণ করছেন','Siguiendo','Abonnements','Seguindo','Mengikuti','Takip edilenler'],
+'Profile photo':['Profile photo','प्रोफ़ाइल फ़ोटो','پروفائل تصویر','صورة الملف الشخصي','প্রোফাইল ছবি','Foto de perfil','Photo de profil','Foto do perfil','Foto profil','Profil fotoğrafı'],
+'Settings':['Settings','सेटिंग्स','ترتیبات','الإعدادات','সেটিংস','Configuración','Paramètres','Configurações','Pengaturan','Ayarlar'],
+'App theme':['App theme','ऐप थीम','ایپ تھیم','مظهر التطبيق','অ্যাপ থিম','Tema de la app','Thème de l’application','Tema do app','Tema aplikasi','Uygulama teması'],
+'Language':['Language','भाषा','زبان','اللغة','ভাষা','Idioma','Langue','Idioma','Bahasa','Dil'],
+'Choose language':['Choose language','भाषा चुनें','زبان منتخب کریں','اختر اللغة','ভাষা নির্বাচন করুন','Elegir idioma','Choisir la langue','Escolher idioma','Pilih bahasa','Dil seç'],
+'Select your preferred app language':['Select your preferred app language','ऐप की पसंदीदा भाषा चुनें','اپنی پسندیدہ ایپ زبان منتخب کریں','اختر لغة التطبيق المفضلة لديك','আপনার পছন্দের অ্যাপের ভাষা বেছে নিন','Elige el idioma de la aplicación','Choisissez la langue de votre application','Escolha o idioma do aplicativo','Pilih bahasa aplikasi pilihan Anda','Tercih ettiğin uygulama dilini seç'],
+'Profile':['Profile','प्रोफ़ाइल','پروفائل','الملف الشخصي','প্রোফাইল','Perfil','Profil','Perfil','Profil','Profil'],
+'Edit profile details':['Edit profile details','प्रोफ़ाइल जानकारी बदलें','پروفائل کی تفصیلات میں ترمیم کریں','تعديل تفاصيل الملف الشخصي','প্রোফাইলের তথ্য সম্পাদনা','Editar datos del perfil','Modifier les informations du profil','Editar dados do perfil','Edit detail profil','Profil bilgilerini düzenle'],
+'Name':['Name','नाम','نام','الاسم','নাম','Nombre','Nom','Nome','Nama','Ad'],
+'Username':['Username','यूज़रनेम','صارف نام','اسم المستخدم','ইউজারনেম','Nombre de usuario','Nom d’utilisateur','Nome de usuário','Nama pengguna','Kullanıcı adı'],
+'Bio':['Bio','बायो','تعارف','نبذة','বায়ো','Biografía','Bio','Biografia','Bio','Biyografi'],
+'Save changes':['Save changes','बदलाव सेव करें','تبدیلیاں محفوظ کریں','حفظ التغييرات','পরিবর্তন সংরক্ষণ করুন','Guardar cambios','Enregistrer les modifications','Salvar alterações','Simpan perubahan','Değişiklikleri kaydet'],
+'Close':['Close','बंद करें','بند کریں','إغلاق','বন্ধ করুন','Cerrar','Fermer','Fechar','Tutup','Kapat'],
+'Follow':['Follow','फ़ॉलो करें','فالو کریں','متابعة','অনুসরণ করুন','Seguir','Suivre','Seguir','Ikuti','Takip et'],
+'No creators found. Try another search.':['No creators found. Try another search.','कोई क्रिएटर नहीं मिला। दूसरी खोज करें।','کوئی تخلیق کار نہیں ملا۔ دوبارہ تلاش کریں۔','لم يتم العثور على مبدعين. جرّب بحثًا آخر.','কোনো ক্রিয়েটর পাওয়া যায়নি। আবার খুঁজুন।','No se encontraron creadores. Prueba otra búsqueda.','Aucun créateur trouvé. Essayez une autre recherche.','Nenhum criador encontrado. Tente outra busca.','Kreator tidak ditemukan. Coba pencarian lain.','İçerik üreticisi bulunamadı. Başka bir arama dene.'],
+'No conversations found.':['No conversations found.','कोई बातचीत नहीं मिली।','کوئی گفتگو نہیں ملی۔','لم يتم العثور على محادثات.','কোনো কথোপকথন পাওয়া যায়নি।','No se encontraron conversaciones.','Aucune conversation trouvée.','Nenhuma conversa encontrada.','Tidak ada percakapan.','Konuşma bulunamadı.'],
+'You’re all caught up.':['You’re all caught up.','आप सभी अपडेट देख चुके हैं।','آپ تمام اپ ڈیٹس دیکھ چکے ہیں۔','أنت على اطلاع بكل جديد.','আপনি সব আপডেট দেখে ফেলেছেন।','Estás al día.','Vous êtes à jour.','Você está em dia.','Anda sudah mengikuti semua pembaruan.','Güncelsin.'],
+'No creators are live right now.':['No creators are live right now.','अभी कोई क्रिएटर लाइव नहीं है।','ابھی کوئی تخلیق کار لائیو نہیں ہے۔','لا يوجد مبدعون يبثون الآن.','এখন কোনো ক্রিয়েটর লাইভ নেই।','No hay creadores en vivo ahora.','Aucun créateur n’est en direct.','Nenhum criador está ao vivo agora.','Belum ada kreator yang siaran langsung.','Şu anda canlı yayın yapan yok.'],
+'Create post':['Create post','पोस्ट बनाएं','پوسٹ بنائیں','إنشاء منشور','পোস্ট তৈরি করুন','Crear publicación','Créer une publication','Criar publicação','Buat postingan','Gönderi oluştur'],
+'Share with your world':['Share with your world','अपनी दुनिया के साथ साझा करें','اپنی دنیا کے ساتھ شیئر کریں','شارك عالمك','আপনার দুনিয়ার সঙ্গে শেয়ার করুন','Comparte con tu mundo','Partagez avec votre monde','Compartilhe com seu mundo','Bagikan dengan dunia Anda','Dünyanla paylaş'],
+'Write a caption':['Write a caption','कैप्शन लिखें','کیپشن لکھیں','اكتب وصفًا','ক্যাপশন লিখুন','Escribe un texto','Écrire une légende','Escreva uma legenda','Tulis keterangan','Açıklama yaz'],
+'What’s on your mind?':['What’s on your mind?','आपके मन में क्या है?','آپ کے ذہن میں کیا ہے؟','بم تفكر؟','আপনার মনে কী চলছে?','¿Qué tienes en mente?','À quoi pensez-vous ?','O que você está pensando?','Apa yang Anda pikirkan?','Aklından ne geçiyor?'],
+'Add photo or video':['Add photo or video','फ़ोटो या वीडियो जोड़ें','تصویر یا ویڈیو شامل کریں','أضف صورة أو فيديو','ছবি বা ভিডিও যোগ করুন','Añadir foto o vídeo','Ajouter une photo ou vidéo','Adicionar foto ou vídeo','Tambahkan foto atau video','Fotoğraf veya video ekle'],
+'Publish reel':['रील प्रकाशित करें','रील प्रकाशित करें','ریل شائع کریں','রিল প্রকাশ করুন','Publicar reel','Publier le reel','Publicar reel','Terbitkan reel','Reel yayınla'],
+'Comments':['Comments','कमेंट्स','تبصرے','التعليقات','মন্তব্য','Comentarios','Commentaires','Comentários','Komentar','Yorumlar'],
+'No comments yet.':['No comments yet.','अभी कोई कमेंट नहीं।','ابھی کوئی تبصرہ نہیں۔','لا توجد تعليقات بعد.','এখনও কোনো মন্তব্য নেই।','Aún no hay comentarios.','Aucun commentaire pour le moment.','Ainda não há comentários.','Belum ada komentar.','Henüz yorum yok.'],
+'Start the conversation.':['Start the conversation.','बातचीत शुरू करें।','گفتگو شروع کریں۔','ابدأ المحادثة.','কথোপকথন শুরু করুন।','Inicia la conversación.','Lancez la conversation.','Comece a conversa.','Mulai percakapan.','Sohbeti başlat.'],
+'Add a comment…':['Add a comment…','कमेंट लिखें…','تبصرہ لکھیں…','أضف تعليقًا…','মন্তব্য লিখুন…','Añadir un comentario…','Ajouter un commentaire…','Adicionar comentário…','Tambahkan komentar…','Yorum ekle…'],
+'Share post':['Share post','पोस्ट शेयर करें','پوسٹ شیئر کریں','مشاركة المنشور','পোস্ট শেয়ার করুন','Compartir publicación','Partager la publication','Compartilhar publicação','Bagikan postingan','Gönderiyi paylaş'],
+'Continue':['Continue','जारी रखें','جاری رکھیں','متابعة','চালিয়ে যান','Continuar','Continuer','Continuar','Lanjutkan','Devam et'],
+'Edit profile':['प्रोफ़ाइल संपादित करें','प्रोफ़ाइल संपादित करें','پروفائل میں ترمیم کریں','تعديل الملف الشخصي','প্রোফাইল সম্পাদনা','Editar perfil','Modifier le profil','Editar perfil','Edit profil','Profili düzenle'],
+'Message':['Message','मैसेज','پیغام','رسالة','বার্তা','Mensaje','Message','Mensagem','Pesan','Mesaj'],
+'Send message':['मैसेज भेजें','मैसेज भेजें','پیغام بھیجیں','إرسال رسالة','বার্তা পাঠান','Enviar mensaje','Envoyer un message','Enviar mensagem','Kirim pesan','Mesaj gönder'],
+'Start a live':['लाइव शुरू करें','लाइव शुरू करें','لائیو شروع کریں','ابدأ البث','লাইভ শুরু করুন','Iniciar en vivo','Démarrer un direct','Começar ao vivo','Mulai siaran langsung','Canlı başlat'],
+'Everyone':['Everyone','सभी','سب','الجميع','সবাই','Todos','Tout le monde','Todos','Semua orang','Herkes'],
+'Followers':['Followers','फ़ॉलोअर्स','فالوورز','المتابعون','অনুসরণকারী','Seguidores','Abonnés','Seguidores','Pengikut','Takipçiler'],
+'Privacy & safety':['Privacy & safety','प्राइवेसी और सुरक्षा','رازداری اور تحفظ','الخصوصية والأمان','গোপনীয়তা ও নিরাপত্তা','Privacidad y seguridad','Confidentialité et sécurité','Privacidade e segurança','Privasi & keamanan','Gizlilik ve güvenlik'],
+'Notifications':['Notifications','नोटिफ़िकेशन','اطلاعات','الإشعارات','নোটিফিকেশন','Notificaciones','Notifications','Notificações','Notifikasi','Bildirimler'],
+'Help & support':['Help & support','मदद और सपोर्ट','مدد اور معاونت','المساعدة والدعم','সহায়তা ও সমর্থন','Ayuda y soporte','Aide et assistance','Ajuda e suporte','Bantuan & dukungan','Yardım ve destek'],
+'Your story':['Your story','आपकी स्टोरी','آپ کی اسٹوری','قصتك','আপনার স্টোরি','Tu historia','Votre story','Seu story','Cerita Anda','Hikâyen'],
+'No conversations found.':['No conversations found.','कोई बातचीत नहीं मिली।','کوئی گفتگو نہیں ملی۔','لم يتم العثور على محادثات.','কোনো কথোপকথন পাওয়া যায়নি।','No se encontraron conversaciones.','Aucune conversation trouvée.','Nenhuma conversa encontrada.','Tidak ada percakapan.','Konuşma bulunamadı.']
+};
+const textOriginals=new WeakMap(),attrOriginals=new WeakMap();
+function translateValue(value){const key=String(value??'').trim();const row=uiPhrases[key];if(!row)return value;const index=supportedLanguages.indexOf(appLanguage);return row[index]||value}
+function translateNode(node){if(node.nodeType===Node.TEXT_NODE){if(!textOriginals.has(node))textOriginals.set(node,node.nodeValue);const original=textOriginals.get(node);const translated=translateValue(original);if(node.nodeValue!==translated)node.nodeValue=translated;return}
+ if(node.nodeType!==Node.ELEMENT_NODE)return;
+ const attrs=['placeholder','aria-label','title'];for(const name of attrs){if(node.hasAttribute(name)){let saved=attrOriginals.get(node);if(!saved){saved={};attrOriginals.set(node,saved)}if(!(name in saved))saved[name]=node.getAttribute(name);const translated=translateValue(saved[name]);if(node.getAttribute(name)!==translated)node.setAttribute(name,translated)}}
+ for(const child of node.childNodes)translateNode(child);
 }
+function translatePage(){translateNode(document.body);document.documentElement.lang=appLanguage;document.documentElement.dir=(appLanguage==='ar'||appLanguage==='ur')?'rtl':'ltr'}
+let languageObserver=null;
+function applyAppLanguage(){translatePage();const strong=$('.settings-language-open>strong');if(strong)strong.textContent=languageNames[appLanguage]||'English';const h=$('#home-hero-title');if(h){const greeting=homeGreeting();h.textContent=greeting;h.insertAdjacentHTML('beforeend','<span class="lime-dot">.</span>')}}
+if(!languageObserver&&document.body){languageObserver=new MutationObserver(records=>{for(const record of records){if(record.type==='childList')record.addedNodes.forEach(translateNode);else if(record.type==='characterData')translateNode(record.target)}});languageObserver.observe(document.body,{subtree:true,childList:true,characterData:true})}
+function homeGreeting(){const hour=new Date().getHours();const key=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';return translateValue(key)}
 applyAppTheme();applyAppLanguage();
 function openSettings(){
  const hi=appLanguage==='hi';
@@ -43,7 +134,7 @@ function openSettings(){
  '<button class="settings-row" data-setting-action="cover"><span class="settings-row-icon">▧</span><span><b>'+(hi?'कवर इमेज':'Cover image')+'</b><small>'+(hi?'प्रोफ़ाइल कवर बदलें':'Personalise your profile cover')+'</small></span><i>›</i></button>'+
  '<button class="settings-row" data-setting-action="profile"><span class="settings-row-icon">✎</span><span><b>'+(hi?'प्रोफ़ाइल जानकारी':'Edit profile details')+'</b><small>'+(hi?'नाम, यूज़रनेम, बायो और वेबसाइट':'Name, username, bio and website')+'</small></span><i>›</i></button></div>'+
  '<div class="settings-group"><h3>'+(hi?'प्राथमिकताएँ':'Preferences')+'</h3><div class="settings-preference"><div><b>'+themeLabel+'</b><small>'+(hi?'लाइट या डार्क मोड चुनें':'Choose your appearance')+'</small></div><div class="settings-segment"><button data-theme-choice="light" class="'+(appTheme==='light'?'active':'')+'">☀ '+(hi?'लाइट':'Light')+'</button><button data-theme-choice="dark" class="'+(appTheme==='dark'?'active':'')+'">☾ '+(hi?'डार्क':'Dark')+'</button></div></div>'+
- '<button type="button" class="settings-language settings-language-open" data-language-open><span><b>'+languageLabel+'</b><small>'+(hi?'ऐप की भाषा चुनें':'Choose your app language')+'</small></span><strong>'+(appLanguage==='hi'?'हिन्दी':'English')+'</strong><i>›</i></button></div>'+
+ '<button type="button" class="settings-language settings-language-open" data-language-open><span><b>'+languageLabel+'</b><small>'+(hi?'ऐप की भाषा चुनें':'Choose your app language')+'</small></span><strong>'+(languageNames[appLanguage]||'English')+'</strong><i>›</i></button></div>'+
  '<div class="settings-group"><h3>'+(hi?'और सेटिंग्स':'More settings')+'</h3><div class="settings-soon"><span>♧</span><div><b>'+(hi?'प्राइवेसी और सुरक्षा':'Privacy & safety')+'</b><small>'+(hi?'अकाउंट कनेक्शन के बाद उपलब्ध होगा':'Available when account services are connected')+'</small></div><em>'+(hi?'जल्द':'Soon')+'</em></div><div class="settings-soon"><span>♢</span><div><b>'+(hi?'नोटिफ़िकेशन':'Notifications')+'</b><small>'+(hi?'नोटिफ़िकेशन प्राथमिकताएँ':'Manage alerts and updates')+'</small></div><em>'+(hi?'जल्द':'Soon')+'</em></div><div class="settings-soon"><span>ⓘ</span><div><b>'+(hi?'मदद और सपोर्ट':'Help & support')+'</b><small>'+(hi?'1WORLD सहायता केंद्र':'Get help with 1WORLD')+'</small></div><em>'+(hi?'जल्द':'Soon')+'</em></div></div>'+
  '<p class="settings-footnote">1WORLD · Your world, your way</p></div>');
  $('#modal').classList.add('settings-mode');
@@ -104,8 +195,9 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 /* Personalized time greeting and rotating 1WORLD brand headlines. */
 function startHomeHeadline(){
  const title=$('#home-hero-title');if(!title)return;
- const greeting=()=>{const hour=new Date().getHours();if(appLanguage==='hi')return hour<12?'सुप्रभात':hour<17?'नमस्कार':'शुभ संध्या';return hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';};
- const headlines=appLanguage==='hi'?[greeting(),'कुछ नया बनाएं','पल साझा करें','जुड़े रहें','खुलकर खोजें','साथ बढ़ें']:[greeting(),'Create More','Share Moments','Stay Connected','Explore Freely','Discover Together'];
+ const greeting=()=>homeGreeting();
+ const taglines={en:['Create More','Share Moments','Stay Connected','Explore Freely','Discover Together'],hi:['कुछ नया बनाएं','पल साझा करें','जुड़े रहें','खुलकर खोजें','साथ बढ़ें'],ur:['نیا بنائیں','لمحات بانٹیں','جڑے رہیں','کھل کر دریافت کریں','ساتھ بڑھیں'],ar:['اصنع المزيد','شارك اللحظات','ابق متصلاً','اكتشف بحرية','اكتشف معًا'],bn:['আরও তৈরি করুন','মুহূর্ত ভাগ করুন','সংযুক্ত থাকুন','নির্বিঘ্নে ঘুরুন','একসাথে আবিষ্কার'],es:['Crea más','Comparte momentos','Sigue conectado','Explora libremente','Descubre juntos'],fr:['Créez plus','Partagez des moments','Restez connecté','Explorez librement','Découvrez ensemble'],pt:['Crie mais','Compartilhe momentos','Fique conectado','Explore livremente','Descubra juntos'],id:['Ciptakan lebih','Bagikan momen','Tetap terhubung','Jelajahi bebas','Temukan bersama'],tr:['Daha fazlasını yarat','Anları paylaş','Bağlantıda kal','Özgürce keşfet','Birlikte keşfet']};
+ const headlines=[greeting(),...(taglines[appLanguage]||taglines.en)];
  let index=0;
  const show=()=>{title.classList.remove('hero-headline-enter');title.textContent=headlines[index];void title.offsetWidth;title.classList.add('hero-headline-enter')};
  show();
@@ -223,10 +315,9 @@ document.addEventListener('click',e=>{
 });
 function renderNewPeople(){const el=$('#new-person-list'),input=$('#new-person');if(!el||!input)return;const q=input.value.toLowerCase();el.innerHTML=creators.filter(c=>(c.name+c.user).toLowerCase().includes(q)).map(c=>'<button class="conversation" data-chat="'+esc(c.name)+'">'+avatar(c.initial,photo(c.photo))+'<span class="conversation-copy"><b>'+esc(c.name)+'</b><small>'+esc(c.user)+'</small></span></button>').join('')}
 function openLanguagePicker(){
- const hi=appLanguage==='hi';
  const choices=[
-  {code:'en',name:'English',native:'English',flag:'🇬🇧',ready:true},
-  {code:'hi',name:'Hindi',native:'हिन्दी',flag:'🇮🇳',ready:true},
+  {code:'en',name:'English',native:'English',flag:'🇬🇧'},
+  {code:'hi',name:'Hindi',native:'हिन्दी',flag:'🇮🇳'},
   {code:'ur',name:'Urdu',native:'اردو',flag:'🇵🇰'},
   {code:'ar',name:'Arabic',native:'العربية',flag:'🇸🇦'},
   {code:'bn',name:'Bengali',native:'বাংলা',flag:'🇧🇩'},
@@ -236,7 +327,8 @@ function openLanguagePicker(){
   {code:'id',name:'Indonesian',native:'Bahasa Indonesia',flag:'🇮🇩'},
   {code:'tr',name:'Turkish',native:'Türkçe',flag:'🇹🇷'}
  ];
- openModal('<div class="language-picker"><div class="language-picker-head"><span class="language-picker-symbol">文</span><div><p>1WORLD · LANGUAGE</p><h2 id="modal-title">'+(hi?'भाषा चुनें':'Choose language')+'</h2><small>'+(hi?'अपनी पसंद की भाषा चुनें':'Select your preferred app language')+'</small></div></div><div class="language-picker-list">'+choices.map(item=>'<button type="button" class="language-choice '+(appLanguage===item.code?'selected':'')+' '+(!item.ready?'language-soon':'')+'" data-language-choice="'+item.code+'" '+(!item.ready?'aria-disabled="true"':'')+'><span class="language-flag">'+item.flag+'</span><span class="language-choice-copy"><b>'+item.name+'</b><small>'+item.native+'</small></span>'+(item.ready?'<span class="language-check">'+(appLanguage===item.code?'✓':'')+'</span>':'<em>'+(hi?'जल्द':'Soon')+'</em>')+'</button>').join('')+'</div><p class="language-picker-note">'+(hi?'अभी English और हिन्दी उपलब्ध हैं। बाकी भाषाएँ जल्द जोड़ी जाएँगी।':'English and Hindi are available now. More languages are coming soon.')+'</p></div>');
+ const title=translateValue('Choose language'),subtitle=translateValue('Select your preferred app language');
+ openModal('<div class="language-picker"><div class="language-picker-head"><span class="language-picker-symbol">文</span><div><p>1WORLD · LANGUAGE</p><h2 id="modal-title">'+title+'</h2><small>'+subtitle+'</small></div></div><div class="language-picker-list">'+choices.map(item=>'<button type="button" class="language-choice '+(appLanguage===item.code?'selected':'')+'" data-language-choice="'+item.code+'"><span class="language-flag">'+item.flag+'</span><span class="language-choice-copy"><b>'+item.name+'</b><small>'+item.native+'</small></span><span class="language-check">'+(appLanguage===item.code?'✓':'')+'</span></button>').join('')+'</div><p class="language-picker-note">10 languages · Select to apply instantly</p></div>');
  $('#modal').classList.add('language-picker-mode');
 }
 document.addEventListener('click',e=>{
@@ -245,8 +337,8 @@ document.addEventListener('click',e=>{
  const choice=e.target.closest('[data-language-choice]');
  if(!choice)return;
  const code=choice.dataset.languageChoice;
- if(!['en','hi'].includes(code)){toast(appLanguage==='hi'?'यह भाषा जल्द उपलब्ध होगी':'This language is coming soon');return}
- appLanguage=code;saveAppSettings();applyAppLanguage();startHomeHeadline();haptic('light');closeModal();openSettings();toast(appLanguage==='hi'?'भाषा हिन्दी में सेट की गई':'Language set to English');
+ if(!supportedLanguages.includes(code))return;
+ appLanguage=code;saveAppSettings();applyAppLanguage();startHomeHeadline();haptic('light');closeModal();openSettings();toast(translateValue('Language')+' · '+(languageNames[code]||'English'));
 });
 $('#discover-search').addEventListener('input',renderPeople);$('#message-search').addEventListener('input',renderInbox);document.addEventListener('input',e=>{if(e.target.id==='new-person')renderNewPeople()});
 $('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeModal()});
