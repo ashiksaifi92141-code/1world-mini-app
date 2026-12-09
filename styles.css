@@ -472,3 +472,9 @@ body.modal-open{overflow:hidden;position:fixed;width:100%}
 .edit-profile-actions{position:relative;z-index:3;flex:0 0 auto;padding:10px 0 max(8px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid #eff1ed}
 .edit-profile-actions .modal-primary{display:block;min-height:52px;margin:0!important;border-radius:14px!important;background:var(--lime);color:#20251b;font-size:15px;font-weight:800}
 @media(max-height:520px){#modal.edit-profile-mode .modal-panel{padding-top:12px}.edit-profile-fields h2{margin-bottom:8px!important}.edit-profile-fields label{margin-top:8px!important}.edit-profile-fields textarea{min-height:70px}}
+
+.edit-profile-hint{display:block;margin:6px 0 4px!important;color:#899187;font-size:11px!important;line-height:1.4}
+.edit-profile-fields #edit-website{color:#202326!important;-webkit-text-fill-color:#202326!important;caret-color:#202326!important}
+.profile-website-link{display:inline-block;max-width:100%;margin:8px 0 2px;color:#287bdc;font-size:13px;font-weight:650;text-decoration:none;overflow-wrap:anywhere}
+.profile-website-link[hidden]{display:none}
+.profile-website-link:before{content:"↗";display:inline-block;margin-right:6px;font-weight:700}
