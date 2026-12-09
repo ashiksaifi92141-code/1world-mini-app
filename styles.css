@@ -1040,3 +1040,36 @@ body.modal-open{overscroll-behavior:none}
  #modal.reels-viewer-mode .reel-action{width:40px!important;min-width:40px!important}
  #modal.reels-viewer-mode .reel-viewer-caption{left:max(13px,env(safe-area-inset-left))!important;right:calc(55px + env(safe-area-inset-right))!important}
 }
+
+
+/* Reels grid: remove native button inset/border so media fills each tile */
+.reels-grid{align-items:stretch;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.reels-grid .reel-card{
+  display:block!important;position:relative!important;isolation:isolate;
+  width:100%!important;min-width:0!important;height:clamp(245px,64vw,330px)!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:13px!important;
+  appearance:none!important;-webkit-appearance:none!important;
+  overflow:hidden!important;background:#17191d!important;box-shadow:none!important;
+  line-height:normal!important;text-align:left!important;
+}
+.reels-grid .reel-card>img,
+.reels-grid .reel-card>video{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;max-width:none!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:inherit!important;
+  object-fit:cover!important;
+}
+.reels-grid .reel-card:after{z-index:0;pointer-events:none}
+.reels-grid .reel-card .reel-info{z-index:1;left:11px;right:11px;bottom:12px;line-height:1.35}
+.reels-grid .reel-card .reel-video-indicator{
+  position:absolute;z-index:2;top:10px;right:10px;
+  width:27px;height:27px;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.28);border-radius:50%;
+  background:rgba(18,20,24,.42);backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);color:#fff;text-shadow:none;
+}
+.reels-grid .reel-card .reel-video-indicator svg{
+  display:block;width:13px;height:13px;fill:currentColor;stroke:none;
+  margin-left:1px;
+}
+@media(max-width:380px){.reels-grid{gap:8px}.reels-grid .reel-card{height:clamp(225px,64vw,285px)!important}}
