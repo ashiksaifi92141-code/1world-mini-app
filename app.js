@@ -43,7 +43,7 @@ function openSettings(){
  '<button class="settings-row" data-setting-action="cover"><span class="settings-row-icon">▧</span><span><b>'+(hi?'कवर इमेज':'Cover image')+'</b><small>'+(hi?'प्रोफ़ाइल कवर बदलें':'Personalise your profile cover')+'</small></span><i>›</i></button>'+
  '<button class="settings-row" data-setting-action="profile"><span class="settings-row-icon">✎</span><span><b>'+(hi?'प्रोफ़ाइल जानकारी':'Edit profile details')+'</b><small>'+(hi?'नाम, यूज़रनेम, बायो और वेबसाइट':'Name, username, bio and website')+'</small></span><i>›</i></button></div>'+
  '<div class="settings-group"><h3>'+(hi?'प्राथमिकताएँ':'Preferences')+'</h3><div class="settings-preference"><div><b>'+themeLabel+'</b><small>'+(hi?'लाइट या डार्क मोड चुनें':'Choose your appearance')+'</small></div><div class="settings-segment"><button data-theme-choice="light" class="'+(appTheme==='light'?'active':'')+'">☀ '+(hi?'लाइट':'Light')+'</button><button data-theme-choice="dark" class="'+(appTheme==='dark'?'active':'')+'">☾ '+(hi?'डार्क':'Dark')+'</button></div></div>'+
- '<label class="settings-language"><span><b>'+languageLabel+'</b><small>'+(hi?'ऐप की भाषा चुनें':'Choose your app language')+'</small></span><select id="app-language"><option value="en" '+(appLanguage==='en'?'selected':'')+'>English</option><option value="hi" '+(appLanguage==='hi'?'selected':'')+'>हिन्दी</option></select></label></div>'+
+ '<button type="button" class="settings-language settings-language-open" data-language-open><span><b>'+languageLabel+'</b><small>'+(hi?'ऐप की भाषा चुनें':'Choose your app language')+'</small></span><strong>'+(appLanguage==='hi'?'हिन्दी':'English')+'</strong><i>›</i></button></div>'+
  '<div class="settings-group"><h3>'+(hi?'और सेटिंग्स':'More settings')+'</h3><div class="settings-soon"><span>♧</span><div><b>'+(hi?'प्राइवेसी और सुरक्षा':'Privacy & safety')+'</b><small>'+(hi?'अकाउंट कनेक्शन के बाद उपलब्ध होगा':'Available when account services are connected')+'</small></div><em>'+(hi?'जल्द':'Soon')+'</em></div><div class="settings-soon"><span>♢</span><div><b>'+(hi?'नोटिफ़िकेशन':'Notifications')+'</b><small>'+(hi?'नोटिफ़िकेशन प्राथमिकताएँ':'Manage alerts and updates')+'</small></div><em>'+(hi?'जल्द':'Soon')+'</em></div><div class="settings-soon"><span>ⓘ</span><div><b>'+(hi?'मदद और सपोर्ट':'Help & support')+'</b><small>'+(hi?'1WORLD सहायता केंद्र':'Get help with 1WORLD')+'</small></div><em>'+(hi?'जल्द':'Soon')+'</em></div></div>'+
  '<p class="settings-footnote">1WORLD · Your world, your way</p></div>');
  $('#modal').classList.add('settings-mode');
@@ -150,7 +150,7 @@ function navigateBack(){
 function syncModalViewport(){const modal=$('#modal');if(!modal?.classList.contains('edit-profile-mode'))return;const vv=window.visualViewport;if(vv){modal.style.height=vv.height+'px';modal.style.top=vv.offsetTop+'px'}else{modal.style.height='100dvh';modal.style.top='0'}}
 if(window.visualViewport){window.visualViewport.addEventListener('resize',syncModalViewport);window.visualViewport.addEventListener('scroll',syncModalViewport)}
 function openModal(content){const keepKeyboardClosed=content.includes('edit-profile-layout');$('#modal').classList.remove('reels-viewer-mode');$('#modal-content').innerHTML=content;$('#modal').classList.add('open');$('#modal').setAttribute('aria-hidden','false');document.body.classList.add('modal-open');$('#modal-panel')?.scrollTo?.(0,0);requestAnimationFrame(()=>{if(!keepKeyboardClosed)$('#modal-content input,#modal-content textarea')?.focus()})}
-function closeModal(){const wasReel=$('#modal').classList.contains('reels-viewer-mode');$('#modal').classList.remove('open','comments-mode','edit-profile-mode','reels-viewer-mode','settings-mode');$('#modal').setAttribute('aria-hidden','true');document.body.classList.remove('modal-open');$('#modal-content').innerHTML='';if(wasReel)exitReelFullscreen();if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null}}
+function closeModal(){const wasReel=$('#modal').classList.contains('reels-viewer-mode');$('#modal').classList.remove('open','comments-mode','edit-profile-mode','reels-viewer-mode','settings-mode','language-picker-mode');$('#modal').setAttribute('aria-hidden','true');document.body.classList.remove('modal-open');$('#modal-content').innerHTML='';if(wasReel)exitReelFullscreen();if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null}}
 function getSeenStoryUsers(){try{return JSON.parse(localStorage.getItem('oneworld_seen_stories_v1')||'[]')}catch{return []}}
 function markStorySeen(user){try{const seen=getSeenStoryUsers();if(!seen.includes(user)){seen.push(user);localStorage.setItem('oneworld_seen_stories_v1',JSON.stringify(seen))}}catch{}}
 function renderStories(){const seenUsers=getSeenStoryUsers();$('#stories').innerHTML='<button class="story" data-story="0"><span class="story-ring '+(myStory?'':'seen')+'"><span class="story-face">'+(myStory&&myStory.image?'<img src="'+esc(myStory.image)+'" alt="">':avatarUrl?'<img src="'+esc(avatarUrl)+'" alt="">':esc(myName[0]||'A'))+'</span><i class="story-add">+</i></span><span class="story-name">Your story</span></button>'+creators.map((c,i)=>'<button class="story" data-story="'+(i+1)+'"><span class="story-ring '+(seenUsers.includes(c.user)?'seen':'unseen')+'"><span class="story-face"><img src="'+photo(c.photo)+'" alt=""></span></span><span class="story-name">'+esc(c.name.split(' ')[0])+'</span></button>').join('')}
@@ -222,7 +222,32 @@ document.addEventListener('click',e=>{
  if(e.target.id==='new-person'){renderNewPeople();return}
 });
 function renderNewPeople(){const el=$('#new-person-list'),input=$('#new-person');if(!el||!input)return;const q=input.value.toLowerCase();el.innerHTML=creators.filter(c=>(c.name+c.user).toLowerCase().includes(q)).map(c=>'<button class="conversation" data-chat="'+esc(c.name)+'">'+avatar(c.initial,photo(c.photo))+'<span class="conversation-copy"><b>'+esc(c.name)+'</b><small>'+esc(c.user)+'</small></span></button>').join('')}
-document.addEventListener('change',e=>{if(e.target.id==='app-language'){appLanguage=e.target.value==='hi'?'hi':'en';saveAppSettings();applyAppLanguage();startHomeHeadline();closeModal();openSettings();toast(appLanguage==='hi'?'भाषा हिन्दी में सेट की गई':'Language set to English')}});
+function openLanguagePicker(){
+ const hi=appLanguage==='hi';
+ const choices=[
+  {code:'en',name:'English',native:'English',flag:'🇬🇧',ready:true},
+  {code:'hi',name:'Hindi',native:'हिन्दी',flag:'🇮🇳',ready:true},
+  {code:'ur',name:'Urdu',native:'اردو',flag:'🇵🇰'},
+  {code:'ar',name:'Arabic',native:'العربية',flag:'🇸🇦'},
+  {code:'bn',name:'Bengali',native:'বাংলা',flag:'🇧🇩'},
+  {code:'es',name:'Spanish',native:'Español',flag:'🇪🇸'},
+  {code:'fr',name:'French',native:'Français',flag:'🇫🇷'},
+  {code:'pt',name:'Portuguese',native:'Português',flag:'🇧🇷'},
+  {code:'id',name:'Indonesian',native:'Bahasa Indonesia',flag:'🇮🇩'},
+  {code:'tr',name:'Turkish',native:'Türkçe',flag:'🇹🇷'}
+ ];
+ openModal('<div class="language-picker"><div class="language-picker-head"><span class="language-picker-symbol">文</span><div><p>1WORLD · LANGUAGE</p><h2 id="modal-title">'+(hi?'भाषा चुनें':'Choose language')+'</h2><small>'+(hi?'अपनी पसंद की भाषा चुनें':'Select your preferred app language')+'</small></div></div><div class="language-picker-list">'+choices.map(item=>'<button type="button" class="language-choice '+(appLanguage===item.code?'selected':'')+' '+(!item.ready?'language-soon':'')+'" data-language-choice="'+item.code+'" '+(!item.ready?'aria-disabled="true"':'')+'><span class="language-flag">'+item.flag+'</span><span class="language-choice-copy"><b>'+item.name+'</b><small>'+item.native+'</small></span>'+(item.ready?'<span class="language-check">'+(appLanguage===item.code?'✓':'')+'</span>':'<em>'+(hi?'जल्द':'Soon')+'</em>')+'</button>').join('')+'</div><p class="language-picker-note">'+(hi?'अभी English और हिन्दी उपलब्ध हैं। बाकी भाषाएँ जल्द जोड़ी जाएँगी।':'English and Hindi are available now. More languages are coming soon.')+'</p></div>');
+ $('#modal').classList.add('language-picker-mode');
+}
+document.addEventListener('click',e=>{
+ const open=e.target.closest('[data-language-open]');
+ if(open){e.preventDefault();openLanguagePicker();return}
+ const choice=e.target.closest('[data-language-choice]');
+ if(!choice)return;
+ const code=choice.dataset.languageChoice;
+ if(!['en','hi'].includes(code)){toast(appLanguage==='hi'?'यह भाषा जल्द उपलब्ध होगी':'This language is coming soon');return}
+ appLanguage=code;saveAppSettings();applyAppLanguage();startHomeHeadline();haptic('light');closeModal();openSettings();toast(appLanguage==='hi'?'भाषा हिन्दी में सेट की गई':'Language set to English');
+});
 $('#discover-search').addEventListener('input',renderPeople);$('#message-search').addEventListener('input',renderInbox);document.addEventListener('input',e=>{if(e.target.id==='new-person')renderNewPeople()});
 $('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('open'))closeModal();else navigateBack()}});
