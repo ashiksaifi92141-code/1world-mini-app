@@ -13,12 +13,14 @@ Serve this folder over HTTP (for example, `python3 -m http.server 8080`) and ope
 - Reels: reel gallery and local reel creation preview.
 - Live: live-room setup and room-list preview.
 - Inbox: message list, Requests view, creator search, conversation and local message preview.
-- Profile: cover preview, editable profile details, post grid, reels and saved tabs.
+- Profile: editable profile details, profile-photo and cover-photo previews, post grid, reels and saved tabs.
+- Stories: create a local photo/video/text story preview from the story rail.
+- Inbox requests: accept or decline incoming demo message requests; accepted requests move into Messages.
 - Shared UI: responsive bottom navigation, accessible labels, modal sheets, toast feedback and Telegram WebApp ready/expand hooks.
 
 ## Preview-only behavior
 
-This branch is a frontend implementation. User accounts, authentication, persistent posts/media, real-time messaging, actual live video broadcasting, notifications, moderation, payments and admin tools are not connected yet. Interactions that create or update content currently run in local browser memory and are not synced between users.
+This branch is a frontend implementation. User accounts, authentication, persistent posts/media, real-time messaging, actual live video broadcasting, notifications, moderation, payments and admin tools are not connected yet. Interactions that create or update content currently run in local browser memory, reset on reload, and are not synced between users. Uploaded media previews use temporary browser object URLs.
 
 ## Backend and security work — later phase
 
