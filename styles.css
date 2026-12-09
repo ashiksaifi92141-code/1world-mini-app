@@ -1137,3 +1137,10 @@ body.modal-open{overscroll-behavior:none}
 
 /* Home subtitle spacing for wrapped animated headlines */
 #page-home .welcome-row .muted{margin-top:17px!important}
+
+
+/* Keep subtitle close to actual headline; reserve remaining hero height below it */
+#page-home .welcome-row>div:first-child{min-height:112px!important;display:block}
+#home-hero-title{height:auto!important;min-height:0!important;max-height:none!important}
+#home-hero-title.hero-headline-two-lines{font-size:24px!important;line-height:1.1!important}
+#home-hero-title:not(.hero-headline-two-lines){font-size:27px!important;line-height:1.1!important}
