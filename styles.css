@@ -2435,3 +2435,50 @@ html[data-theme="dark"] #page-profile .profile-tabs button:focus-visible{
     transition:none!important;
   }
 }
+
+
+/* v89 — lock profile tab icon proportions across mobile viewport scales */
+html[data-theme="dark"] #page-profile .profile-tabs{
+  align-items:center;
+  justify-content:space-around;
+}
+html[data-theme="dark"] #page-profile .profile-tabs button{
+  flex:1 1 0;
+  min-width:0;
+  padding:0;
+  box-sizing:border-box;
+}
+html[data-theme="dark"] #page-profile .profile-tabs button .profile-tab-glass{
+  box-sizing:border-box;
+  flex:0 0 58px;
+  width:58px;
+  min-width:58px;
+  max-width:58px;
+  height:52px;
+  min-height:52px;
+  max-height:52px;
+  aspect-ratio:58 / 52;
+}
+html[data-theme="dark"] #page-profile .profile-tabs button svg.profile-tab-symbol{
+  display:block;
+  flex:0 0 34px;
+  width:34px;
+  min-width:34px;
+  max-width:34px;
+  height:34px;
+  min-height:34px;
+  max-height:34px;
+  aspect-ratio:1 / 1;
+  preserveAspectRatio:xMidYMid meet;
+  object-fit:contain;
+}
+html[data-theme="dark"] #page-profile .profile-tabs button svg.profile-tab-clapper,
+html[data-theme="dark"] #page-profile .profile-tabs button svg.profile-tab-crown{
+  flex-basis:36px;
+  width:36px;
+  min-width:36px;
+  max-width:36px;
+  height:36px;
+  min-height:36px;
+  max-height:36px;
+}
