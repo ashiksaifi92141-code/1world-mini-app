@@ -1685,3 +1685,23 @@ html[data-theme="dark"] .file-picker-name,html[data-theme="dark"] .file-picker-h
 @keyframes filePickerSelected{0%{transform:scale(1)}45%{transform:scale(1.012)}100%{transform:scale(1)}}
 @keyframes filePickerCheck{0%{transform:scale(.75) rotate(-12deg)}70%{transform:scale(1.12) rotate(4deg)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.file-picker,.file-picker-control,.file-picker-icon,.file-picker-browse{animation:none!important;transition:none!important}.file-picker:focus-within .file-picker-control:before{animation:none!important}}
+
+
+/* Profile cover: show the complete uploaded image and remove template rings */
+.profile-cover{
+ height:auto!important;
+ min-height:150px;
+ max-height:320px;
+ aspect-ratio:3.2 / 1;
+ background:#111719!important;
+ overflow:hidden;
+}
+.cover-decoration{
+ background-size:contain!important;
+ background-repeat:no-repeat!important;
+ background-position:center!important;
+}
+.cover-decoration:after{display:none!important;content:none!important}
+.profile-cover.has-cover-photo .cover-decoration{
+ background-color:#111719;
+}
