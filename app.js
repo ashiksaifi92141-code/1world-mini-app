@@ -378,7 +378,7 @@ function openModal(content){
  $('#modal-content').innerHTML=content;enhanceFilePickers($('#modal-content'));
  /* Force the closed-sheet position to be painted before the open class is applied. */
  if(isComments)void $('#modal-panel').offsetHeight;
- modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('modal-open');
+ modal.classList.add('open');modal.setAttribute('aria-hidden','false');if(!isComments)document.body.classList.add('modal-open');else document.body.classList.remove('modal-open');
  $('#modal-panel')?.scrollTo?.(0,0);
  requestAnimationFrame(()=>{if(!keepKeyboardClosed)$('#modal-content input,#modal-content textarea')?.focus({preventScroll:true});});
 }
@@ -389,16 +389,16 @@ function closeModal(){
   if(modal.dataset.commentClosing==='true')return;
   modal.dataset.commentClosing='true';
   const returnToSettings=modalBackToSettings,restoreScrollY=modalReturnScrollY,restoreShellY=modalReturnShellScroll;
-  if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
+  /* Do not blur the focused control on iOS: it can reset the page scroll. */
   modal.classList.add('closing-comments');
   modal.classList.remove('open');
+  document.body.classList.remove('modal-open','comments-open');
   modalCloseTimer=window.setTimeout(()=>{
    modalCloseTimer=null;
    modal.classList.remove('comments-mode','keyboard-open','closing-comments');
    modal.removeAttribute('data-comment-closing');
    modal.setAttribute('aria-hidden','true');
-   document.body.classList.remove('modal-open','comments-open');
-   /* The comments overlay never moves the feed; avoid body unlock and window.scrollTo repaint. */
+   /* Comments never lock or restore the document scroll position. */
    $('#modal-content').innerHTML='';
    if(returnToSettings)openSettings();
   },340);
