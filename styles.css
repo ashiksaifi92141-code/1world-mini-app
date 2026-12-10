@@ -2929,3 +2929,55 @@ html[data-theme="dark"] #page-profile .profile-tabs button.active{
 }
 html[data-theme="dark"] #page-profile .profile-tabs button:after,
 html[data-theme="dark"] #page-profile .profile-tabs button.active:after{content:none!important;display:none!important}
+
+/* 1WORLD composer — restrained premium refresh */
+#modal.composer-mode{background:rgba(8,11,12,.58);backdrop-filter:blur(8px)}
+#modal.composer-mode .modal-panel{width:min(520px,100%);max-height:min(92dvh,900px);min-height:0;padding:25px 22px calc(22px + env(safe-area-inset-bottom));border-radius:25px 25px 0 0;background:#fff;color:#171b1c;transform:translateY(28px);transition:transform .42s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain}
+#modal.composer-mode.open .modal-panel{transform:translateY(0)}
+#modal.composer-mode .modal-close{display:none}
+#modal.composer-mode .composer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:0 0 20px}
+#modal.composer-mode .composer-kicker{display:block;font:700 9px/1 "DM Sans",sans-serif;letter-spacing:1.35px;color:#8b9293;margin:0 0 9px}
+#modal.composer-mode .composer-head h2{font:700 25px/1.12 "Manrope","DM Sans",sans-serif;letter-spacing:-.85px;margin:0 0 7px;color:inherit}
+#modal.composer-mode .composer-head p{font:400 13px/1.45 "DM Sans",sans-serif;color:#858d8e;margin:0}
+#modal.composer-mode .composer-dismiss{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:50%;background:#f0f2f1;color:#41494a;font:400 23px/1 "DM Sans";display:grid;place-items:center;transition:transform .2s,background .2s}
+#modal.composer-mode .composer-dismiss:active{transform:scale(.9)}
+#modal.composer-mode .composer-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#f1f3f2;margin:0 0 24px}
+#modal.composer-mode .composer-switch button{height:42px;border:0;border-radius:11px;background:transparent;color:#858c8d;font:600 13px "DM Sans";transition:background .28s,color .28s,box-shadow .28s,transform .28s}
+#modal.composer-mode .composer-switch button.active{background:#fff;color:#171b1c;box-shadow:0 2px 8px rgba(16,25,22,.09)}
+#modal.composer-mode .composer-switch button:active{transform:scale(.98)}
+#modal.composer-mode .composer-switch-icon{font-size:16px;margin-right:7px}
+#modal.composer-mode .composer-field-label{display:block;font:650 13px "DM Sans";color:inherit;margin:0 0 9px}
+#modal.composer-mode .composer-caption-wrap{position:relative;margin:0 0 21px}
+#modal.composer-mode .composer-caption-wrap textarea{display:block;width:100%;min-height:112px;max-height:190px;resize:vertical;border:1px solid #e3e7e6;border-radius:15px;background:#f8f9f8;padding:15px 15px 30px;color:#202627;font:400 14px/1.5 "DM Sans";outline:none;transition:border-color .2s,box-shadow .2s}
+#modal.composer-mode .composer-caption-wrap textarea:focus{border-color:#b8d92a;box-shadow:0 0 0 3px rgba(190,225,47,.13)}
+#modal.composer-mode .composer-caption-wrap textarea::placeholder{color:#9ba2a2}
+#modal.composer-mode .composer-counter{position:absolute;right:13px;bottom:10px;font:400 10px "DM Sans";color:#9ba2a2;pointer-events:none}
+#modal.composer-mode .file-picker{margin:0 0 5px;animation:composerUploadIn .32s ease both}
+#modal.composer-mode .file-picker-control{min-height:76px;padding:12px 14px;border-radius:15px;border:1px solid #e1e6e4;background:#f7f9f8;gap:12px}
+#modal.composer-mode .file-picker-icon{width:42px;height:42px;flex-basis:42px;border-radius:12px;background:#edf4d8;color:#78951b}
+#modal.composer-mode .file-picker-copy strong{font:650 13px "DM Sans";color:#222829}
+#modal.composer-mode .file-picker-name{font:400 11px "DM Sans";color:#92999a}
+#modal.composer-mode .file-picker-browse{padding:9px 13px;border-radius:10px;background:#d8ff35;color:#20251b;font:650 11px "DM Sans"}
+#modal.composer-mode .file-picker-hint{margin:8px 3px 0;color:#92999a;font:400 11px "DM Sans"}
+#modal.composer-mode .composer-preview{position:relative;margin:12px 0 0;animation:composerUploadIn .28s ease both}
+#modal.composer-mode .composer-preview .media-preview{display:block;width:100%;max-height:230px;object-fit:contain;border-radius:13px;background:#f0f2f1;margin:0}
+#modal.composer-mode .composer-file-ready{display:block;margin-top:6px;color:#718a1c;font:600 11px "DM Sans"}
+#modal.composer-mode .composer-publish{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;margin-top:25px;border:0;border-radius:14px;background:#d8ff35;color:#18200c;font:700 14px "DM Sans";box-shadow:none;transition:transform .18s,filter .18s,box-shadow .18s}
+#modal.composer-mode .composer-publish span{font-size:19px;line-height:1;transition:transform .2s}
+#modal.composer-mode .composer-publish:active{transform:scale(.985);filter:brightness(.96)}
+#modal.composer-mode .composer-publish:active span{transform:translateX(3px)}
+#modal.composer-mode .composer-publish:disabled{opacity:.65;transform:none}
+@keyframes composerUploadIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+html[data-theme="dark"] #modal.composer-mode .modal-panel{background:#111719;color:#f1f4f3}
+html[data-theme="dark"] #modal.composer-mode .composer-kicker{color:#8e999a}
+html[data-theme="dark"] #modal.composer-mode .composer-dismiss{background:#252d2f;color:#e9eeee}
+html[data-theme="dark"] #modal.composer-mode .composer-switch{background:#20282a}
+html[data-theme="dark"] #modal.composer-mode .composer-switch button{color:#9ba5a6}
+html[data-theme="dark"] #modal.composer-mode .composer-switch button.active{background:#303a3c;color:#f5f7f6;box-shadow:0 2px 8px #0005}
+html[data-theme="dark"] #modal.composer-mode .composer-caption-wrap textarea{background:#1b2426;border-color:#303b3d;color:#f2f5f4}
+html[data-theme="dark"] #modal.composer-mode .composer-caption-wrap textarea::placeholder{color:#899394}
+html[data-theme="dark"] #modal.composer-mode .file-picker-control{background:#1b2426;border-color:#303b3d}
+html[data-theme="dark"] #modal.composer-mode .file-picker-copy strong{color:#f0f4f3}
+html[data-theme="dark"] #modal.composer-mode .file-picker-name,html[data-theme="dark"] #modal.composer-mode .file-picker-hint{color:#98a3a4}
+html[data-theme="dark"] #modal.composer-mode .composer-preview .media-preview{background:#20292b}
+@media(prefers-reduced-motion:reduce){#modal.composer-mode .modal-panel,#modal.composer-mode .composer-switch button,#modal.composer-mode .composer-publish{transition:none}}
