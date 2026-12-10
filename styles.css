@@ -3977,3 +3977,16 @@ body.modal-open.comments-open{overflow:hidden!important;overscroll-behavior:none
  -webkit-backface-visibility:hidden;
 }
 #modal.comments-mode.closing-comments{pointer-events:none!important}
+
+/* Comments opened from the profile post viewer stay layered over the selected post. */
+#modal.profile-comments-open{z-index:100!important}
+#modal.profile-comments-open .profile-comments-overlay{position:fixed!important;inset:0!important;z-index:30!important;display:flex!important;align-items:flex-end!important;justify-content:center!important}
+#modal.profile-comments-open .profile-comments-backdrop{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border:0!important;background:rgba(0,0,0,.42)!important}
+#modal.profile-comments-open .profile-comments-sheet{position:relative!important;z-index:1!important;display:flex!important;flex-direction:column!important;width:100%!important;max-width:620px!important;height:min(58dvh,520px)!important;min-height:340px!important;max-height:calc(100dvh - env(safe-area-inset-top) - 8px)!important;padding:18px 18px max(10px,env(safe-area-inset-bottom))!important;overflow:hidden!important;box-sizing:border-box!important;border-radius:22px 22px 0 0!important;background:var(--surface,#151b1b)!important;color:var(--ink,#f2f5f4)!important}
+#modal.profile-comments-open .profile-comments-grip{width:54px;height:5px;flex:0 0 5px;border-radius:9px;background:#687274;margin:0 auto 12px}
+#modal.profile-comments-open .profile-comments-close{position:absolute;right:18px;top:54px;width:42px;height:42px;border:0;border-radius:50%;background:var(--surface-2,#273032);color:inherit;font-size:25px}
+#modal.profile-comments-open .ig-comments-top{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;flex:0 0 auto!important;padding:4px 0 14px!important;border-bottom:1px solid var(--line)!important}
+#modal.profile-comments-open .ig-comments-list{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
+#modal.profile-comments-open .ig-comment-composer{display:flex!important;flex:0 0 auto!important;align-items:center!important;gap:10px!important;padding:10px 0 0!important;border-top:1px solid var(--line)!important}
+#modal.profile-comments-open .ig-comment-composer textarea{flex:1 1 auto!important;min-width:0!important}
+@media(max-height:500px){#modal.profile-comments-open .profile-comments-sheet{height:72dvh!important;min-height:260px!important}}
