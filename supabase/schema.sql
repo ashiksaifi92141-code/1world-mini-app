@@ -168,4 +168,19 @@ create policy "Manage own blocks" on public.user_blocks for all to authenticated
 -- Explicit SQL privileges for the authenticated client.
 -- Row-level security policies above still decide which rows each user can access.
 grant usage on schema public to authenticated;
+
+-- Table privileges required by the app; RLS policies above remain the row-level security boundary.
 grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.posts to authenticated;
+grant select, insert, delete on public.post_likes to authenticated;
+grant select, insert, delete on public.comments to authenticated;
+grant select, insert, delete on public.follows to authenticated;
+grant select, insert on public.stories to authenticated;
+grant select on public.conversations to authenticated;
+grant select on public.conversation_members to authenticated;
+grant select, insert on public.messages to authenticated;
+grant select, insert, update on public.live_rooms to authenticated;
+grant select, insert on public.live_chat to authenticated;
+grant select on public.creator_subscriptions to authenticated;
+grant insert on public.reports to authenticated;
+grant select, insert, delete on public.user_blocks to authenticated;
