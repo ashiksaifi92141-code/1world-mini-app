@@ -3427,3 +3427,13 @@ html[data-theme="dark"] #modal.reels-viewer-mode .reel-viewer.has-reel-comments 
 @media(max-width:380px){
  #page-reels #reels-feed.reels-grid{width:calc(100% + 32px)!important;margin-left:-16px!important;margin-right:-16px!important}
 }
+
+
+/* Definitive fix: the old CSS triangle was the extra Play icon. */
+#modal.reels-viewer-mode .reel-play-indicator::before,
+#modal.reels-viewer-mode .reel-play-indicator:before{
+ content:none!important;display:none!important;visibility:hidden!important;
+ width:0!important;height:0!important;border:0!important;margin:0!important;
+}
+#modal.reels-viewer-mode .reel-play-indicator svg{display:block!important;visibility:visible!important}
+#modal.reels-viewer-mode .reel-play-indicator path{display:block!important}
