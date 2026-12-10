@@ -3437,3 +3437,81 @@ html[data-theme="dark"] #modal.reels-viewer-mode .reel-viewer.has-reel-comments 
 }
 #modal.reels-viewer-mode .reel-play-indicator svg{display:block!important;visibility:visible!important}
 #modal.reels-viewer-mode .reel-play-indicator path{display:block!important}
+
+
+/* 1WORLD unified motion system — calm, consistent, premium motion */
+:root{
+ --motion-fast:160ms;
+ --motion-base:240ms;
+ --motion-enter:320ms;
+ --motion-ease:cubic-bezier(.22,.72,.18,1);
+ --motion-out:cubic-bezier(.4,0,.2,1);
+}
+@media(prefers-reduced-motion:no-preference){
+ /* App navigation and page changes */
+ .page.active{animation:worldPageEnter var(--motion-enter) var(--motion-ease) both!important}
+ @keyframes worldPageEnter{
+  from{opacity:0;transform:translate3d(0,7px,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+ }
+ .bottom-nav .nav-item{transition:color var(--motion-base) var(--motion-ease),background var(--motion-base) var(--motion-ease),transform var(--motion-fast) var(--motion-ease)!important}
+ .bottom-nav .nav-item.active svg{animation:none!important;filter:none!important}
+ .bottom-nav .nav-item.active:before{animation:none!important;opacity:.65}
+ /* Quiet story rings: no continuous spinning/pulsing while idle */
+ .story-ring:not(.seen){animation:none!important}
+ .story-ring{transition:transform var(--motion-base) var(--motion-ease),box-shadow var(--motion-base) var(--motion-ease)!important}
+ /* Consistent tactile response */
+ button,.post-media,.profile-tile,.share-person,.language-choice,.file-picker-control{
+  transition-duration:var(--motion-base)!important;
+  transition-timing-function:var(--motion-ease)!important;
+ }
+ button:active:not(:disabled){transition-duration:100ms!important}
+ .round-create:active,.nav-plus:active,.follow-button:active,.lime-button:active,
+ .composer-publish:active,.modal-primary:active{transform:scale(.97)!important}
+ /* Sheets and dialogs */
+ .modal-backdrop{transition:opacity var(--motion-base) var(--motion-out)!important}
+ .modal-panel{transition:transform var(--motion-enter) var(--motion-ease)!important}
+ #modal.open .modal-panel{transition:transform var(--motion-enter) var(--motion-ease)!important}
+ .reel-comments-overlay{transition:opacity var(--motion-base) var(--motion-out)!important}
+ .reel-comments-sheet{transition:transform var(--motion-enter) var(--motion-ease)!important}
+ .share-person-checkmark{transition:transform var(--motion-base) var(--motion-ease),background var(--motion-base) var(--motion-ease),border-color var(--motion-base) var(--motion-ease)!important}
+ .language-picker{animation:worldSheetContentIn var(--motion-enter) var(--motion-ease) both!important}
+ .language-choice{animation:worldChoiceIn var(--motion-enter) var(--motion-ease) both!important}
+ @keyframes worldSheetContentIn{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+ @keyframes worldChoiceIn{from{opacity:0;transform:translate3d(0,5px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+ /* Likes and comments: quick, restrained feedback */
+ .post-action[data-like] svg.heart-pop{animation:worldHeartTap 420ms var(--motion-ease)!important}
+ .post-action.liked svg{animation:worldHeartTap 420ms var(--motion-ease)!important}
+ .reel-action.liked .reel-action-icon svg{animation:worldHeartTap 420ms var(--motion-ease)!important}
+ @keyframes worldHeartTap{0%{transform:scale(1)}38%{transform:scale(1.22)}72%{transform:scale(.96)}100%{transform:scale(1)}}
+ .ig-like-burst.show{animation:worldLikeBurst 620ms var(--motion-ease) forwards!important}
+ @keyframes worldLikeBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}24%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}68%{opacity:.95;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.04)}}
+ .comment-added,.ig-comment-new{animation:worldCommentIn 260ms var(--motion-ease) both!important}
+ @keyframes worldCommentIn{from{opacity:0;transform:translate3d(0,6px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+ /* Profile tab icons: remove over-bouncy effects and sweeping glare */
+ html[data-theme="dark"] #page-profile .profile-tabs button.active .profile-tab-glass:after{animation:none!important}
+ html[data-theme="dark"] #page-profile .profile-tabs button.active svg.profile-tab-symbol,
+ html[data-theme="dark"] #page-profile .profile-tabs button.active .profile-tab-mosaic rect,
+ html[data-theme="dark"] #page-profile .profile-tabs button.active .profile-tab-clapper path:first-child,
+ html[data-theme="dark"] #page-profile .profile-tabs button.active .profile-tab-crown{animation:none!important}
+ html[data-theme="dark"] #page-profile .profile-tabs button .profile-tab-glass{transition:transform var(--motion-fast) var(--motion-ease),background var(--motion-base) var(--motion-ease),box-shadow var(--motion-base) var(--motion-ease)!important}
+ /* Upload picker feedback stays functional without exaggerated bounce */
+ .file-picker,.file-picker-control,.file-picker-icon,.file-picker-browse{animation-duration:var(--motion-enter)!important;animation-timing-function:var(--motion-ease)!important}
+ .file-picker:focus-within .file-picker-control:before{animation-duration:520ms!important}
+ .file-picker.file-picked .file-picker-control{animation:worldPickerConfirm 300ms var(--motion-ease)!important}
+ @keyframes worldPickerConfirm{0%{transform:scale(1)}45%{transform:scale(1.008)}100%{transform:scale(1)}}
+ /* Reel playback indicator and native vertical snap remain lightweight */
+ #modal.reels-viewer-mode .reel-play-indicator{transition:opacity 150ms var(--motion-out),transform 210ms var(--motion-ease)!important}
+ #modal.reels-viewer-mode .reel-viewer-track{scroll-behavior:smooth!important;scroll-snap-type:y mandatory!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .page.active,.language-picker,.language-choice,.comment-added,.ig-comment-new,
+ .ig-like-burst.show,.post-action[data-like] svg.heart-pop,.post-action.liked svg,
+ .reel-action.liked .reel-action-icon svg,.file-picker,.file-picker.file-picked .file-picker-control{
+  animation:none!important;
+ }
+ .modal-backdrop,.modal-panel,.reel-comments-overlay,.reel-comments-sheet,
+ button,.story-ring,.bottom-nav .nav-item,.share-person-checkmark{
+  transition:none!important;
+ }
+}
