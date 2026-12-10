@@ -3086,3 +3086,42 @@ html[data-theme="dark"] .content-option-row{border-color:#2b3436}
 #page-reels #reels-feed .reel-info small{display:block;font-size:9px;font-weight:500;margin-top:4px}
 #page-reels #reels-feed .reel-more-button{z-index:4}
 #modal.reels-viewer-mode .reel-viewer-stage{touch-action:pan-y;overscroll-behavior-y:contain}
+
+/* Reel owner menu belongs inside the action rail, directly below Like,
+   Comment and Share. Never overlay the grid thumbnail. */
+#page-reels #reels-feed .reel-more-button{display:none!important}
+#modal.reels-viewer-mode .reel-viewer-more{display:none!important}
+#modal.reels-viewer-mode .reel-viewer-actions{
+ width:48px!important;min-width:48px!important;max-width:48px!important;
+ gap:11px!important;align-items:center!important;
+}
+#modal.reels-viewer-mode .reel-action{
+ width:44px!important;min-width:44px!important;max-width:44px!important;
+ min-height:46px!important;height:auto!important;flex:0 0 auto!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:3px!important;padding:0!important;margin:0!important;
+ transform:none!important;scale:none!important;
+}
+#modal.reels-viewer-mode .reel-action-icon{
+ width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
+ flex:0 0 28px!important;display:grid!important;place-items:center!important;
+ line-height:1!important;transform:none!important;
+}
+#modal.reels-viewer-mode .reel-action-icon svg{
+ display:block!important;width:23px!important;height:23px!important;
+ max-width:23px!important;max-height:23px!important;flex:none!important;
+ stroke-width:1.8!important;transform:none!important;
+}
+#modal.reels-viewer-mode .reel-action b{
+ display:block!important;margin:0!important;font-size:10px!important;
+ line-height:12px!important;font-weight:600!important;white-space:nowrap!important;
+}
+#modal.reels-viewer-mode .reel-owner-menu .reel-owner-menu-icon{
+ color:#fff!important;font:700 25px/20px -apple-system,BlinkMacSystemFont,sans-serif!important;
+ letter-spacing:1px!important;white-space:nowrap!important;
+}
+#modal.reels-viewer-mode .reel-owner-menu:active{opacity:.72}
+@media(max-width:380px){
+ #modal.reels-viewer-mode .reel-viewer-actions{width:44px!important;min-width:44px!important;max-width:44px!important;gap:9px!important}
+ #modal.reels-viewer-mode .reel-action{width:42px!important;min-width:42px!important;max-width:42px!important}
+}
