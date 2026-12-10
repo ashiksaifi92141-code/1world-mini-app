@@ -1,5 +1,8 @@
 create extension if not exists pgcrypto;
 create table if not exists public.profiles(id uuid primary key references auth.users(id) on delete cascade,username text unique not null check(char_length(username) between 3 and 30),display_name text not null default '',bio text not null default '',avatar_url text,is_creator boolean not null default false,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+-- Profile fields used by the 1WORLD account and profile editor.
+alter table public.profiles add column if not exists cover_url text;
+alter table public.profiles add column if not exists website_url text;
 create table if not exists public.follows(follower_id uuid references public.profiles(id) on delete cascade,following_id uuid references public.profiles(id) on delete cascade,created_at timestamptz default now(),primary key(follower_id,following_id),check(follower_id<>following_id));
 create table if not exists public.posts(id uuid primary key default gen_random_uuid(),author_id uuid not null references public.profiles(id) on delete cascade,body text not null default '',media_url text,media_type text check(media_type in('image','video','none')),visibility text not null default 'public' check(visibility in('public','followers','subscribers')),created_at timestamptz not null default now());
 create table if not exists public.post_likes(post_id uuid references public.posts(id) on delete cascade,user_id uuid references public.profiles(id) on delete cascade,created_at timestamptz default now(),primary key(post_id,user_id));
