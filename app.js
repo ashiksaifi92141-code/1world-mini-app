@@ -1,5 +1,8 @@
 (()=>{'use strict';
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];
+/* Hide the fixed dock while the iOS keyboard shrinks the visual viewport. */
+function syncKeyboardNavigation(){const vv=window.visualViewport;const keyboardOpen=!!vv&&(window.innerHeight-vv.height)>120;document.documentElement.classList.toggle('keyboard-visible',keyboardOpen)}
+if(window.visualViewport){window.visualViewport.addEventListener('resize',syncKeyboardNavigation,{passive:true});window.visualViewport.addEventListener('scroll',syncKeyboardNavigation,{passive:true})}window.addEventListener('resize',syncKeyboardNavigation,{passive:true});syncKeyboardNavigation();
 const tg=window.Telegram?.WebApp;let reelFullscreenRequested=false,appFullscreenAttempted=false;
 function lockTelegramVerticalCloseSwipe(){try{if(tg&&typeof tg.disableVerticalSwipes==='function')tg.disableVerticalSwipes()}catch{}}
 function syncTelegramViewport(){lockTelegramVerticalCloseSwipe();document.documentElement.classList.toggle('telegram-fullscreen',!!tg?.isFullscreen);const h=Number(tg?.viewportHeight||window.visualViewport?.height||window.innerHeight);if(h>0)document.documentElement.style.setProperty('--oneworld-viewport-height',h+'px');const safe=tg?.safeAreaInset||{},content=tg?.contentSafeAreaInset||{};const top=Math.max(Number(content.top)||0,Number(safe.top)||0);const bottom=Math.max(Number(content.bottom)||0,Number(safe.bottom)||0);document.documentElement.style.setProperty('--oneworld-content-safe-top',top+'px');document.documentElement.style.setProperty('--oneworld-content-safe-bottom',bottom+'px')}
