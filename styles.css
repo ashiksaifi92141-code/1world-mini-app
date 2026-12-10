@@ -3614,3 +3614,7 @@ html[data-theme="dark"] #page-discover .creator-row{border-color:#303638!importa
 
 /* Fixed dock is mounted on body so iOS modal scroll restoration cannot offset it with the app shell. */
 .bottom-nav{max-width:504px!important;}
+
+
+/* Keep the dock from following the iOS keyboard animation; restore it at the normal viewport edge. */
+html.keyboard-visible .bottom-nav{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important;}
