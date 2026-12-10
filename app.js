@@ -507,9 +507,17 @@ function openProfilePostViewer(items,startId){
  const list=Array.isArray(items)?items.filter(Boolean):[];
  if(!list.length){toast('No posts to show yet');return}
  const start=Math.max(0,list.findIndex(p=>String(p.id)===String(startId)));
- const ordered=[...list.slice(start),...list.slice(0,start)];
- openModal('<div class="profile-post-viewer" id="profile-post-viewer">'+ordered.map(profilePostCard).join('')+'</div>');
+ // Preserve the profile's original post order. The tapped post remains in its
+ // real position (e.g. post 3 stays last), rather than rotating it to the top.
+ openModal('<div class="profile-post-viewer" id="profile-post-viewer">'+list.map(profilePostCard).join('')+'</div>');
  $('#modal').classList.add('profile-posts-mode');
+ const viewer=$('#profile-post-viewer');
+ if(viewer){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   const selected=viewer.querySelector('[data-profile-post-slide="'+CSS.escape(String(startId))+'"]');
+   if(selected)viewer.scrollTop=Math.max(0,selected.offsetTop);
+  }));
+ }
 }
 function renderProfile(){const own=myPosts;$('.profile-avatar').innerHTML=avatarUrl?'<img src="'+esc(avatarUrl)+'" alt="Profile photo">':esc(myName[0]||'A');$('.mini-avatar').innerHTML=avatarUrl?'<img src="'+esc(avatarUrl)+'" alt="">':esc(myName[0]||'A');$('#profile-title').textContent=myName;$('.profile-handle').textContent='@'+myHandle;$('#profile-bio').textContent=myBio;const websiteEl=$('#profile-website');if(websiteEl){if(myWebsite){websiteEl.href=myWebsite;websiteEl.textContent=myWebsite.replace(/^https?:\/\//,'').replace(/\/$/,'');websiteEl.hidden=false}else{websiteEl.removeAttribute('href');websiteEl.textContent='';websiteEl.hidden=true}}$('#post-count').textContent=own.length;const reelCount=$('#reel-count');if(reelCount)reelCount.textContent=userReels.length;const arr=profileMode==='posts'?own:profileMode==='saved'?[...myPosts,...posts].filter(p=>p.saved):profileMode==='reels'?userReels:[];$('#profile-grid').innerHTML=arr.length?arr.map(p=>{const isReel=profileMode==='reels',isVideo=isReel?!!p.video:String(p.mediaType||'').startsWith('video/');const media=isVideo?(p.poster?'<img class="profile-tile-poster" src="'+esc(p.poster)+'" alt="Reel thumbnail" loading="eager">':'<video src="'+esc(p.image||'')+'" muted playsinline webkit-playsinline preload="auto"></video>'):p.image?'<img src="'+esc(p.image)+'" alt="">':'<span>'+esc(p.art||p.text)+'</span>';return '<button class="profile-tile" '+(isReel?'data-reel="'+esc(p.id)+'"':'data-open-post="'+p.id+'"')+' aria-label="'+(isReel?'Open reel':'Open post')+'">'+media+'</button>'}).join(''):'<div class="empty-state" style="grid-column:1/-1">Your '+profileMode+' will appear here.</div>'}
 function renderAll(){renderStories();renderFeed();renderTopics();renderPeople();renderDiscoverPosts();renderReels();renderInbox();renderLive();renderProfile()}
