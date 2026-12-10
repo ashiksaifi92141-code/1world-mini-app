@@ -343,26 +343,39 @@ function syncModalViewport(){
 }
 if(window.visualViewport){window.visualViewport.addEventListener('resize',syncModalViewport);window.visualViewport.addEventListener('scroll',syncModalViewport)}
 function enhanceFilePickers(root){root.querySelectorAll('input[type="file"]:not([data-picker-ready])').forEach(input=>{input.dataset.pickerReady='true';const wrap=document.createElement('div');wrap.className='file-picker';wrap.dataset.filePicker='';const label=document.createElement('div');label.className='file-picker-control';label.innerHTML='<span class="file-picker-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg></span><span class="file-picker-copy"><strong>Choose a file</strong><small class="file-picker-name">No file selected</small></span><span class="file-picker-browse">Browse</span>';input.parentNode.insertBefore(wrap,input);wrap.appendChild(label);wrap.appendChild(input);const hint=document.createElement('div');hint.className='file-picker-hint';hint.textContent=input.accept.includes('video')&&input.accept.includes('image')?'Images and videos supported':input.accept.includes('video')?'Select a video':'Select an image';wrap.appendChild(hint);input.addEventListener('change',()=>{const files=Array.from(input.files||[]);const name=files.length?files.map(f=>f.name).join(', '):'No file selected';label.querySelector('.file-picker-name').textContent=name;wrap.classList.toggle('has-file',files.length>0);wrap.classList.remove('file-picked');void wrap.offsetWidth;if(files.length)wrap.classList.add('file-picked')})})}
+let modalReturnScrollY=0,modalReturnShellScroll=0,pendingModalScroll=null,modalCloseTimer=null;
+document.addEventListener('pointerdown',e=>{
+ const target=e.target.closest('button[data-comment],button[data-post-menu]');
+ if(target){
+  pendingModalScroll={windowY:window.scrollY||window.pageYOffset||0,shellY:$('.app-shell')?.scrollTop||0};
+  target.blur();
+ }
+},{capture:true,passive:true});
 function openModal(content){
  const keepKeyboardClosed=content.includes('edit-profile-layout')||content.includes('composer-head')||content.includes('ig-comments-top');
  const isComments=content.includes('ig-comments-top'),modal=$('#modal'),wasOpen=modal.classList.contains('open');
- if(!wasOpen&&!isComments){
+ if(modalCloseTimer){clearTimeout(modalCloseTimer);modalCloseTimer=null;}
+ if(!wasOpen){
   const snap=pendingModalScroll||{windowY:window.scrollY||window.pageYOffset||0,shellY:$('.app-shell')?.scrollTop||0};
   modalReturnScrollY=snap.windowY;modalReturnShellScroll=snap.shellY;pendingModalScroll=null;
-  document.body.style.top=(-modalReturnScrollY)+'px';document.body.style.left='0';document.body.style.right='0';
+  document.body.style.top=(-modalReturnScrollY)+'px';
+  document.body.style.left='0';document.body.style.right='0';
  }
  if(isComments){
-  /* Reset an interrupted close before opening a new comments sheet. */
   modal.removeAttribute('data-comment-closing');
-  modal.classList.remove('keyboard-open');
-  document.body.classList.remove('comments-open');
+  modal.classList.remove('closing-comments','keyboard-open');
+  document.body.classList.add('comments-open');
   pendingModalScroll=null;
  }
  modal.classList.remove('reels-viewer-mode');
- if(!$('#modal-panel .modal-close')){const close=document.createElement('button');close.className='modal-close';close.dataset.action='close-modal';close.setAttribute('aria-label','Close');close.textContent='×';$('#modal-panel').insertBefore(close,$('#modal-content'));}
+ if(!$('#modal-panel .modal-close')){
+  const close=document.createElement('button');close.className='modal-close';close.dataset.action='close-modal';
+  close.setAttribute('aria-label','Close');close.textContent='×';$('#modal-panel').insertBefore(close,$('#modal-content'));
+ }
  $('#modal-content').innerHTML=content;enhanceFilePickers($('#modal-content'));
+ /* Force the closed-sheet position to be painted before the open class is applied. */
+ if(isComments)void $('#modal-panel').offsetHeight;
  modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('modal-open');
- if(isComments){modal.style.removeProperty('display');modal.style.removeProperty('visibility');modal.style.removeProperty('pointer-events');}
  $('#modal-panel')?.scrollTo?.(0,0);
  requestAnimationFrame(()=>{if(!keepKeyboardClosed)$('#modal-content input,#modal-content textarea')?.focus({preventScroll:true});});
 }
@@ -372,22 +385,27 @@ function closeModal(){
  if(closingComments){
   if(modal.dataset.commentClosing==='true')return;
   modal.dataset.commentClosing='true';
+  const returnToSettings=modalBackToSettings,restoreScrollY=modalReturnScrollY,restoreShellY=modalReturnShellScroll;
   if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
+  modal.classList.add('closing-comments');
   modal.classList.remove('open');
-  const panel=$('#modal-panel');
-  let finished=false;
-  const finish=()=>{
-   if(finished)return;finished=true;
-   panel?.removeEventListener('transitionend',onEnd);
-   modal.classList.remove('comments-mode','keyboard-open');
+  modalCloseTimer=window.setTimeout(()=>{
+   modalCloseTimer=null;
+   modal.classList.remove('comments-mode','keyboard-open','closing-comments');
    modal.removeAttribute('data-comment-closing');
    modal.setAttribute('aria-hidden','true');
    document.body.classList.remove('modal-open','comments-open');
+   document.body.style.top='';document.body.style.left='';document.body.style.right='';
    $('#modal-content').innerHTML='';
-  };
-  const onEnd=e=>{if(e.target===panel&&e.propertyName==='transform')finish();};
-  panel?.addEventListener('transitionend',onEnd);
-  window.setTimeout(finish,360);
+   const shell=$('.app-shell');
+   window.scrollTo({top:restoreScrollY,left:0,behavior:'instant'});
+   if(shell)shell.scrollTop=restoreShellY;
+   requestAnimationFrame(()=>{
+    window.scrollTo({top:restoreScrollY,left:0,behavior:'instant'});
+    if(shell)shell.scrollTop=restoreShellY;
+    if(returnToSettings)openSettings();
+   });
+  },340);
   return;
  }
  const returnToSettings=modalBackToSettings,restoreScrollY=modalReturnScrollY,restoreShellY=modalReturnShellScroll;
@@ -396,7 +414,7 @@ function closeModal(){
  activeReelViewerId=null;modal.classList.remove('keyboard-open');modal.style.height='';modal.style.top='';
  modalBackToSettings=false;const wasReel=modal.classList.contains('reels-viewer-mode');
  modal.classList.remove('open','composer-mode','comments-mode','edit-profile-mode','reels-viewer-mode','settings-mode','language-picker-mode');
- modal.setAttribute('aria-hidden','true');document.body.classList.remove('modal-open');
+ modal.setAttribute('aria-hidden','true');document.body.classList.remove('modal-open','comments-open');
  document.body.style.top='';document.body.style.left='';document.body.style.right='';
  $('#modal-content').innerHTML='';if(wasReel)exitReelFullscreen();
  if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null}
