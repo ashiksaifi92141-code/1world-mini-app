@@ -49,6 +49,5 @@ with check (
 grant select, insert on public.story_views to authenticated;
 grant select, insert on public.stories to authenticated;
 
-create index if not exists stories_active_author_created
-  on public.stories(author_id, created_at desc)
-  where expires_at > now();
+create index if not exists stories_author_created
+  on public.stories(author_id, created_at desc);
