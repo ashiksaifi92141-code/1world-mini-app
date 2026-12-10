@@ -3125,3 +3125,20 @@ html[data-theme="dark"] .content-option-row{border-color:#2b3436}
  #modal.reels-viewer-mode .reel-viewer-actions{width:44px!important;min-width:44px!important;max-width:44px!important;gap:9px!important}
  #modal.reels-viewer-mode .reel-action{width:42px!important;min-width:42px!important;max-width:42px!important}
 }
+
+/* Smooth full-screen reel-to-reel transition, with direction matching swipe. */
+#modal.reels-viewer-mode #modal-content{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#modal.reels-viewer-mode #modal-content.reel-swipe-out-up{animation:worldReelOutUp 190ms cubic-bezier(.32,.72,.25,1) both}
+#modal.reels-viewer-mode #modal-content.reel-swipe-out-down{animation:worldReelOutDown 190ms cubic-bezier(.32,.72,.25,1) both}
+#modal.reels-viewer-mode #modal-content.reel-swipe-in-up{animation:worldReelInUp 260ms cubic-bezier(.18,.72,.24,1) both}
+#modal.reels-viewer-mode #modal-content.reel-swipe-in-down{animation:worldReelInDown 260ms cubic-bezier(.18,.72,.24,1) both}
+@keyframes worldReelOutUp{from{transform:translate3d(0,0,0);opacity:1}to{transform:translate3d(0,-24%,0);opacity:.72}}
+@keyframes worldReelOutDown{from{transform:translate3d(0,0,0);opacity:1}to{transform:translate3d(0,24%,0);opacity:.72}}
+@keyframes worldReelInUp{from{transform:translate3d(0,100%,0);opacity:.92}to{transform:translate3d(0,0,0);opacity:1}}
+@keyframes worldReelInDown{from{transform:translate3d(0,-100%,0);opacity:.92}to{transform:translate3d(0,0,0);opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ #modal.reels-viewer-mode #modal-content.reel-swipe-out-up,
+ #modal.reels-viewer-mode #modal-content.reel-swipe-out-down,
+ #modal.reels-viewer-mode #modal-content.reel-swipe-in-up,
+ #modal.reels-viewer-mode #modal-content.reel-swipe-in-down{animation-duration:1ms}
+}
