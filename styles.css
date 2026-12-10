@@ -3870,3 +3870,38 @@ html.keyboard-visible .bottom-nav{opacity:0!important;visibility:hidden!importan
 .post-actions>.post-share svg,.profile-post-actions>.post-share svg{
  width:23px!important;height:23px!important;transform:rotate(-4deg) translate(-1px,-1px)!important;
 }
+
+
+/* Final compact spacing for the Home post action row. */
+#page-home .post-actions{
+  display:flex!important;
+  justify-content:flex-start!important;
+  align-items:center!important;
+  gap:18px!important;
+  padding:10px 0 8px!important;
+}
+#page-home .post-actions>.post-action{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:34px!important;
+  min-height:34px!important;
+  padding:0!important;
+  margin:0!important;
+  gap:5px!important;
+}
+#page-home .post-actions>.post-action span{
+  display:inline-block!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:12px!important;
+  line-height:1!important;
+}
+#page-home .post-actions>.post-action svg{
+  width:25px!important;height:25px!important;
+  min-width:25px!important;min-height:25px!important;
+  flex:0 0 25px!important;
+}
+#page-home .post-actions>.post-share{margin-left:1px!important}
