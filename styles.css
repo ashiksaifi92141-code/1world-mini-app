@@ -3354,3 +3354,21 @@ html[data-theme="dark"] #modal.reels-viewer-mode .reel-viewer.has-reel-comments 
  border-top-color:#303a3c!important;
 }
 
+
+
+/* Reels grid: consistent Instagram-style portrait rectangles with no inner gaps. */
+#page-reels #reels-feed.reels-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;align-items:start!important}
+#page-reels #reels-feed .reel-card{position:relative!important;width:100%!important;height:auto!important;aspect-ratio:2/3!important;min-height:0!important;max-height:none!important;border-radius:13px!important;overflow:hidden!important;background:#171a1c!important}
+#page-reels #reels-feed .reel-card-open{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+#page-reels #reels-feed .reel-card-open>img,#page-reels #reels-feed .reel-card-open>video{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
+
+/* Animated, compact play/pause feedback in fullscreen reel viewer. */
+#modal.reels-viewer-mode .reel-play-indicator{position:absolute!important;z-index:8!important;left:50%!important;top:50%!important;width:54px!important;height:54px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:rgba(12,15,17,.42)!important;backdrop-filter:blur(8px)!important;opacity:0!important;transform:translate(-50%,-50%) scale(.72)!important;pointer-events:none!important;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1)!important}
+#modal.reels-viewer-mode .reel-play-indicator svg{width:21px!important;height:21px!important;fill:#fff!important}
+#modal.reels-viewer-mode .reel-play-indicator .reel-indicator-play{display:none}
+#modal.reels-viewer-mode .reel-play-indicator.hide .reel-indicator-pause{display:none}
+#modal.reels-viewer-mode .reel-play-indicator.hide .reel-indicator-play{display:block}
+#modal.reels-viewer-mode .reel-play-indicator.show{opacity:1!important;transform:translate(-50%,-50%) scale(1)!important}
+#modal.reels-viewer-mode .reel-viewer-caption{z-index:9!important}
+#modal.reels-viewer-mode .reel-no-caption{display:inline-block;font-size:11px!important;line-height:1.35!important;font-weight:500!important;color:rgba(255,255,255,.78)!important;letter-spacing:.1px!important;padding:2px 0!important}
+@media(prefers-reduced-motion:reduce){#modal.reels-viewer-mode .reel-play-indicator{transition:none!important}}
