@@ -3905,3 +3905,23 @@ html.keyboard-visible .bottom-nav{opacity:0!important;visibility:hidden!importan
   flex:0 0 25px!important;
 }
 #page-home .post-actions>.post-share{margin-left:1px!important}
+
+
+/* Reduce vertical whitespace BETWEEN consecutive Home posts (not icon spacing). */
+#page-home .feed-list{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:0!important;
+  row-gap:0!important;
+}
+#page-home .feed-list>.post-card{
+  margin:0!important;
+  padding-bottom:8px!important;
+}
+#page-home .feed-list>.post-card+.post-card{
+  margin-top:0!important;
+  padding-top:8px!important;
+}
+#page-home .feed-list>.post-card:after{
+  bottom:0!important;
+}
