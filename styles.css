@@ -3618,3 +3618,27 @@ html[data-theme="dark"] #page-discover .creator-row{border-color:#303638!importa
 
 /* Keep the dock from following the iOS keyboard animation; restore it at the normal viewport edge. */
 html.keyboard-visible .bottom-nav{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important;}
+
+
+/* Compact content management sheet: size to its current actions, not the
+   generic tall modal. New actions can naturally increase its height later. */
+#modal:has(.content-options-sheet) .modal-panel{
+  display:block!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:calc(86dvh - env(safe-area-inset-top))!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  padding:0 18px max(14px,env(safe-area-inset-bottom))!important;
+}
+#modal:has(.content-options-sheet) #modal-content{
+  display:block!important;
+  flex:none!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+}
+#modal:has(.content-options-sheet) .content-options-sheet{
+  padding-top:10px;
+  padding-bottom:4px;
+}
