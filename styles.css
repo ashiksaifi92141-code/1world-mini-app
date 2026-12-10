@@ -3264,3 +3264,53 @@ html[data-theme="dark"] .content-option-row{border-color:#2b3436}
 }
 #modal.reels-viewer-mode .reel-viewer-track .reel-viewer-actions,
 #modal.reels-viewer-mode .reel-viewer-track .reel-viewer-caption{z-index:5}
+
+
+/* Dark theme for the Reel comments bottom sheet */
+html[data-theme="dark"] #modal.reels-viewer-mode .reel-comments-sheet{
+ background:#151b1d!important;color:#f1f4f3!important;
+ border-top:1px solid #303a3c!important;
+}
+html[data-theme="dark"] #modal.reels-viewer-mode .reel-comments-header{
+ background:#151b1d!important;color:#f1f4f3!important;
+ border-bottom-color:#303a3c!important;
+}
+html[data-theme="dark"] #modal.reels-viewer-mode .reel-comments-header h2{
+ color:#f1f4f3!important;
+}
+html[data-theme="dark"] #modal.reels-viewer-mode .reel-comments-header .ig-comments-total{
+ color:#9aa6a5!important;
+}
+html[data-theme="dark"] #modal.reels-viewer-mode .reel-comments-header .ig-comments-grip{
+ background:#596567!important;
+}
+html[data-theme="dark"] #modal.reels-viewer-mode .reel-comments-close{
+ background:#263033!important;color:#dce4e2!important;
+}
+html[data-theme="dark"] #modal.reels-viewer-mode .reel-comments-sheet .ig-comments-list{
+ background:#151b1d!important;
+}
+html[data-theme="dark"] #modal.reels-viewer-mode .reel-comments-sheet .ig-comment-copy{
+ color:#e5ebea!important;
+}
+html[data-theme="dark"] #modal.reels-viewer-mode .reel-comments-sheet .ig-comment-copy small,
+html[data-theme="dark"] #modal.reels-viewer-mode .reel-comments-sheet .ig-comments-empty{
+ color:#94a09f!important;
+}
+html[data-theme="dark"] #modal.reels-viewer-mode .reel-comments-sheet .ig-comment-avatar,
+html[data-theme="dark"] #modal.reels-viewer-mode .reel-comments-sheet .ig-your-avatar{
+ background:#293436!important;color:#dce6e3!important;
+}
+html[data-theme="dark"] #modal.reels-viewer-mode .reel-comments-sheet .ig-comment-composer{
+ background:#151b1d!important;border-top-color:#303a3c!important;
+}
+html[data-theme="dark"] #modal.reels-viewer-mode .reel-comments-sheet .ig-comment-composer textarea{
+ background:#222c2e!important;border-color:#3a4749!important;color:#f1f4f3!important;
+ caret-color:#d8ff35!important;
+}
+html[data-theme="dark"] #modal.reels-viewer-mode .reel-comments-sheet .ig-comment-composer textarea::placeholder{
+ color:#9aa6a5!important;opacity:1!important;
+}
+html[data-theme="dark"] #modal.reels-viewer-mode .reel-comments-sheet .ig-comment-composer textarea:focus{
+ background:#253033!important;border-color:#d8ff35!important;
+}
