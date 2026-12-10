@@ -3200,3 +3200,28 @@ html[data-theme="dark"] .content-option-row{border-color:#2b3436}
  flex:none!important;object-fit:cover!important;object-position:center center!important;
  margin:0!important;padding:0!important;border:0!important;
 }
+
+
+/* Critical iOS Telegram fix: never size the fullscreen reel modal from
+   Telegram's viewportHeight (it can be the collapsed 75% viewport). */
+#modal.reels-viewer-mode,
+.modal-backdrop.reels-viewer-mode{
+ position:fixed!important;
+ inset:0!important;
+ width:100vw!important;
+ height:100vh!important;
+ height:100dvh!important;
+ min-height:100vh!important;
+ min-height:100dvh!important;
+ max-height:none!important;
+}
+#modal.reels-viewer-mode .modal-panel,
+#modal.reels-viewer-mode #modal-content,
+#modal.reels-viewer-mode .reel-viewer,
+#modal.reels-viewer-mode .reel-viewer-stage{
+ height:100vh!important;
+ height:100dvh!important;
+ min-height:100vh!important;
+ min-height:100dvh!important;
+ max-height:none!important;
+}
