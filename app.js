@@ -360,6 +360,27 @@ function openSettings(){
 const SOCIAL_STATE_KEY='1world-social-state-v1';
 function saveSocialState(){try{const state={};[...myPosts,...posts].forEach(p=>{state[String(p.id)]={liked:!!p.liked,comments:Array.isArray(p.comments)?p.comments:[],saved:!!p.saved}});localStorage.setItem(SOCIAL_STATE_KEY,JSON.stringify(state))}catch(error){console.warn('Could not save social state:',error)}}
 function restoreSocialState(){try{const state=JSON.parse(localStorage.getItem(SOCIAL_STATE_KEY)||'{}');[...myPosts,...posts].forEach(p=>{const saved=state[String(p.id)];if(saved){p.liked=!!saved.liked;if(Array.isArray(saved.comments))p.comments=saved.comments;p.saved=!!saved.saved}})}catch(error){console.warn('Could not restore social state:',error)}}
+async function syncCloudPostLike(post,liked){
+ if(!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(post.id)))return;
+ const sb=authClient(),user=authUser;
+ if(!sb||!user)throw new Error('Sign in is required to sync likes.');
+ if(liked){
+  const {error}=await sb.from('post_likes').upsert({post_id:post.id,user_id:user.id},{onConflict:'post_id,user_id'});
+  if(error)throw error;
+ }else{
+  const {error}=await sb.from('post_likes').delete().eq('post_id',post.id).eq('user_id',user.id);
+  if(error)throw error;
+ }
+}
+async function persistPostLikeChange(post,button,previousLiked){
+ try{await syncCloudPostLike(post,post.liked)}
+ catch(error){
+  console.error('1WORLD like sync:',error);
+  post.liked=previousLiked;saveSocialState();
+  if(button){button.classList.toggle('liked',post.liked);button.setAttribute('aria-pressed',String(post.liked));const count=button.querySelector('span');if(count)count.textContent=post.likes+(post.liked?1:0)}
+  toast('Like could not sync. Please try again.');
+ }
+}
 restoreSocialState();
 
 const MY_POSTS_KEY='1world-my-posts-v1';
@@ -858,7 +879,7 @@ document.addEventListener('click',e=>{
 
  t=e.target.closest('[data-setting-action]');if(t){const action=t.dataset.settingAction;closeModal();modalBackToSettings=true;if(action==='account')openAccount();else if(action==='avatar')openModal('<h2 id="modal-title">Profile photo</h2><label for="avatar-file">Choose a profile photo</label><input type="file" id="avatar-file" accept="image/*"><div id="avatar-preview-wrap"></div><button class="modal-primary" id="save-avatar">Save profile photo</button>');else if(action==='cover')openModal('<h2 id="modal-title">Change cover</h2><label for="cover-file">Choose a cover photo</label><input type="file" id="cover-file" accept="image/*"><button class="modal-primary" id="save-cover">Apply cover preview</button>');else if(action==='profile')editProfile();else modalBackToSettings=false;return}
  t=e.target.closest('[data-theme-choice]');if(t){appTheme=t.dataset.themeChoice==='dark'?'dark':'light';saveAppSettings();applyAppTheme();qsa('[data-theme-choice]').forEach(b=>b.classList.toggle('active',b.dataset.themeChoice===appTheme));haptic('light');toast(appTheme==='dark'?'Dark theme enabled':'Light theme enabled');return}
- t=e.target.closest('button[data-like]');if(t){e.preventDefault();e.stopPropagation();const p=posts.find(x=>String(x.id)===t.dataset.like)||myPosts.find(x=>String(x.id)===t.dataset.like);if(!p)return;p.liked=!p.liked;saveSocialState();t.classList.toggle('liked',p.liked);t.setAttribute('aria-pressed',String(p.liked));const n=t.querySelector('span');if(n)n.textContent=p.likes+(p.liked?1:0);const svg=t.querySelector('svg');if(svg){svg.classList.remove('heart-pop');void svg.getBoundingClientRect();if(p.liked)svg.classList.add('heart-pop')}haptic('light');return}
+ t=e.target.closest('button[data-like]');if(t){e.preventDefault();e.stopPropagation();const p=posts.find(x=>String(x.id)===t.dataset.like)||myPosts.find(x=>String(x.id)===t.dataset.like);if(!p)return;const previousLiked=!!p.liked;p.liked=!previousLiked;saveSocialState();t.classList.toggle('liked',p.liked);t.setAttribute('aria-pressed',String(p.liked));const n=t.querySelector('span');if(n)n.textContent=p.likes+(p.liked?1:0);const svg=t.querySelector('svg');if(svg){svg.classList.remove('heart-pop');void svg.getBoundingClientRect();if(p.liked)svg.classList.add('heart-pop')}persistPostLikeChange(p,t,previousLiked);haptic('light');return}
  t=e.target.closest('[data-save]');if(t){const p=posts.find(x=>x.id===+t.dataset.save)||myPosts.find(x=>x.id===+t.dataset.save);if(p)p.saved=!p.saved;renderFeed();renderProfile();toast(p?.saved?'Saved to collection':'Removed from saved');return}
  t=e.target.closest('button[data-comment]');if(t){e.preventDefault();e.stopPropagation();commentModal(+t.dataset.comment);return}
  t=e.target.closest('[data-follow]');if(t){following.has(t.dataset.follow)?following.delete(t.dataset.follow):following.add(t.dataset.follow);renderPeople();if(t.closest('.reel-creator-profile'))t.textContent=following.has(t.dataset.follow)?'Following':'Follow';haptic();return}
@@ -982,7 +1003,7 @@ document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false})
 document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 function animatePostLike(card){const burst=document.createElement('div');burst.className='ig-like-burst';burst.innerHTML=icon('heart');card.appendChild(burst);requestAnimationFrame(()=>burst.classList.add('show'));setTimeout(()=>burst.remove(),720)}
-function applyDoubleLike(card){const id=card?.dataset.post,p=posts.find(x=>String(x.id)===String(id))||myPosts.find(x=>String(x.id)===String(id));if(!p)return;if(!p.liked){p.liked=true;saveSocialState();const button=card.querySelector('[data-like]');if(button){button.classList.add('liked');button.setAttribute('aria-pressed','true');const n=button.querySelector('span');if(n)n.textContent=p.likes+1}}animatePostLike(card);haptic('light')}
+function applyDoubleLike(card){const id=card?.dataset.post,p=posts.find(x=>String(x.id)===String(id))||myPosts.find(x=>String(x.id)===String(id));if(!p)return;if(!p.liked){const previousLiked=!!p.liked;p.liked=true;saveSocialState();const button=card.querySelector('[data-like]');if(button){button.classList.add('liked');button.setAttribute('aria-pressed','true');const n=button.querySelector('span');if(n)n.textContent=p.likes+1;persistPostLikeChange(p,button,previousLiked)}}animatePostLike(card);haptic('light')}
 document.addEventListener('dblclick',e=>{const card=e.target.closest('.post-card[data-post]');if(!card||e.target.closest('button'))return;applyDoubleLike(card)});
 let lastPostTap={id:null,time:0};document.addEventListener('touchend',e=>{const card=e.target.closest('.post-card[data-post]');if(!card||e.target.closest('button'))return;const now=Date.now(),id=card.dataset.post;if(lastPostTap.id===id&&now-lastPostTap.time<330){e.preventDefault();applyDoubleLike(card);lastPostTap={id:null,time:0}}else lastPostTap={id,time:now}},{passive:false});
 document.addEventListener('submit',e=>{const form=e.target.closest('#comment-form');if(!form)return;e.preventDefault();const id=form.dataset.id,isReel=form.dataset.kind==='reel',p=isReel?null:(posts.find(x=>String(x.id)===String(id))||myPosts.find(x=>String(x.id)===String(id))),state=isReel?reelState(id):null,input=$('#comment-input'),v=input?.value.trim();if((!isReel&&!p)||!v)return;const comment={text:v,username:myHandle,initial:(myName||'Y').charAt(0).toUpperCase(),createdAt:new Date().toISOString()};if(isReel){state.comments.push(comment);saveReelSocial()}else{if(!Array.isArray(p.comments))p.comments=[];p.comments.push(comment);saveSocialState()}const comments=isReel?state.comments:p.comments;const list=$('#comment-list');if(list){list.querySelector('.ig-comments-empty')?.remove();const row=document.createElement('div');row.className='ig-comment-row ig-comment-new';row.innerHTML='<span class="ig-comment-avatar">'+esc(comment.initial)+'</span><div class="ig-comment-copy"><div><b>'+esc(comment.username)+'</b> '+esc(comment.text)+'</div><small>'+commentTime(comment.createdAt)+'</small></div>';list.appendChild(row);list.scrollTop=list.scrollHeight}const total=$('.ig-comments-total');if(total)total.textContent=comments.length;if(!isReel){const count=document.querySelector('.post-card[data-post="'+id+'"] [data-comment] span')||document.querySelector('.profile-post-slide[data-profile-post-slide="'+id+'"] [data-comment] span');if(count)count.textContent=comments.length}input.value='';input.focus();haptic('light')});
