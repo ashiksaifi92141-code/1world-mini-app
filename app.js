@@ -388,7 +388,15 @@ function openModal(content){
 }
 let modalBackToSettings=false;
 function closeModal(){
- const modal=$('#modal'),closingComments=modal.classList.contains('comments-mode');
+ const modal=$('#modal');
+ if(modal.classList.contains('profile-comments-open')){
+  modal.querySelector('.profile-comments-overlay')?.remove();
+  modal.classList.remove('profile-comments-open');
+  document.body.classList.remove('comments-open');
+  document.body.classList.add('modal-open');
+  return;
+ }
+ const closingComments=modal.classList.contains('comments-mode');
  if(closingComments){
   if(modal.dataset.commentClosing==='true')return;
   modal.dataset.commentClosing='true';
@@ -639,9 +647,16 @@ function commentModal(id){
   /* Keep the profile post viewer underneath the comments sheet. The shared
      modal normally replaces its content, so preserve and restore it explicitly. */
   if(modal.classList.contains('profile-posts-mode')){
-   const viewer=$('#profile-post-viewer');
-   suspendedProfileViewer={html:$('#modal-content').innerHTML,scrollTop:viewer?.scrollTop||0};
-   modal.classList.remove('profile-posts-mode');
+   /* Keep the selected post visible and place comments above it, like a native
+      social-app bottom sheet. Do not replace the profile viewer's DOM. */
+   modal.classList.add('profile-comments-open');
+   const overlay=document.createElement('div');
+   overlay.className='profile-comments-overlay';
+   overlay.innerHTML='<button class="profile-comments-backdrop" data-action="close-modal" aria-label="Close comments"></button><section class="profile-comments-sheet" role="dialog" aria-label="Comments"><div class="profile-comments-grip"></div><button class="profile-comments-close" data-action="close-modal" aria-label="Close comments">×</button>'+ '<div class="ig-comments-top"><h2>Comments</h2><span class="ig-comments-total">'+p.comments.length+'</span></div><div class="ig-comments-list" id="comment-list">'+(rows||'<div class="ig-comments-empty">No comments yet.<br>Start the conversation.</div>')+'</div><form class="ig-comment-composer" id="comment-form" data-id="'+id+'"><span class="ig-your-avatar">'+esc((myName||'Y').charAt(0).toUpperCase())+'</span><textarea id="comment-input" maxlength="250" rows="1" enterkeyhint="send" placeholder="Add a comment…"></textarea><button class="ig-comment-send" type="submit" aria-label="Post comment"><svg viewBox="0 0 24 24"><path d="m21 3-7.5 18-3.2-7.3L3 10.5 21 3Z"/><path d="m10.3 13.7 4.2-4.2"/></svg></button></form></section>';
+   $('#modal-panel').appendChild(overlay);
+   document.body.classList.add('modal-open','comments-open');
+   requestAnimationFrame(()=>$('#comment-input')?.focus({preventScroll:true}));
+   return;
   }
   /* Clear stale viewport sizing, then apply comments mode BEFORE opening. */
   modal.style.removeProperty('height');
