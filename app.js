@@ -327,7 +327,7 @@ restoreSocialState();
 
 const MY_POSTS_KEY='1world-my-posts-v1';
 function saveMyPosts(){
- const records=myPosts.map(p=>({id:p.id,name:p.name,user:p.user,initial:p.initial,place:p.place,time:p.time,text:p.text,mediaType:p.mediaType||'',mediaKey:p.mediaKey||'',imageUrl:/^https?:\\/\\//i.test(p.image||'')?p.image:'',art:p.art||'A NEW MOMENT',likes:p.likes||0}));
+ const records=myPosts.map(p=>({id:p.id,name:p.name,user:p.user,initial:p.initial,place:p.place,time:p.time,text:p.text,mediaType:p.mediaType||'',mediaKey:p.mediaKey||'',imageUrl:/^https?:\/\//i.test(p.image||'')?p.image:'',art:p.art||'A NEW MOMENT',likes:p.likes||0}));
  localStorage.setItem(MY_POSTS_KEY,JSON.stringify(records));
 }
 async function restoreMyPosts(){
