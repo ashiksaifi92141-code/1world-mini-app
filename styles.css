@@ -2991,3 +2991,14 @@ html[data-theme="dark"] #modal.composer-mode .composer-preview .media-preview{ba
 #modal.composer-mode.keyboard-open .composer-publish{box-shadow:0 -10px 18px rgba(255,255,255,.92)}
 html[data-theme="dark"] #modal.composer-mode .composer-publish,html[data-theme="dark"] #modal.composer-mode.keyboard-open .composer-publish{box-shadow:0 -10px 18px rgba(17,23,25,.96)}
 @media(max-height:560px){#modal.composer-mode.keyboard-open .composer-head{margin-bottom:12px}#modal.composer-mode.keyboard-open .composer-switch{margin-bottom:14px}#modal.composer-mode.keyboard-open .composer-caption-wrap textarea{min-height:78px}}
+
+/* iOS caret stability: let the WebView handle keyboard panning without moving
+   the fixed modal or animating the textarea while the native caret is active. */
+#modal.composer-mode{position:fixed!important;inset:0!important;height:100dvh;top:0!important;overflow:hidden!important;transform:none!important}
+#modal.composer-mode .modal-panel{position:absolute;left:0;right:0;bottom:0;top:auto;height:min(82dvh,760px);max-height:calc(100dvh - env(safe-area-inset-top) - 8px);overflow-x:hidden;overflow-y:auto;transform:none!important;transition:none!important;scroll-behavior:auto!important;-webkit-overflow-scrolling:touch}
+#modal.composer-mode #modal-content{overflow:visible!important;flex:0 0 auto;min-height:0}
+#modal.composer-mode .composer-caption-wrap{flex:0 0 auto;transform:none!important;animation:none!important}
+#modal.composer-mode .composer-caption-wrap textarea{display:block;box-sizing:border-box;width:100%;height:112px;min-height:112px;max-height:112px;overflow-y:auto;resize:none;padding:15px 15px 30px;border-radius:15px;font-size:16px!important;line-height:24px!important;font-family:-apple-system,BlinkMacSystemFont,"DM Sans",sans-serif!important;font-weight:400!important;letter-spacing:normal!important;word-spacing:normal!important;text-indent:0!important;writing-mode:horizontal-tb!important;direction:ltr!important;text-align:left!important;vertical-align:top!important;white-space:pre-wrap!important;transform:none!important;translate:none!important;transition:border-color .18s ease,box-shadow .18s ease!important;animation:none!important;-webkit-text-size-adjust:100%;-webkit-user-select:text;user-select:text;touch-action:pan-y}
+#modal.composer-mode .composer-caption-wrap textarea:focus{outline:none;transform:none!important;translate:none!important}
+#modal.composer-mode.keyboard-open .modal-panel{height:min(82dvh,760px);max-height:calc(100dvh - env(safe-area-inset-top) - 4px);padding-bottom:12px;scroll-padding-bottom:88px}
+#modal.composer-mode.keyboard-open .composer-publish{position:sticky;bottom:0}
