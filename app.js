@@ -365,7 +365,7 @@ async function syncCloudPostLike(post,liked){
  const sb=authClient(),user=authUser;
  if(!sb||!user)throw new Error('Sign in is required to sync likes.');
  if(liked){
-  const {error}=await sb.from('post_likes').insert({post_id:post.id,user_id:user.id});
+  const {error}=await sb.from('post_likes').upsert({post_id:post.id,user_id:user.id},{onConflict:'post_id,user_id',ignoreDuplicates:true});
   if(error)throw error;
  }else{
   const {error}=await sb.from('post_likes').delete().eq('post_id',post.id).eq('user_id',user.id);
