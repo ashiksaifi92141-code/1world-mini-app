@@ -229,13 +229,13 @@ function openAuthModal(mode='signup'){
     const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,data:{display_name:name}}});
     if(error)throw error;
     if(data.session&&data.user){
-     authUser=data.user;await ensureAuthProfile(data.user,name);closeModal();renderAll();toast('Your 1WORLD account is ready');
+     authUser=data.user;await ensureAuthProfile(data.user,name);await loadCloudPosts();closeModal();renderAll();toast('Your 1WORLD account is ready');
     }else{
      openModal('<div class="auth-screen"><p class="auth-kicker">1WORLD · EMAIL VERIFICATION</p><h2 id="modal-title">Check your email</h2><p class="auth-copy">We sent a confirmation link to <b>'+esc(email)+'</b>. Open that email, confirm your address, then return to 1WORLD and sign in.</p><button class="modal-primary" data-auth-mode="signin">Continue to sign in</button></div>');$('#modal').classList.add('auth-mode');
     }
    }else{
     const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
-    authUser=data.user;await ensureAuthProfile(data.user);closeModal();renderAll();toast('Signed in successfully');
+    authUser=data.user;await ensureAuthProfile(data.user);await loadCloudPosts();closeModal();renderAll();toast('Signed in successfully');
    }
   }catch(error){console.error('1WORLD auth:',error);toast(error.message||'Could not complete account request');button.disabled=false;button.textContent=signup?'Create account':'Sign in'}
  });
@@ -306,6 +306,43 @@ async function uploadPostMedia(file){
  if(!url){try{await bucket.remove([path])}catch{}throw new Error('Could not create the post media URL.')}
  return {url,path,bucket};
 }
+
+async function loadCloudPosts(){
+ const sb=authClient(),user=authUser;
+ if(!sb||!user)return;
+ const query='id,author_id,body,media_url,media_type,visibility,created_at,author:profiles!posts_author_id_fkey(username,display_name,avatar_url),post_likes(user_id),comments(id,body,created_at,author_id,comment_author:profiles!comments_author_id_fkey(username,display_name))';
+ const {data,error}=await sb.from('posts').select(query).order('created_at',{ascending:false}).limit(60);
+ if(error)throw error;
+ const rows=Array.isArray(data)?data:[];
+ const remoteIds=new Set(rows.map(row=>String(row.id)));
+ const remoteMine=[],remoteOthers=[];
+ rows.forEach(row=>{
+  const author=row.author||{};
+  const username=author.username||'1world_member';
+  const name=author.display_name||username;
+  const likes=Array.isArray(row.post_likes)?row.post_likes:[];
+  const liked=likes.some(item=>item.user_id===user.id);
+  const comments=(Array.isArray(row.comments)?row.comments:[]).map(item=>{
+   const person=item.comment_author||{},commentName=person.username||'1world_member';
+   return {text:item.body||'',username:commentName,initial:(person.display_name||commentName).charAt(0).toUpperCase(),createdAt:item.created_at};
+  });
+  const post={
+   id:row.id,name,user:'@'+username,initial:(name||'1').charAt(0).toUpperCase(),
+   photo:author.avatar_url||'',place:'1WORLD',time:'',createdAt:row.created_at,
+   text:row.body||'',image:row.media_url||null,
+   mediaType:row.media_type==='video'?'video/mp4':row.media_type==='image'?'image/*':'',
+   art:row.media_url?'':(row.body||'A NEW MOMENT'),likes:Math.max(0,likes.length-(liked?1:0)),
+   comments,liked,saved:false,visibility:row.visibility||'public'
+  };
+  if(row.author_id===user.id)remoteMine.push(post);else remoteOthers.push(post);
+ });
+ const localMine=myPosts.filter(post=>!remoteIds.has(String(post.id))&&!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(post.id)));
+ const localOthers=posts.filter(post=>!remoteIds.has(String(post.id))&&!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(post.id)));
+ myPosts=[...remoteMine,...localMine];
+ posts=[...remoteOthers,...localOthers];
+ try{saveMyPosts()}catch(saveError){console.warn('1WORLD cloud post cache:',saveError)}
+ renderAll();
+}
 function openSettings(){
  const t=translateValue;
  openModal('<div class="settings-screen"><div class="settings-heading"><span class="settings-kicker">'+t('1WORLD · PERSONAL SPACE')+'</span><h2 id="modal-title">'+t('Settings')+'</h2><p>'+t('Make 1WORLD feel right for you.')+'</p></div>'+
@@ -327,7 +364,7 @@ restoreSocialState();
 
 const MY_POSTS_KEY='1world-my-posts-v1';
 function saveMyPosts(){
- const records=myPosts.map(p=>({id:p.id,name:p.name,user:p.user,initial:p.initial,place:p.place,time:p.time,text:p.text,mediaType:p.mediaType||'',mediaKey:p.mediaKey||'',imageUrl:/^https?:\/\//i.test(p.image||'')?p.image:'',art:p.art||'A NEW MOMENT',likes:p.likes||0}));
+ const records=myPosts.map(p=>({id:p.id,name:p.name,user:p.user,initial:p.initial,place:p.place,time:p.time,createdAt:p.createdAt||'',text:p.text,mediaType:p.mediaType||'',mediaKey:p.mediaKey||'',imageUrl:/^https?:\/\//i.test(p.image||'')?p.image:'',art:p.art||'A NEW MOMENT',likes:p.likes||0}));
  localStorage.setItem(MY_POSTS_KEY,JSON.stringify(records));
 }
 async function restoreMyPosts(){
@@ -916,7 +953,7 @@ document.addEventListener('click',e=>{
 });
 const authSb=authClient();
 if(authSb){
- authSb.auth.getSession().then(async({data,error})=>{if(error)throw error;authUser=data.session?.user||null;if(authUser){try{await ensureAuthProfile(authUser)}catch(e){console.error('1WORLD profile setup:',e);toast('Signed in, but profile setup needs attention')}}}).catch(e=>console.error('1WORLD session restore:',e));
+ authSb.auth.getSession().then(async({data,error})=>{if(error)throw error;authUser=data.session?.user||null;if(authUser){try{await ensureAuthProfile(authUser);await loadCloudPosts()}catch(e){console.error('1WORLD account sync:',e);toast('Account connected, but posts could not sync')}}}).catch(e=>console.error('1WORLD session restore:',e));
  authSb.auth.onAuthStateChange((event,session)=>{authUser=session?.user||null;if(event==='SIGNED_OUT')renderAll()});
 }
 $('#discover-search').addEventListener('input',renderPeople);$('#message-search').addEventListener('input',renderInbox);document.addEventListener('input',e=>{if(e.target.id==='new-person')renderNewPeople()});
