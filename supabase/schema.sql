@@ -15,35 +15,149 @@ create table if not exists public.reports(id uuid primary key default gen_random
 create table if not exists public.user_blocks(blocker_id uuid references public.profiles(id) on delete cascade,blocked_id uuid references public.profiles(id) on delete cascade,created_at timestamptz default now(),primary key(blocker_id,blocked_id),check(blocker_id<>blocked_id));
 create index if not exists posts_author_created on public.posts(author_id,created_at desc);create index if not exists messages_conversation_created on public.messages(conversation_id,created_at desc);create index if not exists live_chat_room_created on public.live_chat(room_id,created_at);
 do $$ declare t text; begin foreach t in array array['profiles','follows','posts','post_likes','comments','stories','conversations','conversation_members','messages','live_rooms','live_chat','creator_subscriptions','reports','user_blocks'] loop execute format('alter table public.%I enable row level security',t); end loop; end $$;
-create policy "Profiles readable" on public.profiles for select using(true);
-create policy "Self insert profile" on public.profiles for insert with check(auth.uid()=id);
-create policy "Self update profile" on public.profiles for update using(auth.uid()=id);
-create policy "Follows readable" on public.follows for select using(true);
-create policy "Follow self" on public.follows for insert with check(auth.uid()=follower_id);
-create policy "Unfollow self" on public.follows for delete using(auth.uid()=follower_id);
-create policy "Public posts or own" on public.posts for select using(visibility='public' or author_id=auth.uid());
-create policy "Create own posts" on public.posts for insert with check(auth.uid()=author_id);
-create policy "Manage own posts" on public.posts for update using(auth.uid()=author_id);
-create policy "Delete own posts" on public.posts for delete using(auth.uid()=author_id);
-create policy "Likes readable" on public.post_likes for select using(true);
-create policy "Like self" on public.post_likes for insert with check(auth.uid()=user_id);
-create policy "Unlike self" on public.post_likes for delete using(auth.uid()=user_id);
-create policy "Comments readable" on public.comments for select using(true);
-create policy "Comment self" on public.comments for insert with check(auth.uid()=author_id);
-create policy "Delete own comments" on public.comments for delete using(auth.uid()=author_id);
-create policy "Stories unexpired" on public.stories for select using(expires_at>now());
-create policy "Create own story" on public.stories for insert with check(auth.uid()=author_id);
-create policy "Own membership visible" on public.conversation_members for select using(auth.uid()=user_id);
-create policy "Member reads conversation" on public.conversations for select using(exists(select 1 from public.conversation_members m where m.conversation_id=id and m.user_id=auth.uid()));
-create policy "Members read messages" on public.messages for select using(exists(select 1 from public.conversation_members m where m.conversation_id=conversation_id and m.user_id=auth.uid()));
-create policy "Members send messages" on public.messages for insert with check(auth.uid()=sender_id and exists(select 1 from public.conversation_members m where m.conversation_id=conversation_id and m.user_id=auth.uid()));
-create policy "Visible live rooms" on public.live_rooms for select using((status='live' and access='public') or host_id=auth.uid() or exists(select 1 from public.creator_subscriptions s where s.creator_id=host_id and s.subscriber_id=auth.uid() and s.status='active'));
-create policy "Host creates room" on public.live_rooms for insert with check(auth.uid()=host_id);
-create policy "Host updates room" on public.live_rooms for update using(auth.uid()=host_id);
-create policy "Read permitted live chat" on public.live_chat for select using(exists(select 1 from public.live_rooms r where r.id=room_id and (r.access='public' or r.host_id=auth.uid() or exists(select 1 from public.creator_subscriptions s where s.creator_id=r.host_id and s.subscriber_id=auth.uid() and s.status='active'))));
-create policy "Signed in chat" on public.live_chat for insert with check(auth.uid()=user_id and exists(select 1 from public.live_rooms r where r.id=room_id and r.status='live'));
-create policy "Own subscriptions" on public.creator_subscriptions for select using(auth.uid()=subscriber_id or auth.uid()=creator_id);
-create policy "Submit report" on public.reports for insert with check(auth.uid()=reporter_id);
-create policy "Manage own blocks" on public.user_blocks for all using(auth.uid()=blocker_id) with check(auth.uid()=blocker_id);
--- IMPORTANT: harden follower/subscriber post visibility, membership writes, admin roles, Storage rules and payment webhooks before launch.
--- Enable Supabase Realtime for messages, live_chat and live_rooms in the Dashboard.
+
+-- Policies are dropped/recreated so this file can be safely re-applied.
+drop policy if exists "Profiles readable" on public.profiles;
+drop policy if exists "Self insert profile" on public.profiles;
+drop policy if exists "Self update profile" on public.profiles;
+drop policy if exists "Follows readable" on public.follows;
+drop policy if exists "Follow self" on public.follows;
+drop policy if exists "Unfollow self" on public.follows;
+drop policy if exists "Public posts or own" on public.posts;
+drop policy if exists "Create own posts" on public.posts;
+drop policy if exists "Manage own posts" on public.posts;
+drop policy if exists "Delete own posts" on public.posts;
+drop policy if exists "Likes readable" on public.post_likes;
+drop policy if exists "Like self" on public.post_likes;
+drop policy if exists "Unlike self" on public.post_likes;
+drop policy if exists "Comments readable" on public.comments;
+drop policy if exists "Comment self" on public.comments;
+drop policy if exists "Delete own comments" on public.comments;
+drop policy if exists "Stories unexpired" on public.stories;
+drop policy if exists "Create own story" on public.stories;
+drop policy if exists "Own membership visible" on public.conversation_members;
+drop policy if exists "Member reads conversation" on public.conversations;
+drop policy if exists "Members read messages" on public.messages;
+drop policy if exists "Members send messages" on public.messages;
+drop policy if exists "Visible live rooms" on public.live_rooms;
+drop policy if exists "Host creates room" on public.live_rooms;
+drop policy if exists "Host updates room" on public.live_rooms;
+drop policy if exists "Read permitted live chat" on public.live_chat;
+drop policy if exists "Signed in chat" on public.live_chat;
+drop policy if exists "Own subscriptions" on public.creator_subscriptions;
+drop policy if exists "Submit report" on public.reports;
+drop policy if exists "Manage own blocks" on public.user_blocks;
+
+-- Public profile fields are readable; only the signed-in owner can create/update their row.
+create policy "Profiles readable" on public.profiles for select to authenticated using (true);
+create policy "Self insert profile" on public.profiles for insert to authenticated with check (auth.uid() = id);
+create policy "Self update profile" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
+
+-- Follow edges are public; a user can only create/remove their own outgoing follow.
+create policy "Follows readable" on public.follows for select to authenticated using (true);
+create policy "Follow self" on public.follows for insert to authenticated with check (auth.uid() = follower_id);
+create policy "Unfollow self" on public.follows for delete to authenticated using (auth.uid() = follower_id);
+
+-- Post visibility respects public/followers/subscribers; author always retains access.
+create policy "Public posts or own" on public.posts for select to authenticated using (
+  author_id = auth.uid()
+  or visibility = 'public'
+  or (visibility = 'followers' and exists (
+    select 1 from public.follows f
+    where f.follower_id = auth.uid() and f.following_id = author_id
+  ))
+  or (visibility = 'subscribers' and exists (
+    select 1 from public.creator_subscriptions s
+    where s.subscriber_id = auth.uid() and s.creator_id = author_id
+      and s.status = 'active'
+      and (s.current_period_end is null or s.current_period_end > now())
+  ))
+);
+create policy "Create own posts" on public.posts for insert to authenticated with check (auth.uid() = author_id);
+create policy "Manage own posts" on public.posts for update to authenticated using (auth.uid() = author_id) with check (auth.uid() = author_id);
+create policy "Delete own posts" on public.posts for delete to authenticated using (auth.uid() = author_id);
+
+-- A reaction is visible only when its post is visible to the current user.
+create policy "Likes readable" on public.post_likes for select to authenticated using (
+  exists (select 1 from public.posts p where p.id = post_id)
+);
+create policy "Like self" on public.post_likes for insert to authenticated with check (
+  auth.uid() = user_id and exists (select 1 from public.posts p where p.id = post_id)
+);
+create policy "Unlike self" on public.post_likes for delete to authenticated using (auth.uid() = user_id);
+
+create policy "Comments readable" on public.comments for select to authenticated using (
+  exists (select 1 from public.posts p where p.id = post_id)
+);
+create policy "Comment self" on public.comments for insert to authenticated with check (
+  auth.uid() = author_id and exists (select 1 from public.posts p where p.id = post_id)
+);
+create policy "Delete own comments" on public.comments for delete to authenticated using (auth.uid() = author_id);
+
+create policy "Stories unexpired" on public.stories for select to authenticated using (expires_at > now());
+create policy "Create own story" on public.stories for insert to authenticated with check (auth.uid() = author_id);
+
+-- Messaging reads are limited to existing conversation members.
+create policy "Own membership visible" on public.conversation_members for select to authenticated using (auth.uid() = user_id);
+create policy "Member reads conversation" on public.conversations for select to authenticated using (
+  exists (select 1 from public.conversation_members m where m.conversation_id = id and m.user_id = auth.uid())
+);
+create policy "Members read messages" on public.messages for select to authenticated using (
+  exists (select 1 from public.conversation_members m where m.conversation_id = conversation_id and m.user_id = auth.uid())
+);
+create policy "Members send messages" on public.messages for insert to authenticated with check (
+  auth.uid() = sender_id and exists (
+    select 1 from public.conversation_members m
+    where m.conversation_id = conversation_id and m.user_id = auth.uid()
+  )
+);
+
+create policy "Visible live rooms" on public.live_rooms for select to authenticated using (
+  host_id = auth.uid()
+  or (status = 'live' and access = 'public')
+  or (status = 'live' and access = 'subscribers' and exists (
+    select 1 from public.creator_subscriptions s
+    where s.creator_id = host_id and s.subscriber_id = auth.uid()
+      and s.status = 'active'
+      and (s.current_period_end is null or s.current_period_end > now())
+  ))
+);
+create policy "Host creates room" on public.live_rooms for insert to authenticated with check (auth.uid() = host_id);
+create policy "Host updates room" on public.live_rooms for update to authenticated using (auth.uid() = host_id) with check (auth.uid() = host_id);
+
+create policy "Read permitted live chat" on public.live_chat for select to authenticated using (
+  exists (
+    select 1 from public.live_rooms r
+    where r.id = room_id and r.status = 'live'
+      and (r.access = 'public' or r.host_id = auth.uid() or exists (
+        select 1 from public.creator_subscriptions s
+        where s.creator_id = r.host_id and s.subscriber_id = auth.uid()
+          and s.status = 'active'
+          and (s.current_period_end is null or s.current_period_end > now())
+      ))
+  )
+);
+create policy "Signed in chat" on public.live_chat for insert to authenticated with check (
+  auth.uid() = user_id and exists (
+    select 1 from public.live_rooms r
+    where r.id = room_id and r.status = 'live'
+      and (r.access = 'public' or r.host_id = auth.uid() or exists (
+        select 1 from public.creator_subscriptions s
+        where s.creator_id = r.host_id and s.subscriber_id = auth.uid()
+          and s.status = 'active'
+          and (s.current_period_end is null or s.current_period_end > now())
+      ))
+  )
+);
+
+create policy "Own subscriptions" on public.creator_subscriptions for select to authenticated using (
+  auth.uid() = subscriber_id or auth.uid() = creator_id
+);
+create policy "Submit report" on public.reports for insert to authenticated with check (auth.uid() = reporter_id);
+create policy "Manage own blocks" on public.user_blocks for all to authenticated
+  using (auth.uid() = blocker_id) with check (auth.uid() = blocker_id);
+
+-- Intentionally no client-side policies for creating conversation memberships,
+-- managing subscription entitlements, or changing report status. Those require
+-- trusted server-side functions/admin authorization before production.
+-- Enable Realtime for messages, live_chat and live_rooms from the Supabase Dashboard.
