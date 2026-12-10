@@ -3150,3 +3150,53 @@ html[data-theme="dark"] .content-option-row{border-color:#2b3436}
 #modal.reels-viewer-mode .reel-viewer{position:absolute!important;inset:0!important}
 #modal.reels-viewer-mode .reel-viewer-stage{position:absolute!important;inset:0!important}
 #modal.reels-viewer-mode .reel-viewer-media{width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important}
+
+
+/* 1WORLD reel viewer: pin the media to the actual fullscreen stage.
+   The previous flex-based video sizing could leave a black band below it
+   on iOS Telegram even when the outer modal was fullscreen. */
+#modal.reels-viewer-mode{
+ position:fixed!important;inset:0!important;
+ display:block!important;width:100vw!important;
+ height:var(--oneworld-viewport-height,100dvh)!important;
+ min-height:var(--oneworld-viewport-height,100dvh)!important;
+ max-height:none!important;padding:0!important;margin:0!important;
+ overflow:hidden!important;background:#000!important;
+}
+#modal.reels-viewer-mode .modal-panel{
+ position:absolute!important;inset:0!important;
+ display:block!important;width:100%!important;
+ height:100%!important;min-height:100%!important;max-height:none!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+ overflow:hidden!important;transform:none!important;
+}
+#modal.reels-viewer-mode #modal-content{
+ position:absolute!important;inset:0!important;
+ display:block!important;width:100%!important;
+ height:100%!important;min-height:100%!important;max-height:none!important;
+ padding:0!important;margin:0!important;overflow:hidden!important;
+ box-sizing:border-box!important;
+}
+#modal.reels-viewer-mode .reel-viewer{
+ position:absolute!important;inset:0!important;
+ display:block!important;width:100%!important;
+ height:100%!important;min-height:100%!important;max-height:none!important;
+ padding:0!important;margin:0!important;overflow:hidden!important;
+ box-sizing:border-box!important;background:#000!important;
+}
+#modal.reels-viewer-mode .reel-viewer-stage{
+ position:absolute!important;inset:0!important;
+ display:block!important;width:100%!important;
+ height:100%!important;min-height:100%!important;max-height:none!important;
+ padding:0!important;margin:0!important;overflow:hidden!important;
+ box-sizing:border-box!important;background:#000!important;
+}
+#modal.reels-viewer-mode .reel-viewer-stage>video.reel-viewer-media,
+#modal.reels-viewer-mode .reel-viewer-stage>img.reel-viewer-media{
+ position:absolute!important;inset:0!important;
+ display:block!important;width:100%!important;height:100%!important;
+ min-width:100%!important;min-height:100%!important;
+ max-width:none!important;max-height:none!important;
+ flex:none!important;object-fit:cover!important;object-position:center center!important;
+ margin:0!important;padding:0!important;border:0!important;
+}
