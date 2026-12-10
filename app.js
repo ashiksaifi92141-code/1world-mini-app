@@ -351,11 +351,18 @@ function openModal(content){
   modalReturnScrollY=snap.windowY;modalReturnShellScroll=snap.shellY;pendingModalScroll=null;
   document.body.style.top=(-modalReturnScrollY)+'px';document.body.style.left='0';document.body.style.right='0';
  }
- if(isComments){document.body.classList.add('comments-open');pendingModalScroll=null;}
+ if(isComments){
+  /* Reset an interrupted close before opening a new comments sheet. */
+  modal.removeAttribute('data-comment-closing');
+  modal.classList.remove('keyboard-open');
+  document.body.classList.remove('comments-open');
+  pendingModalScroll=null;
+ }
  modal.classList.remove('reels-viewer-mode');
  if(!$('#modal-panel .modal-close')){const close=document.createElement('button');close.className='modal-close';close.dataset.action='close-modal';close.setAttribute('aria-label','Close');close.textContent='×';$('#modal-panel').insertBefore(close,$('#modal-content'));}
  $('#modal-content').innerHTML=content;enhanceFilePickers($('#modal-content'));
  modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('modal-open');
+ if(isComments){modal.style.removeProperty('display');modal.style.removeProperty('visibility');modal.style.removeProperty('pointer-events');}
  $('#modal-panel')?.scrollTo?.(0,0);
  requestAnimationFrame(()=>{if(!keepKeyboardClosed)$('#modal-content input,#modal-content textarea')?.focus({preventScroll:true});});
 }
