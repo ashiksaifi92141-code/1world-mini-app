@@ -196,6 +196,72 @@ function applyAppLanguage(){translatePage();const strong=$('.settings-language-o
 if(!languageObserver&&document.body){languageObserver=new MutationObserver(records=>{for(const record of records){if(record.type==='childList')record.addedNodes.forEach(translateNode);else if(record.type==='characterData')translateNode(record.target)}});languageObserver.observe(document.body,{subtree:true,childList:true,characterData:true})}
 function homeGreeting(){const hour=new Date().getHours();const key=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';return translateValue(key)}
 applyAppTheme();applyAppLanguage();
+let authUser=null;
+function authClient(){return window.ONEWORLD_SUPABASE||null}
+function openAccount(){
+ const email=authUser?.email||'';
+ openModal('<div class="auth-screen"><p class="auth-kicker">1WORLD · ACCOUNT</p><h2 id="modal-title">Your account</h2>'+
+ (authUser?'<p class="auth-copy">Signed in as <b>'+esc(email)+'</b></p><button class="modal-primary" id="auth-signout">Sign out</button>':
+ '<p class="auth-copy">Sign in or create an account to start connecting on 1WORLD.</p><button class="modal-primary" data-auth-mode="signin">Sign in</button><button class="auth-secondary" data-auth-mode="signup">Create account</button>')+
+ '</div>');
+ $('#modal').classList.add('auth-mode');
+}
+function openAuthModal(mode='signup'){
+ const signup=mode==='signup';
+ openModal('<div class="auth-screen"><p class="auth-kicker">1WORLD · YOUR WORLD, YOUR WAY</p><h2 id="modal-title">'+(signup?'Create your account':'Welcome back')+'</h2><p class="auth-copy">'+(signup?'Join 1WORLD with your email address.':'Sign in to continue to your 1WORLD account.')+'</p>'+
+ (signup?'<label for="auth-name">Your name</label><input id="auth-name" name="name" autocomplete="name" maxlength="60" placeholder="Full name" required>':'')+
+ '<label for="auth-email">Email address</label><input id="auth-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>'+
+ '<label for="auth-password">Password</label><input id="auth-password" name="password" type="password" autocomplete="'+(signup?'new-password':'current-password')+'" minlength="8" placeholder="At least 8 characters" required>'+
+ '<button class="modal-primary" id="auth-submit" type="submit" form="auth-form">'+(signup?'Create account':'Sign in')+'</button>'+
+ '<form id="auth-form" class="auth-form" novalidate></form>'+
+ '<p class="auth-switch">'+(signup?'Already have an account? <button type="button" data-auth-mode="signin">Sign in</button>':'New to 1WORLD? <button type="button" data-auth-mode="signup">Create account</button>')+'</p><p class="auth-footnote">Your password is securely handled by Supabase. Never share it with anyone.</p></div>');
+ $('#modal').classList.add('auth-mode');
+ const form=$('#auth-form');
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const button=$('#auth-submit'),email=$('#auth-email')?.value.trim().toLowerCase(),password=$('#auth-password')?.value,name=$('#auth-name')?.value.trim()||'';
+  if(!email||!password||(signup&&!name)){toast('Please complete all required fields');return}
+  if(password.length<8){toast('Password must be at least 8 characters');return}
+  const sb=authClient();if(!sb){toast('Account service is not available. Refresh and try again.');return}
+  button.disabled=true;button.textContent=signup?'Creating account…':'Signing in…';
+  try{
+   if(signup){
+    const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,data:{display_name:name}}});
+    if(error)throw error;
+    if(data.session&&data.user){
+     authUser=data.user;await ensureAuthProfile(data.user,name);closeModal();renderAll();toast('Your 1WORLD account is ready');
+    }else{
+     openModal('<div class="auth-screen"><p class="auth-kicker">1WORLD · EMAIL VERIFICATION</p><h2 id="modal-title">Check your email</h2><p class="auth-copy">We sent a confirmation link to <b>'+esc(email)+'</b>. Open that email, confirm your address, then return to 1WORLD and sign in.</p><button class="modal-primary" data-auth-mode="signin">Continue to sign in</button></div>');$('#modal').classList.add('auth-mode');
+    }
+   }else{
+    const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
+    authUser=data.user;await ensureAuthProfile(data.user);closeModal();renderAll();toast('Signed in successfully');
+   }
+  }catch(error){console.error('1WORLD auth:',error);toast(error.message||'Could not complete account request');button.disabled=false;button.textContent=signup?'Create account':'Sign in'}
+ });
+}
+async function ensureAuthProfile(user,preferredName=''){
+ const sb=authClient();if(!sb||!user)return null;
+ const {data:existing,error:readError}=await sb.from('profiles').select('id,username,display_name,bio').eq('id',user.id).maybeSingle();
+ if(readError)throw readError;
+ let profile=existing;
+ if(!profile){
+  const displayName=preferredName||user.user_metadata?.display_name||user.email?.split('@')[0]||'1WORLD User';
+  const raw=(user.user_metadata?.username||user.email?.split('@')[0]||'user').toLowerCase().replace(/[^a-z0-9._]/g,'').slice(0,22);
+  const base=raw.length>=3?raw:'user'+user.id.slice(0,5);
+  let username=base;
+  const {data:used}=await sb.from('profiles').select('id').eq('username',username).maybeSingle();
+  if(used&&used.id!==user.id)username=(base.slice(0,22)+'_'+user.id.slice(0,5)).slice(0,30);
+  const {data:created,error:createError}=await sb.from('profiles').insert({id:user.id,username,display_name:displayName,bio:''}).select('id,username,display_name,bio').single();
+  if(createError)throw createError;profile=created;
+ }
+ if(profile){
+  myName=profile.display_name||user.user_metadata?.display_name||myName;
+  myHandle=profile.username||myHandle;myBio=profile.bio||'';saveProfileDetails();
+  renderProfile();
+ }
+ return profile;
+}
 function openSettings(){
  const t=translateValue;
  openModal('<div class="settings-screen"><div class="settings-heading"><span class="settings-kicker">'+t('1WORLD · PERSONAL SPACE')+'</span><h2 id="modal-title">'+t('Settings')+'</h2><p>'+t('Make 1WORLD feel right for you.')+'</p></div>'+
@@ -203,7 +269,7 @@ function openSettings(){
  '<button class="settings-row" data-setting-action="avatar"><span class="settings-row-icon">◎</span><span><b>'+t('Profile photo')+'</b><small>'+t('Update your picture')+'</small></span><i>›</i></button>'+
  '<button class="settings-row" data-setting-action="cover"><span class="settings-row-icon">▧</span><span><b>'+t('Cover image')+'</b><small>'+t('Personalise your profile cover')+'</small></span><i>›</i></button>'+
  '<button class="settings-row" data-setting-action="profile"><span class="settings-row-icon">✎</span><span><b>'+t('Edit profile details')+'</b><small>'+t('Name, username, bio and website')+'</small></span><i>›</i></button></div>'+
- '<div class="settings-group"><h3>'+t('Preferences')+'</h3><div class="settings-preference"><div><b>'+t('App theme')+'</b><small>'+t('Choose your appearance')+'</small></div><div class="settings-segment"><button data-theme-choice="light" class="'+(appTheme==='light'?'active':'')+'">☀ '+t('Light')+'</button><button data-theme-choice="dark" class="'+(appTheme==='dark'?'active':'')+'">☾ '+t('Dark')+'</button></div></div>'+
+ '<div class="settings-group"><h3>'+t('Account')+'</h3><button class="settings-row" data-setting-action="account"><span class="settings-row-icon">◎</span><span><b>'+t('Sign in / Create account')+'</b><small>'+(authUser?esc(authUser.email||'Signed in'):'Sync your 1WORLD account')+'</small></span><i>›</i></button></div>'+'<div class="settings-group"><h3>'+t('Preferences')+'</h3><div class="settings-preference"><div><b>'+t('App theme')+'</b><small>'+t('Choose your appearance')+'</small></div><div class="settings-segment"><button data-theme-choice="light" class="'+(appTheme==='light'?'active':'')+'">☀ '+t('Light')+'</button><button data-theme-choice="dark" class="'+(appTheme==='dark'?'active':'')+'">☾ '+t('Dark')+'</button></div></div>'+
  '<button type="button" class="settings-language settings-language-open" data-language-open><span><b>'+t('Language')+'</b><small>'+t('Choose your app language')+'</small></span><strong>'+(languageNames[appLanguage]||'English')+'</strong><i>›</i></button></div>'+
  '<div class="settings-group"><h3>'+t('More settings')+'</h3><div class="settings-soon"><span>♧</span><div><b>'+t('Privacy & safety')+'</b><small>'+t('Available when account services are connected')+'</small></div><em>'+t('Soon')+'</em></div><div class="settings-soon"><span>♢</span><div><b>'+t('Notifications')+'</b><small>'+t('Manage alerts and updates')+'</small></div><em>'+t('Soon')+'</em></div><div class="settings-soon"><span>ⓘ</span><div><b>'+t('Help & support')+'</b><small>'+t('Get help with 1WORLD')+'</small></div><em>'+t('Soon')+'</em></div></div>'+
  '<p class="settings-footnote">'+t('1WORLD · Your world, your way')+'</p></div>');
@@ -707,9 +773,9 @@ document.addEventListener('click',e=>{
  const profileCover=e.target.closest('.profile-cover');
  if(profileCover){e.preventDefault();openProfileImageViewer(coverUrl,'Cover photo');return}
  let t=e.target.closest('[data-tab]');if(t){e.preventDefault();go(t.dataset.tab);return}
- const a=e.target.closest('[data-action]')?.dataset.action;if(a){switch(a){case'compose':composer();break;case'compose-reel':composer(true);break;case'search':go('discover');$('#discover-search').focus();break;case'notifications':openModal('<h2 id="modal-title">Notifications</h2><div class="empty-state">You’re all caught up.<br>New activity will show up here.</div>');break;case'close-modal':closeModal();break;case'clear-search':$('#discover-search').value='';renderPeople();break;case'clear-message-search':$('#message-search').value='';renderInbox();break;case'all-stories':openModal('<h2 id="modal-title">Stories</h2><p>Share a moment with your followers.</p><button class="modal-primary" id="add-story">Create your story</button>');break;case'all-trends':toast('All trending topics are shown below');break;case'refresh-people':renderPeople();toast('Creator list refreshed');break;case'refresh-feed':refreshHomeFeed();break;case'feed-options':toast('Feed preferences will be available with your account');break;case'reel-settings':toast('Reel preferences will be available with your account');break;case'start-live':liveSetup();break;case'new-message':openModal('<h2 id="modal-title">New message</h2><label for="new-person">Find a creator</label><input id="new-person" placeholder="Search creators"><div id="new-person-list"></div>');renderNewPeople();break;case'edit-profile':editProfile();break;case'settings':openSettings();break;case'edit-avatar':openModal('<h2 id="modal-title">Profile photo</h2><label for="avatar-file">Choose a profile photo</label><input type="file" id="avatar-file" accept="image/*"><div id="avatar-preview-wrap"></div><button class="modal-primary" id="save-avatar">Save profile photo</button>');break;case'edit-cover':openModal('<h2 id="modal-title">Change cover</h2><label for="cover-file">Choose a cover photo</label><input type="file" id="cover-file" accept="image/*"><button class="modal-primary" id="save-cover">Apply cover preview</button>');break;case'copy-profile':navigator.clipboard?.writeText('https://1world.social/'+myHandle).then(()=>toast('Profile link copied')).catch(()=>toast('Copy is not available'));break;case'show-followers':openModal('<h2 id="modal-title">Followers</h2><p>Follower data will appear after account sync.</p><div class="empty-state">No real follower accounts are connected in this preview.</div>');break;case'show-following':openModal('<h2 id="modal-title">Following</h2>'+creators.filter(c=>following.has(c.user)).map(c=>'<div class="creator-row">'+avatar(c.initial,photo(c.photo))+'<div class="creator-info"><b>'+esc(c.name)+'</b><small>'+esc(c.user)+'</small></div><button class="follow-button following" data-follow="'+c.user+'">Following</button></div>').join('')+'<p>Follow creators from Discover to build this list.</p>');break;default:toast('This feature will be connected soon')}return}
+ const a=e.target.closest('[data-action]')?.dataset.action;if(a){switch(a){case'compose':composer();break;case'compose-reel':composer(true);break;case'search':go('discover');$('#discover-search').focus();break;case'notifications':openModal('<h2 id="modal-title">Notifications</h2><div class="empty-state">You’re all caught up.<br>New activity will show up here.</div>');break;case'close-modal':closeModal();break;case'clear-search':$('#discover-search').value='';renderPeople();break;case'clear-message-search':$('#message-search').value='';renderInbox();break;case'all-stories':openModal('<h2 id="modal-title">Stories</h2><p>Share a moment with your followers.</p><button class="modal-primary" id="add-story">Create your story</button>');break;case'all-trends':toast('All trending topics are shown below');break;case'refresh-people':renderPeople();toast('Creator list refreshed');break;case'refresh-feed':refreshHomeFeed();break;case'feed-options':toast('Feed preferences will be available with your account');break;case'reel-settings':toast('Reel preferences will be available with your account');break;case'start-live':liveSetup();break;case'new-message':openModal('<h2 id="modal-title">New message</h2><label for="new-person">Find a creator</label><input id="new-person" placeholder="Search creators"><div id="new-person-list"></div>');renderNewPeople();break;case'edit-profile':editProfile();break;case'settings':openSettings();break;case'account':openAccount();break;case'edit-avatar':openModal('<h2 id="modal-title">Profile photo</h2><label for="avatar-file">Choose a profile photo</label><input type="file" id="avatar-file" accept="image/*"><div id="avatar-preview-wrap"></div><button class="modal-primary" id="save-avatar">Save profile photo</button>');break;case'edit-cover':openModal('<h2 id="modal-title">Change cover</h2><label for="cover-file">Choose a cover photo</label><input type="file" id="cover-file" accept="image/*"><button class="modal-primary" id="save-cover">Apply cover preview</button>');break;case'copy-profile':navigator.clipboard?.writeText('https://1world.social/'+myHandle).then(()=>toast('Profile link copied')).catch(()=>toast('Copy is not available'));break;case'show-followers':openModal('<h2 id="modal-title">Followers</h2><p>Follower data will appear after account sync.</p><div class="empty-state">No real follower accounts are connected in this preview.</div>');break;case'show-following':openModal('<h2 id="modal-title">Following</h2>'+creators.filter(c=>following.has(c.user)).map(c=>'<div class="creator-row">'+avatar(c.initial,photo(c.photo))+'<div class="creator-info"><b>'+esc(c.name)+'</b><small>'+esc(c.user)+'</small></div><button class="follow-button following" data-follow="'+c.user+'">Following</button></div>').join('')+'<p>Follow creators from Discover to build this list.</p>');break;default:toast('This feature will be connected soon')}return}
 
- t=e.target.closest('[data-setting-action]');if(t){const action=t.dataset.settingAction;closeModal();modalBackToSettings=true;if(action==='avatar')openModal('<h2 id="modal-title">Profile photo</h2><label for="avatar-file">Choose a profile photo</label><input type="file" id="avatar-file" accept="image/*"><div id="avatar-preview-wrap"></div><button class="modal-primary" id="save-avatar">Save profile photo</button>');else if(action==='cover')openModal('<h2 id="modal-title">Change cover</h2><label for="cover-file">Choose a cover photo</label><input type="file" id="cover-file" accept="image/*"><button class="modal-primary" id="save-cover">Apply cover preview</button>');else if(action==='profile')editProfile();else modalBackToSettings=false;return}
+ t=e.target.closest('[data-setting-action]');if(t){const action=t.dataset.settingAction;closeModal();modalBackToSettings=true;if(action==='account')openAccount();else if(action==='avatar')openModal('<h2 id="modal-title">Profile photo</h2><label for="avatar-file">Choose a profile photo</label><input type="file" id="avatar-file" accept="image/*"><div id="avatar-preview-wrap"></div><button class="modal-primary" id="save-avatar">Save profile photo</button>');else if(action==='cover')openModal('<h2 id="modal-title">Change cover</h2><label for="cover-file">Choose a cover photo</label><input type="file" id="cover-file" accept="image/*"><button class="modal-primary" id="save-cover">Apply cover preview</button>');else if(action==='profile')editProfile();else modalBackToSettings=false;return}
  t=e.target.closest('[data-theme-choice]');if(t){appTheme=t.dataset.themeChoice==='dark'?'dark':'light';saveAppSettings();applyAppTheme();qsa('[data-theme-choice]').forEach(b=>b.classList.toggle('active',b.dataset.themeChoice===appTheme));haptic('light');toast(appTheme==='dark'?'Dark theme enabled':'Light theme enabled');return}
  t=e.target.closest('button[data-like]');if(t){e.preventDefault();e.stopPropagation();const p=posts.find(x=>String(x.id)===t.dataset.like)||myPosts.find(x=>String(x.id)===t.dataset.like);if(!p)return;p.liked=!p.liked;saveSocialState();t.classList.toggle('liked',p.liked);t.setAttribute('aria-pressed',String(p.liked));const n=t.querySelector('span');if(n)n.textContent=p.likes+(p.liked?1:0);const svg=t.querySelector('svg');if(svg){svg.classList.remove('heart-pop');void svg.getBoundingClientRect();if(p.liked)svg.classList.add('heart-pop')}haptic('light');return}
  t=e.target.closest('[data-save]');if(t){const p=posts.find(x=>x.id===+t.dataset.save)||myPosts.find(x=>x.id===+t.dataset.save);if(p)p.saved=!p.saved;renderFeed();renderProfile();toast(p?.saved?'Saved to collection':'Removed from saved');return}
@@ -780,6 +846,15 @@ document.addEventListener('click',e=>{
  if(!supportedLanguages.includes(code))return;
  appLanguage=code;saveAppSettings();applyAppLanguage();startHomeHeadline();haptic('light');closeModal();openSettings();toast(translateValue('Language')+' · '+(languageNames[code]||'English'));
 });
+document.addEventListener('click',e=>{
+ const mode=e.target.closest('[data-auth-mode]');if(mode){e.preventDefault();openAuthModal(mode.dataset.authMode);return}
+ const signout=e.target.closest('#auth-signout');if(signout){const sb=authClient();if(!sb){toast('Account service unavailable');return}signout.disabled=true;sb.auth.signOut().then(({error})=>{if(error)throw error;authUser=null;closeModal();toast('Signed out');renderAll()}).catch(error=>{console.error(error);toast(error.message||'Sign out failed');signout.disabled=false});}
+});
+const authSb=authClient();
+if(authSb){
+ authSb.auth.getSession().then(async({data,error})=>{if(error)throw error;authUser=data.session?.user||null;if(authUser){try{await ensureAuthProfile(authUser)}catch(e){console.error('1WORLD profile setup:',e);toast('Signed in, but profile setup needs attention')}}}).catch(e=>console.error('1WORLD session restore:',e));
+ authSb.auth.onAuthStateChange((event,session)=>{authUser=session?.user||null;if(event==='SIGNED_OUT')renderAll()});
+}
 $('#discover-search').addEventListener('input',renderPeople);$('#message-search').addEventListener('input',renderInbox);document.addEventListener('input',e=>{if(e.target.id==='new-person')renderNewPeople()});
 $('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('open'))closeModal();else navigateBack()}});
