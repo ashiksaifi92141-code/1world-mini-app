@@ -3828,3 +3828,15 @@ html.keyboard-visible .bottom-nav{opacity:0!important;visibility:hidden!importan
 #modal.comments-mode .ig-comments-list{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
 #modal.comments-mode .ig-comment-composer{flex:0 0 auto!important;padding:10px 0 max(4px,env(safe-area-inset-bottom))!important}
 @media(max-height:500px){#modal.comments-mode .modal-panel{height:72dvh!important;min-height:260px!important}}
+
+
+/* Three balanced post actions only: Like, Comment, and no Share/Save. */
+.post-actions,.profile-post-actions{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:26px!important}
+.post-actions .post-action,.profile-post-actions .post-action{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-width:32px!important;min-height:34px!important;padding:4px!important;margin:0!important;flex:0 0 auto!important}
+.post-actions .post-action svg,.profile-post-actions .post-action svg{display:block!important;width:24px!important;height:24px!important;flex:0 0 24px!important;stroke-width:1.9!important}
+.post-author-link{display:inline-flex;align-items:center;gap:3px;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:inherit;text-align:left;cursor:pointer}
+.post-author-link:active,.reel-grid-author:active{opacity:.65;transform:scale(.98)}
+.reel-grid-author{border:0;background:transparent;color:inherit;padding:2px 0;font:inherit;cursor:pointer}
+.reel-creator-profile{animation:creator-profile-enter .32s cubic-bezier(.2,.8,.2,1) both;transform-origin:center bottom}
+@keyframes creator-profile-enter{from{opacity:0;transform:translate3d(0,18px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.reel-creator-profile{animation:none!important}}
