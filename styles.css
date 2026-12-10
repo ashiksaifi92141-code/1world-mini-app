@@ -3610,3 +3610,7 @@ html[data-theme="dark"] #page-discover .creator-row{border-color:#303638!importa
 /* Comment sheet close: reveal the navigation dock promptly after keyboard dismissal. */
 #modal.closing-fast-comments{transition:opacity 90ms linear!important}
 #modal.closing-fast-comments .modal-panel{transition:transform 120ms cubic-bezier(.22,.72,.18,1)!important}
+
+
+/* Fixed dock is mounted on body so iOS modal scroll restoration cannot offset it with the app shell. */
+.bottom-nav{max-width:504px!important;}
