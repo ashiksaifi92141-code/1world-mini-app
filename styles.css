@@ -3840,3 +3840,10 @@ html.keyboard-visible .bottom-nav{opacity:0!important;visibility:hidden!importan
 .reel-creator-profile{animation:creator-profile-enter .32s cubic-bezier(.2,.8,.2,1) both;transform-origin:center bottom}
 @keyframes creator-profile-enter{from{opacity:0;transform:translate3d(0,18px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.reel-creator-profile{animation:none!important}}
+
+
+/* Like, comment, and share: consistent icon geometry and balanced alignment. */
+.post-actions,.profile-post-actions{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:24px!important}
+.post-actions .post-action,.profile-post-actions .post-action{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-width:34px!important;min-height:36px!important;padding:4px!important;margin:0!important;flex:0 0 auto!important;line-height:1!important;vertical-align:middle!important}
+.post-actions .post-action svg,.profile-post-actions .post-action svg{display:block!important;width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;flex:0 0 24px!important;overflow:visible!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.post-actions .post-share svg,.profile-post-actions .post-share svg{width:25px!important;height:25px!important;transform:translateY(-1px)!important}
