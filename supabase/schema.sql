@@ -161,3 +161,8 @@ create policy "Manage own blocks" on public.user_blocks for all to authenticated
 -- managing subscription entitlements, or changing report status. Those require
 -- trusted server-side functions/admin authorization before production.
 -- Enable Realtime for messages, live_chat and live_rooms from the Supabase Dashboard.
+
+-- Explicit SQL privileges for the authenticated client.
+-- Row-level security policies above still decide which rows each user can access.
+grant usage on schema public to authenticated;
+grant select, insert, update on public.profiles to authenticated;
