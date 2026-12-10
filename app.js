@@ -224,10 +224,13 @@ async function restoreMyPosts(){
  let records=[];
  try{records=JSON.parse(localStorage.getItem(MY_POSTS_KEY)||'[]');if(!Array.isArray(records))records=[]}
  catch(error){console.warn('1WORLD saved posts:',error);return}
+ let social={};
+ try{social=JSON.parse(localStorage.getItem(SOCIAL_STATE_KEY)||'{}')||{}}catch(error){console.warn('1WORLD post reactions restore:',error)}
  myPosts=await Promise.all(records.map(async record=>{
   let image=null;
   if(record.mediaKey){try{const blob=await readPhoto(record.mediaKey);if(blob)image=URL.createObjectURL(blob)}catch(error){console.warn('1WORLD post media restore:',error)}}
-  return {...record,image,comments:[],liked:false,saved:false};
+  const saved=social[String(record.id)]||{};
+  return {...record,image,comments:Array.isArray(saved.comments)?saved.comments:[],liked:!!saved.liked,saved:!!saved.saved};
  }));
 }
 function saveUserReels(){localStorage.setItem(REEL_LIBRARY_KEY,JSON.stringify(userReels.map(({image,poster,...r})=>r)))}
