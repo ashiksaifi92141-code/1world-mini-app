@@ -3964,12 +3964,7 @@ html.keyboard-visible .bottom-nav{opacity:0!important;visibility:hidden!importan
 
 
 /* Prevent iOS body reflow/black flash while the comments sheet animates. */
-body.modal-open.comments-open{
-  position:static!important;
-  top:auto!important;left:auto!important;right:auto!important;
-  width:100%!important;overflow:hidden!important;
-  overscroll-behavior:none!important;
-}
+body.modal-open.comments-open{overflow:hidden!important;overscroll-behavior:none!important}
 #modal.comments-mode{
   opacity:1!important;
   transition:none!important;
