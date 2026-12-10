@@ -348,7 +348,7 @@ document.addEventListener('pointerdown',e=>{
  const target=e.target.closest('button[data-comment],button[data-post-menu]');
  if(target){
   pendingModalScroll={windowY:window.scrollY||window.pageYOffset||0,shellY:$('.app-shell')?.scrollTop||0};
-  target.blur();
+  /* Do not blur tapped buttons on iOS; blur can jump the nested feed scroll to top. */
  }
 },{capture:true,passive:true});
 function openModal(content){
