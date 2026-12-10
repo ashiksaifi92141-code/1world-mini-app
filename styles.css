@@ -3569,3 +3569,28 @@ html[data-theme="dark"] #modal.reels-viewer-mode .reel-viewer.has-reel-comments 
  .page.active{animation:none!important}
  .post-card{animation:none!important}
 }
+
+
+/* Repair floating navigation centering: keep horizontal dock translation with GPU compositing. */
+@media(prefers-reduced-motion:no-preference){
+ .bottom-nav{
+  transform:translate3d(-50%,0,0)!important;
+  left:50%!important;
+  right:auto!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .bottom-nav{transform:translateX(-50%)!important;left:50%!important;right:auto!important}
+}
+
+/* Dark theme Discover cards must use the same dark surface as the page. */
+html[data-theme="dark"] #page-discover .trend-card{
+ background:#1a2022!important;
+ border-color:#30383a!important;
+ color:#f1f4f3!important;
+ box-shadow:0 3px 12px rgba(0,0,0,.12)!important;
+}
+html[data-theme="dark"] #page-discover .trend-card small,
+html[data-theme="dark"] #page-discover .trend-card span{color:#a0a8aa!important}
+html[data-theme="dark"] #page-discover .trend-card b{color:#78adff!important}
+html[data-theme="dark"] #page-discover .creator-row{border-color:#303638!important}
