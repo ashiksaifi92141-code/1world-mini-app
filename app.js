@@ -242,7 +242,8 @@ function openAuthModal(mode='signup'){
 }
 async function ensureAuthProfile(user,preferredName=''){
  const sb=authClient();if(!sb||!user)return null;
- const {data:existing,error:readError}=await sb.from('profiles').select('id,username,display_name,bio').eq('id',user.id).maybeSingle();
+ const fields='id,username,display_name,bio,avatar_url,cover_url,website_url';
+ const {data:existing,error:readError}=await sb.from('profiles').select(fields).eq('id',user.id).maybeSingle();
  if(readError)throw readError;
  let profile=existing;
  if(!profile){
@@ -252,15 +253,38 @@ async function ensureAuthProfile(user,preferredName=''){
   let username=base;
   const {data:used}=await sb.from('profiles').select('id').eq('username',username).maybeSingle();
   if(used&&used.id!==user.id)username=(base.slice(0,22)+'_'+user.id.slice(0,5)).slice(0,30);
-  const {data:created,error:createError}=await sb.from('profiles').insert({id:user.id,username,display_name:displayName,bio:''}).select('id,username,display_name,bio').single();
+  const {data:created,error:createError}=await sb.from('profiles').insert({id:user.id,username,display_name:displayName,bio:''}).select(fields).single();
   if(createError)throw createError;profile=created;
  }
  if(profile){
   myName=profile.display_name||user.user_metadata?.display_name||myName;
-  myHandle=profile.username||myHandle;myBio=profile.bio||'';saveProfileDetails();
-  renderProfile();
+  myHandle=profile.username||myHandle;myBio=profile.bio||'';
+  myWebsite=profile.website_url||'';
+  if(profile.avatar_url)avatarUrl=profile.avatar_url;
+  if(profile.cover_url){coverUrl=profile.cover_url;applyCoverPhoto(coverUrl)}
+  saveProfileDetails();
+  renderStories();renderProfile();
  }
  return profile;
+}
+async function uploadProfileMedia(kind,file){
+ const sb=authClient(),user=authUser;
+ if(!sb||!user)throw new Error('Please sign in before uploading profile media.');
+ const allowed=['image/jpeg','image/png','image/webp','image/gif'];
+ if(!allowed.includes(file.type))throw new Error('Choose a JPG, PNG, WEBP or GIF image.');
+ if(file.size>8*1024*1024)throw new Error('Image must be smaller than 8 MB.');
+ const ext=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'})[file.type];
+ const path=user.id+'/'+kind+'-'+Date.now()+'.'+ext;
+ const bucket=sb.storage.from('profile-media');
+ const {error:uploadError}=await bucket.upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+ if(uploadError)throw uploadError;
+ const {data}=bucket.getPublicUrl(path);
+ const url=data?.publicUrl;
+ if(!url)throw new Error('Could not create the profile image URL.');
+ const column=kind==='avatar'?'avatar_url':'cover_url';
+ const {error:updateError}=await sb.from('profiles').update({[column]:url}).eq('id',user.id);
+ if(updateError){try{await bucket.remove([path])}catch{}throw updateError}
+ return url;
 }
 function openSettings(){
  const t=translateValue;
@@ -809,12 +833,12 @@ document.addEventListener('click',e=>{
  t=e.target.closest('[data-reel]');if(t){openReelViewer(t.dataset.reel);return}
  if(e.target.id==='publish-post'){const caption=$('#post-caption').value.trim(),file=$('#post-file').files[0],isReel=e.target.dataset.kind==='reel';if(isReel){if(!file||!file.type.startsWith('video/')){toast('Choose a video to publish your reel');return}const button=e.target;button.disabled=true;button.textContent='Uploading…';(async()=>{const id=Date.now(),mediaKey='reel:'+id;try{await storePhoto(mediaKey,file);const posterBlob=await makeVideoPoster(file),posterKey=posterBlob?'reel-poster:'+id:'';if(posterBlob)await storePhoto(posterKey,posterBlob);const image=URL.createObjectURL(file),poster=posterBlob?URL.createObjectURL(posterBlob):'';userReels.unshift({id,text:caption||'A new reel',image,poster,posterKey,video:true,mediaKey,user:'@'+myHandle,authorName:myName,createdAt:new Date().toISOString()});try{saveUserReels()}catch(error){userReels.shift();URL.revokeObjectURL(image);throw new Error('Reel details could not be saved on this device')}if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null}closeModal();renderReels();go('reels');toast('Reel published on this device')}catch(error){console.error('1WORLD reel upload:',error);button.disabled=false;button.textContent='Publish reel';toast(error.message||'Reel upload failed. Please try again')}})();return}if(!caption&&!file){toast('Add a caption or media first');return}const button=e.target;button.disabled=true;button.textContent='Publishing…';(async()=>{const id=Date.now(),mediaKey=file?'post:'+id:'';try{if(file)await storePhoto(mediaKey,file);const image=file?URL.createObjectURL(file):null;const obj={id,name:myName,user:'@'+myHandle,initial:myName[0]||'A',place:'Your profile',time:'Just now',createdAt:new Date().toISOString(),text:caption,image,mediaType:file?file.type:'',mediaKey,art:file?file.name:'A NEW MOMENT',likes:0,comments:[],liked:false,saved:false};myPosts.unshift(obj);try{saveMyPosts()}catch(error){myPosts.shift();if(image)URL.revokeObjectURL(image);throw new Error('Post could not be saved on this device')}if(mediaUrl)mediaUrl=null;closeModal();renderAll();go('profile');toast('Post published to your profile')}catch(error){console.error('1WORLD post publish:',error);button.disabled=false;button.textContent='Share with your world';toast(error.message||'Post could not be saved. Please try again')}})();return}
  if(e.target.closest('#clear-website')){const field=$('#edit-website');if(field){field.value='';field.focus({preventScroll:true});field.setSelectionRange(0,0)}return}
- if(e.target.id==='save-profile'){const n=$('#edit-name').value.trim(),h=$('#edit-handle').value.trim().replace(/^@/,'').replace(/[^a-zA-Z0-9._]/g,''),b=$('#edit-bio').value.trim(),website=normalizeWebsite($('#edit-website').value);if(!n||!h){toast('Name and username are required');return}if(website===null){toast('Enter a valid website link');$('#edit-website').focus();return}myName=n;myHandle=h;myBio=b;myWebsite=website;try{saveProfileDetails()}catch(error){console.error('Profile save:',error);toast('Could not save profile details on this device');return}closeModal();renderProfile();toast('Profile updated');return}
+ if(e.target.id==='save-profile'){const n=$('#edit-name').value.trim(),h=$('#edit-handle').value.trim().replace(/^@/,'').replace(/[^a-zA-Z0-9._]/g,''),b=$('#edit-bio').value.trim(),website=normalizeWebsite($('#edit-website').value);if(!n||!h){toast('Name and username are required');return}if(h.length<3||h.length>30){toast('Username must be 3–30 characters');return}if(website===null){toast('Enter a valid website link');$('#edit-website').focus();return}const button=e.target,previous={name:myName,handle:myHandle,bio:myBio,website:myWebsite};button.disabled=true;button.textContent='Saving…';(async()=>{try{if(authUser){const sb=authClient();const {error}=await sb.from('profiles').update({display_name:n,username:h,bio:b,website_url:website||null}).eq('id',authUser.id);if(error)throw error}myName=n;myHandle=h;myBio=b;myWebsite=website;saveProfileDetails();closeModal();renderProfile();toast(authUser?'Profile synced to 1WORLD':'Profile saved on this device')}catch(error){console.error('Profile save:',error);button.disabled=false;button.textContent='Save changes';toast(error.message||'Could not save profile details')} })();return}
  if(e.target.id==='send-message'){const name=e.target.dataset.name,v=$('#chat-input').value.trim();if(!v){toast('Write a message first');return}(messages[name]??=[]).push(v);const c=chats.find(x=>x.name===name);if(c)c.last=v;renderInbox();chatModal(name);return}
  if(e.target.id==='create-live'){const title=$('#live-title').value.trim();if(!title){toast('Add a room title');return}liveRooms.unshift({title,access:$('#live-access').value});closeModal();renderLive();toast('Live room preview created');return}
  if(e.target.id==='report-post'){closeModal();toast('Report noted in preview');return}
- if(e.target.id==='save-cover'){const file=$('#cover-file').files[0];if(!file)return toast('Choose a photo first');if(!file.type.startsWith('image/'))return toast('Please choose an image');const button=e.target;button.disabled=true;button.textContent='Saving…';storePhoto('cover',file).then(()=>{if(coverUrl)URL.revokeObjectURL(coverUrl);coverUrl=URL.createObjectURL(file);applyCoverPhoto(coverUrl);closeModal();toast('Cover photo saved on this device')}).catch(error=>{console.error(error);button.disabled=false;button.textContent='Apply cover preview';toast('Could not save cover. Please try again')});return}
- if(e.target.id==='save-avatar'){const file=$('#avatar-file').files[0];if(!file)return toast('Choose a photo first');if(!file.type.startsWith('image/'))return toast('Please choose an image');const button=e.target;button.disabled=true;button.textContent='Saving…';storePhoto('avatar',file).then(()=>{if(avatarUrl)URL.revokeObjectURL(avatarUrl);avatarUrl=URL.createObjectURL(file);closeModal();renderStories();renderProfile();toast('Profile photo saved on this device')}).catch(error=>{console.error(error);button.disabled=false;button.textContent='Save profile photo';toast('Could not save photo. Please try again')});return}
+ if(e.target.id==='save-cover'){const file=$('#cover-file').files[0];if(!file)return toast('Choose a photo first');const button=e.target;button.disabled=true;button.textContent='Saving…';(async()=>{try{const url=authUser?await uploadProfileMedia('cover',file):null;await storePhoto('cover',file);if(coverUrl&&coverUrl.startsWith('blob:'))URL.revokeObjectURL(coverUrl);coverUrl=url||URL.createObjectURL(file);applyCoverPhoto(coverUrl);closeModal();toast(url?'Cover image saved to your account':'Cover photo saved on this device')}catch(error){console.error('1WORLD cover upload:',error);button.disabled=false;button.textContent='Apply cover preview';toast(error.message||'Could not save cover image')}})();return}
+ if(e.target.id==='save-avatar'){const file=$('#avatar-file').files[0];if(!file)return toast('Choose a photo first');const button=e.target;button.disabled=true;button.textContent='Saving…';(async()=>{try{const url=authUser?await uploadProfileMedia('avatar',file):null;await storePhoto('avatar',file);if(avatarUrl&&avatarUrl.startsWith('blob:'))URL.revokeObjectURL(avatarUrl);avatarUrl=url||URL.createObjectURL(file);closeModal();renderStories();renderProfile();toast(url?'Profile photo saved to your account':'Profile photo saved on this device')}catch(error){console.error('1WORLD avatar upload:',error);button.disabled=false;button.textContent='Save profile photo';toast(error.message||'Could not save profile photo')}})();return}
  if(e.target.id==='add-story'){closeModal();document.querySelector('[data-story="0"]')?.click();return}
  if(e.target.id==='publish-story'){const file=$('#story-file').files[0],caption=$('#story-caption').value.trim();if(!file&&!caption)return toast('Add a photo, video or caption');if(file&&!file.type.startsWith('image/')&&!file.type.startsWith('video/'))return toast('Choose an image or video');if(myStory?.image?.startsWith('blob:'))URL.revokeObjectURL(myStory.image);myStory={image:file?URL.createObjectURL(file):'',caption,video:!!(file&&file.type.startsWith('video/'))};closeModal();renderStories();toast('Story added to this preview');return}
  if(e.target.id==='new-person'){renderNewPeople();return}
