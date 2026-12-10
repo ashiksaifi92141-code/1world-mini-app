@@ -3963,19 +3963,17 @@ html.keyboard-visible .bottom-nav{opacity:0!important;visibility:hidden!importan
 @media(prefers-reduced-motion:reduce){#modal.comments-mode .modal-panel{transition:none!important}}
 
 
-/* Prevent iOS body reflow/black flash while the comments sheet animates. */
+/* Keep the dim backdrop tied to the modal open state; never show it on a failed open. */
 body.modal-open.comments-open{overflow:hidden!important;overscroll-behavior:none!important}
 #modal.comments-mode{
-  opacity:1!important;
-  transition:none!important;
-  background:rgba(0,0,0,.40)!important;
-  -webkit-transform:translateZ(0);
-  transform:translateZ(0);
-  backface-visibility:hidden;
+ background:rgba(0,0,0,.40)!important;
+ -webkit-transform:translateZ(0);
+ transform:translateZ(0);
+ backface-visibility:hidden;
 }
 #modal.comments-mode .modal-panel{
-  transition:transform .30s cubic-bezier(.22,.75,.25,1)!important;
-  backface-visibility:hidden;
-  -webkit-backface-visibility:hidden;
+ transition:transform .30s cubic-bezier(.22,.75,.25,1)!important;
+ backface-visibility:hidden;
+ -webkit-backface-visibility:hidden;
 }
-#modal.comments-mode:not(.open){opacity:1!important;pointer-events:none!important}
+#modal.comments-mode.closing-comments{pointer-events:auto!important}
