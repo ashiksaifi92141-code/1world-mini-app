@@ -3818,3 +3818,13 @@ html.keyboard-visible .bottom-nav{opacity:0!important;visibility:hidden!importan
   scroll-snap-align:start!important;
   scroll-snap-stop:normal!important;
 }
+
+
+/* Compact, properly sized post comments sheet (iPhone / Telegram Mini App). */
+#modal.comments-mode{align-items:flex-end!important;justify-content:center!important;padding:0!important}
+#modal.comments-mode .modal-panel{width:100%!important;max-width:620px!important;height:min(58dvh,520px)!important;min-height:340px!important;max-height:65dvh!important;margin:0!important;padding:22px 18px max(10px,env(safe-area-inset-bottom))!important;border-radius:22px 22px 0 0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-sizing:border-box!important}
+#modal.comments-mode #modal-content{display:flex!important;flex:1 1 auto!important;min-height:0!important;height:100%!important;flex-direction:column!important;overflow:hidden!important}
+#modal.comments-mode .ig-comments-top{flex:0 0 auto!important;padding:17px 0 13px!important}
+#modal.comments-mode .ig-comments-list{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
+#modal.comments-mode .ig-comment-composer{flex:0 0 auto!important;padding:10px 0 max(4px,env(safe-area-inset-bottom))!important}
+@media(max-height:500px){#modal.comments-mode .modal-panel{height:72dvh!important;min-height:260px!important}}
