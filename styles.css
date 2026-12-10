@@ -3732,3 +3732,36 @@ html.keyboard-visible .bottom-nav{opacity:0!important;visibility:hidden!importan
   scroll-snap-stop:always;
   touch-action:pan-y!important;
 }
+
+
+/* Tighten profile post feed and use the same edge-to-edge media treatment as Home. */
+#modal.profile-posts-mode .profile-post-slide{
+  min-height:0!important;
+  height:auto!important;
+  padding:8px 16px 14px!important;
+  margin:0!important;
+  scroll-snap-align:start!important;
+  scroll-snap-stop:normal!important;
+}
+#modal.profile-posts-mode .profile-post-media{
+  display:block!important;
+  width:100vw!important;
+  max-width:none!important;
+  height:auto!important;
+  max-height:70dvh!important;
+  aspect-ratio:auto!important;
+  object-fit:cover!important;
+  margin-left:calc((100% - 100vw)/2)!important;
+  margin-right:calc((100% - 100vw)/2)!important;
+  border-radius:0!important;
+  background:transparent!important;
+}
+#modal.profile-posts-mode .profile-post-art{
+  width:100vw!important;
+  margin-left:calc((100% - 100vw)/2)!important;
+  margin-right:calc((100% - 100vw)/2)!important;
+  border-radius:0!important;
+}
+#modal.profile-posts-mode .profile-post-head{margin-bottom:8px!important}
+#modal.profile-posts-mode .profile-post-actions{padding:9px 2px 2px!important;gap:16px!important}
+#modal.profile-posts-mode .profile-post-caption{margin:4px 2px 8px!important}
