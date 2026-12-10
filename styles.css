@@ -3594,3 +3594,14 @@ html[data-theme="dark"] #page-discover .trend-card small,
 html[data-theme="dark"] #page-discover .trend-card span{color:#a0a8aa!important}
 html[data-theme="dark"] #page-discover .trend-card b{color:#78adff!important}
 html[data-theme="dark"] #page-discover .creator-row{border-color:#303638!important}
+
+
+/* Keyboard dismissal: keep the bottom dock responsive while iOS restores the viewport. */
+@media(prefers-reduced-motion:no-preference){
+ .bottom-nav,.bottom-nav>.nav-item,.bottom-nav>.nav-item:before,
+ .bottom-nav>.nav-item .nav-icon,.bottom-nav>.nav-item small{
+  transition-duration:180ms!important;
+  transition-delay:0ms!important;
+ }
+ body:not(.modal-open) .bottom-nav{transition:transform 180ms cubic-bezier(.22,.72,.18,1),opacity 140ms ease!important}
+}
