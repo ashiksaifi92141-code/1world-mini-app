@@ -3354,6 +3354,3 @@ html[data-theme="dark"] #modal.reels-viewer-mode .reel-viewer.has-reel-comments 
  border-top-color:#303a3c!important;
 }
 
-
-/* Reel viewer uses horizontal edge-swipe to go back; hide only its modal X. */
-#modal.reels-viewer-mode .modal-close{display:none!important}
