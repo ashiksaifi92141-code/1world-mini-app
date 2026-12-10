@@ -68,6 +68,18 @@ $$;
 revoke all on function public.get_or_create_direct_conversation(uuid) from public;
 grant execute on function public.get_or_create_direct_conversation(uuid) to authenticated;
 
+-- Allow participants to see the other member rows for their own conversations.
+drop policy if exists "Conversation participants visible" on public.conversation_members;
+create policy "Conversation participants visible"
+on public.conversation_members for select to authenticated
+using (
+  exists (
+    select 1 from public.conversation_members own
+    where own.conversation_id = conversation_members.conversation_id
+      and own.user_id = auth.uid()
+  )
+);
+
 -- Enable message INSERT events for Supabase Realtime when the standard
 -- Supabase publication exists. Safe to re-run.
 do $$
