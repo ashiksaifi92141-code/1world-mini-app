@@ -3397,3 +3397,29 @@ html[data-theme="dark"] #modal.reels-viewer-mode .reel-viewer.has-reel-comments 
 #modal.reels-viewer-mode .reel-play-indicator path{display:block!important;fill:#fff!important}
 #modal.reels-viewer-mode .reel-play-indicator.hide{opacity:0!important;transform:translate(-50%,-50%) scale(.72)!important}
 #modal.reels-viewer-mode .reel-play-indicator.show{opacity:1!important;transform:translate(-50%,-50%) scale(1)!important}
+
+
+/* Reels: remove the legacy CSS play triangle; only the pause glyph is used. */
+#modal.reels-viewer-mode .reel-play-indicator:before{content:none!important;display:none!important}
+#modal.reels-viewer-mode .reel-play-indicator svg{display:block!important}
+#modal.reels-viewer-mode .reel-play-indicator:not(.show){opacity:0!important;visibility:hidden!important}
+#modal.reels-viewer-mode .reel-play-indicator.show{opacity:1!important;visibility:visible!important}
+#modal.reels-viewer-mode .reel-play-indicator.hide{opacity:0!important;visibility:hidden!important}
+
+/* Flush Reels gallery: two equal columns, zero gaps and no page gutters. */
+#page-reels #reels-feed.reels-grid{
+ position:relative!important;left:auto!important;width:calc(100% + 38px)!important;
+ margin-left:-19px!important;margin-right:-19px!important;padding:0!important;
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:0!important;column-gap:0!important;row-gap:0!important;
+}
+#page-reels #reels-feed.reels-grid>.reel-card{
+ display:block!important;position:relative!important;min-width:0!important;
+ width:100%!important;height:auto!important;aspect-ratio:2/3!important;
+ min-height:0!important;max-height:none!important;margin:0!important;
+ padding:0!important;border:0!important;border-radius:0!important;
+ overflow:hidden!important;box-sizing:border-box!important;
+}
+#page-reels #reels-feed .reel-card-open{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important}
+#page-reels #reels-feed .reel-card-open>img,
+#page-reels #reels-feed .reel-card-open>video{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
