@@ -3225,3 +3225,42 @@ html[data-theme="dark"] .content-option-row{border-color:#2b3436}
  min-height:100dvh!important;
  max-height:none!important;
 }
+
+
+/* Native full-page reel paging: vertical scroll-snap replaces delayed
+   touchend DOM swaps, so every reel is a complete viewport-sized slide. */
+#modal.reels-viewer-mode #modal-content{
+ position:absolute!important;inset:0!important;width:100%!important;
+ height:100%!important;min-height:100%!important;max-height:none!important;
+ display:block!important;overflow:hidden!important;padding:0!important;margin:0!important;
+ transform:none!important;animation:none!important;backface-visibility:hidden;
+}
+#modal.reels-viewer-mode .reel-viewer-track{
+ position:absolute!important;inset:0!important;width:100%!important;
+ height:100%!important;min-height:100%!important;max-height:none!important;
+ overflow-x:hidden!important;overflow-y:auto!important;
+ overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;
+ scroll-snap-type:y mandatory!important;scroll-behavior:smooth!important;
+ scrollbar-width:none!important;touch-action:pan-y!important;background:#000!important;
+}
+#modal.reels-viewer-mode .reel-viewer-track::-webkit-scrollbar{display:none!important}
+#modal.reels-viewer-mode .reel-viewer-track>.reel-viewer{
+ position:relative!important;inset:auto!important;display:block!important;
+ width:100%!important;height:100%!important;min-height:100%!important;
+ max-height:none!important;margin:0!important;padding:0!important;
+ overflow:hidden!important;scroll-snap-align:start!important;
+ scroll-snap-stop:always!important;box-sizing:border-box!important;background:#000!important;
+}
+#modal.reels-viewer-mode .reel-viewer-track .reel-viewer-stage{
+ position:absolute!important;inset:0!important;display:block!important;
+ width:100%!important;height:100%!important;min-height:100%!important;
+ max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important;
+}
+#modal.reels-viewer-mode .reel-viewer-track .reel-viewer-media{
+ position:absolute!important;inset:0!important;display:block!important;
+ width:100%!important;height:100%!important;min-width:100%!important;
+ min-height:100%!important;max-width:none!important;max-height:none!important;
+ object-fit:cover!important;object-position:center center!important;
+}
+#modal.reels-viewer-mode .reel-viewer-track .reel-viewer-actions,
+#modal.reels-viewer-mode .reel-viewer-track .reel-viewer-caption{z-index:5}
