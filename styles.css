@@ -3515,3 +3515,57 @@ html[data-theme="dark"] #modal.reels-viewer-mode .reel-viewer.has-reel-comments 
   transition:none!important;
  }
 }
+
+
+/* Premium interaction polish — refined, quiet, responsive feedback */
+@media(prefers-reduced-motion:no-preference){
+ :root{--world-surface-ease:cubic-bezier(.2,.72,.22,1);--world-press-ease:cubic-bezier(.2,.8,.2,1)}
+ html{scroll-behavior:smooth}
+ body{-webkit-tap-highlight-color:transparent}
+ /* Avoid harsh native flashes; keep touch response immediate */
+ button,a,[role="button"],.story,.reel-card,.post-card,.profile-tabs button,
+ .share-person,.reel-action,.nav-item{-webkit-tap-highlight-color:transparent}
+ button:not(:disabled),a,[role="button"],.story,.reel-card,.post-card,
+ .profile-tabs button,.share-person,.reel-action,.nav-item{
+  transition:transform 190ms var(--world-press-ease),opacity 190ms var(--world-surface-ease),
+  background-color 220ms var(--world-surface-ease),border-color 220ms var(--world-surface-ease),
+  box-shadow 220ms var(--world-surface-ease),color 180ms var(--world-surface-ease);
+ }
+ button:not(:disabled):active,.reel-action:active,.share-person:active{
+  transform:scale(.975);
+ }
+ .story:active,.reel-card:active,.profile-tabs button:active,.nav-item:active{
+  transform:scale(.965);
+ }
+ /* Clean page changes: no overshoot or delayed stagger */
+ .page.active{animation:worldPageEnter 260ms var(--world-surface-ease) both!important}
+ @keyframes worldPageEnter{from{opacity:.72;transform:translate3d(0,5px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+ .post-card{animation:none!important}
+ /* Keep story rings calm and still when idle */
+ .story-ring:not(.seen){animation:none!important}
+ /* Premium bottom navigation response */
+ .bottom-nav{backface-visibility:hidden;transform:translateZ(0)}
+ .nav-item .nav-icon,.nav-item svg{transition:transform 210ms var(--world-press-ease),opacity 180ms ease,color 180ms ease!important}
+ .nav-item.active .nav-icon,.nav-item.active svg{animation:none!important}
+ /* Sheet surfaces: controlled rise, no spring bounce */
+ .modal-backdrop{transition:opacity 220ms var(--world-surface-ease)!important}
+ .modal-backdrop .modal-panel{transition:transform 280ms var(--world-surface-ease),opacity 220ms var(--world-surface-ease)!important}
+ .ig-comments-sheet,.share-sheet,.reel-comments-sheet{transition:transform 280ms var(--world-surface-ease),opacity 220ms var(--world-surface-ease)!important}
+ /* Image surfaces respond subtly instead of jumping */
+ .post-media,.profile-grid-item img,.reel-card img,.reel-card video{
+  transition:filter 220ms var(--world-surface-ease),transform 280ms var(--world-surface-ease)!important
+ }
+ /* Inputs get a clear but restrained focus state */
+ input,textarea,select{transition:border-color 180ms ease,box-shadow 180ms ease,background-color 180ms ease!important}
+ input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:none;box-shadow:0 0 0 3px rgba(166,201,53,.14)
+ }
+ /* Icons animate only when an action happens, not continuously */
+ .post-action svg,.reel-action-icon svg{transform-origin:center;transition:transform 180ms var(--world-press-ease),color 180ms ease,fill 180ms ease}
+ .post-action:active svg,.reel-action:active .reel-action-icon svg{transform:scale(.9)}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ .page.active{animation:none!important}
+ .post-card{animation:none!important}
+}
