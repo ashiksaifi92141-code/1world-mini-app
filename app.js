@@ -953,7 +953,7 @@ document.addEventListener('click',e=>{
 });
 const authSb=authClient();
 if(authSb){
- authSb.auth.getSession().then(async({data,error})=>{if(error)throw error;authUser=data.session?.user||null;if(authUser){try{await ensureAuthProfile(authUser);await loadCloudPosts()}catch(e){console.error('1WORLD account sync:',e);toast('Account connected, but posts could not sync')}}}).catch(e=>console.error('1WORLD session restore:',e));
+ authSb.auth.getSession().then(async({data,error})=>{if(error)throw error;authUser=data.session?.user||null;if(authUser){try{await ensureAuthProfile(authUser);await loadCloudPosts()}catch(e){console.error('1WORLD account sync:',e);toast('Post sync error: '+(e?.message||'Unknown database error').slice(0,150))}}}).catch(e=>console.error('1WORLD session restore:',e));
  authSb.auth.onAuthStateChange((event,session)=>{authUser=session?.user||null;if(event==='SIGNED_OUT')renderAll()});
 }
 $('#discover-search').addEventListener('input',renderPeople);$('#message-search').addEventListener('input',renderInbox);document.addEventListener('input',e=>{if(e.target.id==='new-person')renderNewPeople()});
