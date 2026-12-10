@@ -3996,3 +3996,6 @@ body.modal-open.comments-open{overflow:hidden!important;overscroll-behavior:none
 .auth-switch button{border:0;background:none;color:var(--ink);font-weight:800;padding:4px}
 .auth-footnote{margin:0;color:var(--muted);font-size:10px;line-height:1.5;text-align:center}
 .auth-mode .modal-panel{max-height:min(88dvh,760px);overflow-y:auto}
+
+.ig-comment-delete{flex:0 0 auto;align-self:center;border:0;background:transparent;color:#8b918b;font:600 10px 'DM Sans',sans-serif;padding:6px 4px;cursor:pointer}.ig-comment-delete:disabled{opacity:.45}
+html[data-theme="dark"] #modal .ig-comment-delete{color:#aab4b1}
