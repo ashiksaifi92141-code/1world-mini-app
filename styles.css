@@ -3976,4 +3976,4 @@ body.modal-open.comments-open{overflow:hidden!important;overscroll-behavior:none
  backface-visibility:hidden;
  -webkit-backface-visibility:hidden;
 }
-#modal.comments-mode.closing-comments{pointer-events:auto!important}
+#modal.comments-mode.closing-comments{pointer-events:none!important}
