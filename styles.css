@@ -2885,3 +2885,18 @@ html[data-theme="dark"] #page-profile .profile-tabs button svg.profile-tab-symbo
 html[data-theme="dark"] #page-profile .profile-tabs button svg.profile-tab-symbol .profile-tab-play{
   fill:currentColor!important;
 }
+
+
+/* Dark theme specificity guard: prevent older 40px overrides from enlarging tabs. */
+html[data-theme="dark"] #page-profile .profile-tabs button svg.profile-tab-symbol,
+html[data-theme="dark"] #page-profile .profile-tabs button.active svg.profile-tab-symbol{
+  width:22px!important;min-width:22px!important;max-width:22px!important;
+  height:22px!important;min-height:22px!important;max-height:22px!important;
+  flex:0 0 22px!important;aspect-ratio:1/1!important;
+  fill:none!important;stroke:currentColor!important;filter:none!important;
+}
+html[data-theme="dark"] #page-profile .profile-tabs button .profile-tab-glass{
+  width:32px!important;min-width:32px!important;max-width:32px!important;
+  height:32px!important;min-height:32px!important;max-height:32px!important;
+  flex:0 0 32px!important;
+}
