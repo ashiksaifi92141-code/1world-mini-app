@@ -2578,3 +2578,117 @@ html[data-theme="dark"] #page-profile .profile-tabs button.active svg.profile-ta
 html[data-theme="dark"] #page-profile .profile-tabs button:active .profile-tab-glass{
   transform:scale(.94)!important;
 }
+
+
+/* v91 — consistent compact profile tabs in light and dark themes */
+#page-profile .profile-tabs{
+  height:56px!important;
+  min-height:56px!important;
+  margin-top:0!important;
+  padding:3px 0!important;
+  gap:0!important;
+  align-items:center!important;
+  justify-content:space-around!important;
+  border-top:0!important;
+  border-bottom:1px solid var(--line)!important;
+  background:transparent!important;
+}
+#page-profile .profile-tabs button{
+  flex:1 1 0!important;
+  width:33.333%!important;
+  min-width:0!important;
+  height:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#92999d!important;
+}
+#page-profile .profile-tabs button .profile-tab-glass{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 38px!important;
+  width:38px!important;
+  min-width:38px!important;
+  max-width:38px!important;
+  height:38px!important;
+  min-height:38px!important;
+  max-height:38px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  overflow:visible!important;
+  transform:none!important;
+}
+#page-profile .profile-tabs button .profile-tab-glass:before,
+#page-profile .profile-tabs button .profile-tab-glass:after{
+  content:none!important;
+  display:none!important;
+  animation:none!important;
+}
+#page-profile .profile-tabs button svg.profile-tab-symbol,
+#page-profile .profile-tabs button svg.profile-tab-clapper,
+#page-profile .profile-tabs button svg.profile-tab-crown{
+  display:block!important;
+  flex:0 0 30px!important;
+  width:30px!important;
+  min-width:30px!important;
+  max-width:30px!important;
+  height:30px!important;
+  min-height:30px!important;
+  max-height:30px!important;
+  margin:0!important;
+  padding:0!important;
+  aspect-ratio:1/1!important;
+  object-fit:contain!important;
+  overflow:visible!important;
+  transform:none!important;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))!important;
+}
+#page-profile .profile-tabs button.active{
+  color:var(--ink)!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#page-profile .profile-tabs button.active .profile-tab-glass{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#page-profile .profile-tabs button.active svg.profile-tab-symbol{
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))!important;
+}
+html[data-theme="dark"] #page-profile .profile-tabs{
+  border-bottom-color:rgba(224,238,233,.12)!important;
+}
+html[data-theme="dark"] #page-profile .profile-tabs button{
+  color:#929b9b!important;
+}
+html[data-theme="dark"] #page-profile .profile-tabs button.active{
+  color:#f7faf7!important;
+}
+html[data-theme="dark"] #page-profile .profile-tabs button svg.profile-tab-symbol{
+  fill:#dce5e3!important;
+}
+html[data-theme="dark"] #page-profile .profile-tabs button.active svg.profile-tab-symbol{
+  fill:#f7ffe2!important;
+}
+#page-profile .profile-tabs button:after{
+  content:none!important;
+  display:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #page-profile .profile-tabs button,
+  #page-profile .profile-tabs button *{animation:none!important;transition:none!important}
+}
