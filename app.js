@@ -459,22 +459,29 @@ function openReelViewer(id){
  $('#modal').classList.add('reels-viewer-mode');
  enterReelFullscreen();syncTelegramViewport();
  const track=$('#reel-viewer-track');
- if(track){
-  const target=track.querySelector('[data-reel-slide="'+CSS.escape(String(id))+'"]');
-  // Jump directly to the tapped reel with smooth scrolling temporarily disabled.
-  // Otherwise scroll-behavior:smooth animates from reel 1 through every earlier slide.
-  track.style.scrollBehavior='auto';
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   if(!track.isConnected||!target)return;
-   track.scrollTop=target.offsetTop;
-   void track.offsetHeight;
-   activeReelViewerId=target.dataset.reelSlide;
+ if(!track)return;
+ // The stylesheet marks scroll-behavior:smooth!important. Override BOTH
+ // snap and behavior while placing the track, or the browser animates from slide 1.
+ track.style.setProperty('scroll-behavior','auto','important');
+ track.style.setProperty('scroll-snap-type','none','important');
+ track.style.setProperty('overflow-y','hidden','important');
+ requestAnimationFrame(()=>{
+  if(!track.isConnected)return;
+  const pageHeight=track.clientHeight||window.innerHeight;
+  track.scrollTop=index*pageHeight;
+  void track.offsetHeight;
+  activeReelViewerId=String(id);
+  requestAnimationFrame(()=>{
+   if(!track.isConnected)return;
+   track.style.removeProperty('overflow-y');
+   track.style.setProperty('scroll-snap-type','y mandatory','important');
+   track.style.setProperty('scroll-behavior','smooth','important');
    setupReelViewerPlayback(track);
-   const video=target.querySelector('video[data-reel-viewer-video]');
+   const target=track.querySelector('[data-reel-slide="'+CSS.escape(String(id))+'"]');
+   const video=target?.querySelector('video[data-reel-viewer-video]');
    video?.play?.().catch(()=>{});
-   requestAnimationFrame(()=>{if(track.isConnected)track.style.scrollBehavior='smooth'});
-  }));
- }
+  });
+ });
 }
 function reelCommentModal(id){const viewer=Array.from(document.querySelectorAll('.reel-viewer')).find(el=>String(el.dataset.reelSlide)===String(id));if(!viewer)return;viewer.querySelector('.reel-comments-overlay')?.remove();const state=reelState(id);const rows=state.comments.map(c=>'<div class="ig-comment-row"><span class="ig-comment-avatar">'+esc(c.initial||'U')+'</span><div class="ig-comment-copy"><div><b>'+esc(c.username||'1world_member')+'</b> '+esc(commentText(c))+'</div><small>'+commentTime(c.createdAt)+'</small></div></div>').join('');const overlay=document.createElement('div');overlay.className='reel-comments-overlay';overlay.innerHTML='<div class="reel-comments-scrim" data-reel-comments-close></div><section class="reel-comments-sheet" role="dialog" aria-modal="true" aria-label="Reel comments"><div class="reel-comments-header"><span class="ig-comments-grip"></span><h2>Comments</h2><span class="ig-comments-total">'+state.comments.length+'</span><button type="button" class="reel-comments-close" data-reel-comments-close aria-label="Close comments">×</button></div><div class="ig-comments-list" id="comment-list">'+(rows||'<div class="ig-comments-empty">No comments yet.<br>Start the conversation.</div>')+'</div><form class="ig-comment-composer" id="comment-form" data-kind="reel" data-id="'+esc(id)+'"><span class="ig-your-avatar">'+esc((myName||'Y').charAt(0).toUpperCase())+'</span><textarea id="comment-input" maxlength="250" rows="1" enterkeyhint="send" placeholder="Add a comment…"></textarea><button class="ig-comment-send" type="submit" aria-label="Post comment"><svg viewBox="0 0 24 24"><path d="m21 3-7.5 18-3.2-7.3L3 10.5 21 3Z"/><path d="m10.3 13.7 4.2-4.2"/></svg></button></form></section>';viewer.appendChild(overlay);viewer.classList.add('has-reel-comments');requestAnimationFrame(()=>overlay.classList.add('visible'));const input=overlay.querySelector('#comment-input');if(input)requestAnimationFrame(()=>input.focus({preventScroll:true}))}
 function closeReelComments(){const viewer=Array.from(document.querySelectorAll('.reel-viewer')).find(el=>String(el.dataset.reelSlide)===String(activeReelViewerId));const overlay=document.querySelector('.reel-comments-overlay');if(!overlay)return;overlay.classList.remove('visible');viewer?.classList.remove('has-reel-comments');setTimeout(()=>overlay.remove(),220);const v=viewer?.querySelector('video[data-reel-viewer-video]');if(v)v.play().catch(()=>{})}
