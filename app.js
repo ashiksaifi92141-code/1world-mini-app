@@ -326,10 +326,16 @@ function syncModalViewport(){
  const edit=modal.classList.contains('edit-profile-mode'),composer=modal.classList.contains('composer-mode');
  if(!edit&&!composer)return;
  const vv=window.visualViewport;
- if(vv){
-  modal.style.height=vv.height+'px';modal.style.top=vv.offsetTop+'px';
-  if(composer)modal.classList.toggle('keyboard-open',(window.innerHeight-vv.height)>110);
- }else{modal.style.height='100dvh';modal.style.top='0';if(composer)modal.classList.remove('keyboard-open')}
+ if(composer){
+  /* Do not move a focused textarea when iOS changes the visual viewport.
+     The WebView handles keyboard pan; JS only toggles compact layout. */
+  if(vv)modal.classList.toggle('keyboard-open',(window.innerHeight-vv.height)>110);
+  return;
+ }
+ if(edit){
+  if(vv){modal.style.height=vv.height+'px';modal.style.top=vv.offsetTop+'px'}
+  else{modal.style.height='100dvh';modal.style.top='0'}
+ }
 }
 if(window.visualViewport){window.visualViewport.addEventListener('resize',syncModalViewport);window.visualViewport.addEventListener('scroll',syncModalViewport)}
 function enhanceFilePickers(root){root.querySelectorAll('input[type="file"]:not([data-picker-ready])').forEach(input=>{input.dataset.pickerReady='true';const wrap=document.createElement('div');wrap.className='file-picker';wrap.dataset.filePicker='';const label=document.createElement('div');label.className='file-picker-control';label.innerHTML='<span class="file-picker-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg></span><span class="file-picker-copy"><strong>Choose a file</strong><small class="file-picker-name">No file selected</small></span><span class="file-picker-browse">Browse</span>';input.parentNode.insertBefore(wrap,input);wrap.appendChild(label);wrap.appendChild(input);const hint=document.createElement('div');hint.className='file-picker-hint';hint.textContent=input.accept.includes('video')&&input.accept.includes('image')?'Images and videos supported':input.accept.includes('video')?'Select a video':'Select an image';wrap.appendChild(hint);input.addEventListener('change',()=>{const files=Array.from(input.files||[]);const name=files.length?files.map(f=>f.name).join(', '):'No file selected';label.querySelector('.file-picker-name').textContent=name;wrap.classList.toggle('has-file',files.length>0);wrap.classList.remove('file-picked');void wrap.offsetWidth;if(files.length)wrap.classList.add('file-picked')})})}
@@ -365,7 +371,7 @@ function composer(reel=false){
  openModal('<div class="composer-head"><div><span class="composer-kicker">SHARE A MOMENT</span><h2 id="modal-title">'+(reel?'Create a reel':'Create a post')+'</h2><p>'+(reel?'A short video for your world.':'Share a photo, video or thought with your world.')+'</p></div><button class="composer-dismiss" data-action="close-modal" aria-label="Close">×</button></div><div class="composer-switch" role="tablist" aria-label="Choose post type"><button type="button" class="'+(reel?'':'active')+'" data-composer-kind="post" role="tab" aria-selected="'+(!reel)+'"><span class="composer-switch-icon">▧</span>Post</button><button type="button" class="'+(reel?'active':'')+'" data-composer-kind="reel" role="tab" aria-selected="'+reel+'"><span class="composer-switch-icon">▣</span>Reel</button></div><label class="composer-field-label" for="post-caption">Write a caption</label><div class="composer-caption-wrap"><textarea id="post-caption" maxlength="500" placeholder="What’s on your mind?"></textarea><span class="composer-counter" id="composer-counter">0/500</span></div><label class="composer-field-label" for="post-file">'+(reel?'Add video':'Add photo or video')+'</label><input id="post-file" type="file" accept="'+(reel?'video/*':'image/*,video/*')+'"><div id="media-preview-wrap"></div><button class="modal-primary composer-publish" id="publish-post" data-kind="'+(reel?'reel':'post')+'">'+(reel?'Publish reel':'Share with your world')+' <span aria-hidden="true">→</span></button>');
  $('#modal').classList.add('composer-mode');syncModalViewport();
  const caption=$('#post-caption'),counter=$('#composer-counter');
- caption.addEventListener('focus',()=>{requestAnimationFrame(()=>{caption.scrollIntoView({block:'nearest',behavior:'smooth'})})});
+ /* Keep the native iOS textarea caret stable; do not call scrollIntoView on focus. */
  caption.addEventListener('input',()=>{counter.textContent=caption.value.length+'/500'});
  $('#post-file').addEventListener('change',e=>{
   const file=e.target.files[0];if(!file)return;
