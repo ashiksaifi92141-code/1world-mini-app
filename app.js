@@ -1,7 +1,5 @@
 (()=>{'use strict';
-const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];
-/* Keep the fixed navigation dock outside the clipped, scrolling app shell. */
-const navDock=$('.bottom-nav');if(navDock&&navDock.parentElement!==document.body)document.body.appendChild(navDock);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const tg=window.Telegram?.WebApp;let reelFullscreenRequested=false,appFullscreenAttempted=false;
 function lockTelegramVerticalCloseSwipe(){try{if(tg&&typeof tg.disableVerticalSwipes==='function')tg.disableVerticalSwipes()}catch{}}
 function syncTelegramViewport(){lockTelegramVerticalCloseSwipe();document.documentElement.classList.toggle('telegram-fullscreen',!!tg?.isFullscreen);const h=Number(tg?.viewportHeight||window.visualViewport?.height||window.innerHeight);if(h>0)document.documentElement.style.setProperty('--oneworld-viewport-height',h+'px');const safe=tg?.safeAreaInset||{},content=tg?.contentSafeAreaInset||{};const top=Math.max(Number(content.top)||0,Number(safe.top)||0);const bottom=Math.max(Number(content.bottom)||0,Number(safe.bottom)||0);document.documentElement.style.setProperty('--oneworld-content-safe-top',top+'px');document.documentElement.style.setProperty('--oneworld-content-safe-bottom',bottom+'px')}
