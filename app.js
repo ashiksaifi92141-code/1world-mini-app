@@ -424,36 +424,42 @@ function renderReels(){
 }
 let activeReelViewerId=null;
 let reelSwipeLocked=false;
-function navigateReelViewer(delta){
- if(reelSwipeLocked)return;
- const items=reelItems();
- const index=items.findIndex(item=>String(item.id)===String(activeReelViewerId));
- if(index<0)return;
- const next=items[index+delta];
- if(!next)return;
- reelSwipeLocked=true;
- const modal=$('#modal'),content=$('#modal-content');
- if(!modal.classList.contains('reels-viewer-mode')){reelSwipeLocked=false;return}
- content.classList.remove('reel-swipe-in-up','reel-swipe-in-down','reel-swipe-out-up','reel-swipe-out-down');
- content.classList.add(delta>0?'reel-swipe-out-up':'reel-swipe-out-down');
- window.setTimeout(()=>{
-  if(!modal.classList.contains('open')){reelSwipeLocked=false;return}
-  /* Replace the reel in the already-open fullscreen modal. Do not close/reopen
-     Telegram fullscreen: that caused the black flash and partial-height viewer. */
-  openReelViewer(next.id);
-  const incoming=$('#modal-content');
-  incoming.classList.add(delta>0?'reel-swipe-in-up':'reel-swipe-in-down');
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   incoming.classList.remove('reel-swipe-in-up','reel-swipe-in-down');
-   reelSwipeLocked=false;
-  }));
- },150);
+function renderReelViewerSlide(r){
+ const state=reelState(r.id),author=reelAuthor(r),captionText=String(r.text||'A new reel'),captionNeedsMore=captionText.length>48,captionPreview=captionText.slice(0,48).trimEnd();
+ const media=r.video?'<video class="reel-viewer-media" data-reel-viewer-video="'+esc(r.id)+'" src="'+esc(r.image)+'" autoplay playsinline webkit-playsinline loop muted preload="metadata"></video><span class="reel-play-indicator" aria-hidden="true"></span>':'<img class="reel-viewer-media" src="'+esc(r.image)+'" alt="Reel by '+esc(r.user)+'">';
+ return '<section class="reel-viewer" data-reel-slide="'+esc(r.id)+'"><div class="reel-viewer-stage">'+media+'<div class="reel-viewer-actions"><button class="reel-action '+(state.liked?'liked':'')+'" data-reel-like="'+esc(r.id)+'" aria-label="Like reel" aria-pressed="'+!!state.liked+'"><span class="reel-action-icon">'+icon('heart')+'</span><b data-reel-like-count>'+Number(state.likes||0)+'</b></button><button class="reel-action" data-reel-comment="'+esc(r.id)+'" aria-label="Comments"><span class="reel-action-icon">'+icon('comment')+'</span><b>'+state.comments.length+'</b></button><button class="reel-action" data-reel-share="'+esc(r.id)+'" aria-label="Share reel"><span class="reel-action-icon">'+icon('send')+'</span><b>Share</b></button>'+(author.own?'<button type="button" class="reel-action reel-owner-menu" data-reel-menu="'+esc(r.id)+'" aria-label="More reel options"><span class="reel-action-icon reel-owner-menu-icon">···</span><b>More</b></button>':'')+'</div><div class="reel-viewer-caption"><button type="button" class="reel-author-link" data-reel-author="'+esc(author.user)+'" aria-label="Open '+esc(author.name)+' profile">'+avatar(author.initial,author.photo)+'<b>'+esc(author.user)+'</b></button><div class="reel-caption-copy"><p class="reel-caption-text" data-reel-caption><span class="reel-caption-content" data-caption-preview="'+esc(captionNeedsMore?captionPreview+'…':captionText)+'" data-caption-full="'+esc(captionText)+'">'+esc(captionNeedsMore?captionPreview+'…':captionText)+'</span>'+(captionNeedsMore?'<button type="button" class="reel-caption-more" data-reel-caption-toggle aria-expanded="false">See more</button>':'')+'</p></div></div></div></section>';
 }
-function openReelViewer(id){const r=reelItems().find(x=>String(x.id)===String(id));if(!r)return;activeReelViewerId=r.id;const state=reelState(r.id),author=reelAuthor(r),captionText=String(r.text||'A new reel'),captionNeedsMore=captionText.length>48,captionPreview=captionText.slice(0,48).trimEnd();const media=r.video?'<video id="reel-viewer-video" class="reel-viewer-media" src="'+esc(r.image)+'" autoplay playsinline webkit-playsinline loop muted></video><span class="reel-play-indicator" aria-hidden="true"></span>':'<img class="reel-viewer-media" src="'+esc(r.image)+'" alt="Reel by '+esc(r.user)+'">';openModal('<div class="reel-viewer"><div class="reel-viewer-stage">'+media+'<div class="reel-viewer-actions"><button class="reel-action '+(state.liked?'liked':'')+'" data-reel-like="'+esc(r.id)+'" aria-label="Like reel" aria-pressed="'+!!state.liked+'"><span class="reel-action-icon">'+icon('heart')+'</span><b data-reel-like-count>'+Number(state.likes||0)+'</b></button><button class="reel-action" data-reel-comment="'+esc(r.id)+'" aria-label="Comments"><span class="reel-action-icon">'+icon('comment')+'</span><b>'+state.comments.length+'</b></button><button class="reel-action" data-reel-share="'+esc(r.id)+'" aria-label="Share reel"><span class="reel-action-icon">'+icon('send')+'</span><b>Share</b></button>'+(author.own?'<button type="button" class="reel-action reel-owner-menu" data-reel-menu="'+esc(r.id)+'" aria-label="More reel options"><span class="reel-action-icon reel-owner-menu-icon">···</span><b>More</b></button>':'')+'</div><div class="reel-viewer-caption"><button type="button" class="reel-author-link" data-reel-author="'+esc(author.user)+'" aria-label="Open '+esc(author.name)+' profile">'+avatar(author.initial,author.photo)+'<b>'+esc(author.user)+'</b></button><div class="reel-caption-copy"><p class="reel-caption-text" data-reel-caption><span class="reel-caption-content" data-caption-preview="'+esc(captionNeedsMore?captionPreview+'…':captionText)+'" data-caption-full="'+esc(captionText)+'">'+esc(captionNeedsMore?captionPreview+'…':captionText)+'</span>'+(captionNeedsMore?'<button type="button" class="reel-caption-more" data-reel-caption-toggle aria-expanded="false">See more</button>':'')+'</p></div></div></div></div>');$('#modal').classList.add('reels-viewer-mode');enterReelFullscreen();syncTelegramViewport();const v=$('#reel-viewer-video');if(v){v.muted=true;const markPortrait=()=>{if(v.videoWidth&&v.videoHeight&&v.videoWidth/v.videoHeight<1)v.classList.add('is-portrait');else v.classList.remove('is-portrait')};const syncPlayback=()=>v.classList.toggle('is-paused',v.paused);v.addEventListener('loadedmetadata',markPortrait,{once:true});v.addEventListener('play',syncPlayback);v.addEventListener('pause',syncPlayback);markPortrait();syncPlayback();v.play().catch(()=>{})}
- const stage=$('.reel-viewer-stage');if(stage){
-  let startY=0,startX=0,startAt=0;
-  stage.addEventListener('touchstart',event=>{if(event.touches.length!==1||event.target.closest('button,.reel-comments-overlay'))return;startY=event.touches[0].clientY;startX=event.touches[0].clientX;startAt=Date.now()},{passive:true});
-  stage.addEventListener('touchend',event=>{if(!startAt||event.changedTouches.length!==1||stage.querySelector('.reel-comments-overlay'))return;const dy=event.changedTouches[0].clientY-startY,dx=event.changedTouches[0].clientX-startX,elapsed=Date.now()-startAt;startAt=0;const distance=Math.abs(dy),vertical=distance>Math.abs(dx)*1.15;const velocity=distance/Math.max(elapsed,1);if(vertical&&(distance>64||(distance>34&&velocity>.55))){navigateReelViewer(dy<0?1:-1)}},{passive:true});
+function setupReelViewerPlayback(track){
+ if(window.reelViewerObserver)window.reelViewerObserver.disconnect();
+ const slides=Array.from(track.querySelectorAll('[data-reel-slide]'));
+ const playSlide=slide=>{
+  const video=slide.querySelector('video[data-reel-viewer-video]');
+  if(!video)return;
+  video.muted=true;
+  const markPortrait=()=>{if(video.videoWidth&&video.videoHeight&&video.videoWidth/video.videoHeight<1)video.classList.add('is-portrait');else video.classList.remove('is-portrait')};
+  if(!video.dataset.metadataBound){video.addEventListener('loadedmetadata',markPortrait);video.dataset.metadataBound='1'}
+  markPortrait();video.play().catch(()=>{});
+ };
+ window.reelViewerObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+   const slide=entry.target,video=slide.querySelector('video[data-reel-viewer-video]');
+   if(entry.isIntersecting&&entry.intersectionRatio>=.65){activeReelViewerId=slide.dataset.reelSlide;playSlide(slide)}
+   else if(video)video.pause();
+  });
+ },{root:track,threshold:[0,.25,.65,1]});
+ slides.forEach(slide=>window.reelViewerObserver.observe(slide));
+}
+function openReelViewer(id){
+ const items=reelItems(),index=items.findIndex(x=>String(x.id)===String(id));if(index<0)return;
+ activeReelViewerId=items[index].id;
+ const slides=items.map(renderReelViewerSlide).join('');
+ openModal('<div class="reel-viewer-track" id="reel-viewer-track">'+slides+'</div>');
+ $('#modal').classList.add('reels-viewer-mode');
+ enterReelFullscreen();syncTelegramViewport();
+ const track=$('#reel-viewer-track');
+ if(track){
+  setupReelViewerPlayback(track);
+  requestAnimationFrame(()=>{track.scrollTop=index*track.clientHeight;const slide=track.querySelector('[data-reel-slide="'+CSS.escape(String(id))+'"]');if(slide){activeReelViewerId=slide.dataset.reelSlide;const video=slide.querySelector('video');video?.play?.().catch(()=>{})}});
  }
 }
 function reelCommentModal(id){const viewer=$('.reel-viewer');if(!viewer)return;viewer.querySelector('.reel-comments-overlay')?.remove();const state=reelState(id);const rows=state.comments.map(c=>'<div class="ig-comment-row"><span class="ig-comment-avatar">'+esc(c.initial||'U')+'</span><div class="ig-comment-copy"><div><b>'+esc(c.username||'1world_member')+'</b> '+esc(commentText(c))+'</div><small>'+commentTime(c.createdAt)+'</small></div></div>').join('');const overlay=document.createElement('div');overlay.className='reel-comments-overlay';overlay.innerHTML='<div class="reel-comments-scrim" data-reel-comments-close></div><section class="reel-comments-sheet" role="dialog" aria-modal="true" aria-label="Reel comments"><div class="reel-comments-header"><span class="ig-comments-grip"></span><h2>Comments</h2><span class="ig-comments-total">'+state.comments.length+'</span><button type="button" class="reel-comments-close" data-reel-comments-close aria-label="Close comments">×</button></div><div class="ig-comments-list" id="comment-list">'+(rows||'<div class="ig-comments-empty">No comments yet.<br>Start the conversation.</div>')+'</div><form class="ig-comment-composer" id="comment-form" data-kind="reel" data-id="'+esc(id)+'"><span class="ig-your-avatar">'+esc((myName||'Y').charAt(0).toUpperCase())+'</span><textarea id="comment-input" maxlength="250" rows="1" enterkeyhint="send" placeholder="Add a comment…"></textarea><button class="ig-comment-send" type="submit" aria-label="Post comment"><svg viewBox="0 0 24 24"><path d="m21 3-7.5 18-3.2-7.3L3 10.5 21 3Z"/><path d="m10.3 13.7 4.2-4.2"/></svg></button></form></section>';viewer.appendChild(overlay);viewer.classList.add('has-reel-comments');requestAnimationFrame(()=>overlay.classList.add('visible'));const input=overlay.querySelector('#comment-input');if(input)requestAnimationFrame(()=>input.focus({preventScroll:true}))}
