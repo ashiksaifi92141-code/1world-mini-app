@@ -3061,3 +3061,28 @@ html[data-theme="dark"] .caption-editor textarea{background:#1b2426;border-color
 html[data-theme="dark"] .content-option-row{border-color:#2b3436}
 @media(max-height:620px){#page-reels #reels-feed.reels-grid{max-height:calc(100dvh - 190px)}#page-reels #reels-feed .reel-card{height:62dvh!important;min-height:320px!important}}
 @media(prefers-reduced-motion:reduce){#page-reels #reels-feed.reels-grid{scroll-behavior:auto}}
+
+/* Restore the original two-column reels thumbnail grid. Swipe happens only
+   after a thumbnail is opened in the full-screen reel viewer. */
+#page-reels #reels-feed.reels-grid{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-auto-flow:row!important;align-items:stretch!important;
+ width:100%!important;max-width:none!important;margin:0!important;
+ padding:0 0 24px!important;gap:9px!important;
+ max-height:none!important;height:auto!important;overflow:visible!important;
+ scroll-snap-type:none!important;overscroll-behavior:auto!important;
+}
+#page-reels #reels-feed .reel-card{
+ position:relative!important;flex:initial!important;width:auto!important;
+ height:255px!important;min-height:0!important;aspect-ratio:auto!important;
+ border-radius:12px!important;scroll-snap-align:none!important;overflow:hidden!important;
+ background:#e5e8df!important;
+}
+#page-reels #reels-feed .reel-card-open{position:absolute!important;inset:0!important;display:block!important;overflow:hidden!important}
+#page-reels #reels-feed .reel-card-open>img,
+#page-reels #reels-feed .reel-card-open>video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+#page-reels #reels-feed .reel-card:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#0007);pointer-events:none}
+#page-reels #reels-feed .reel-info{position:absolute;z-index:2;bottom:11px;left:10px;color:#fff;font-size:10px;font-weight:700}
+#page-reels #reels-feed .reel-info small{display:block;font-size:9px;font-weight:500;margin-top:4px}
+#page-reels #reels-feed .reel-more-button{z-index:4}
+#modal.reels-viewer-mode .reel-viewer-stage{touch-action:pan-y;overscroll-behavior-y:contain}
