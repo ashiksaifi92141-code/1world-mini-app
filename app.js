@@ -358,8 +358,11 @@ function openModal(content){
  if(!wasOpen){
   const snap=pendingModalScroll||{windowY:window.scrollY||window.pageYOffset||0,shellY:$('.app-shell')?.scrollTop||0};
   modalReturnScrollY=snap.windowY;modalReturnShellScroll=snap.shellY;pendingModalScroll=null;
-  document.body.style.top=(-modalReturnScrollY)+'px';
-  document.body.style.left='0';document.body.style.right='0';
+  /* Comments use a fixed overlay and must not pin/unpin the document body. */
+  if(!isComments){
+   document.body.style.top=(-modalReturnScrollY)+'px';
+   document.body.style.left='0';document.body.style.right='0';
+  }
  }
  if(isComments){
   modal.removeAttribute('data-comment-closing');
@@ -395,16 +398,9 @@ function closeModal(){
    modal.removeAttribute('data-comment-closing');
    modal.setAttribute('aria-hidden','true');
    document.body.classList.remove('modal-open','comments-open');
-   document.body.style.top='';document.body.style.left='';document.body.style.right='';
+   /* The comments overlay never moves the feed; avoid body unlock and window.scrollTo repaint. */
    $('#modal-content').innerHTML='';
-   const shell=$('.app-shell');
-   window.scrollTo({top:restoreScrollY,left:0,behavior:'instant'});
-   if(shell)shell.scrollTop=restoreShellY;
-   requestAnimationFrame(()=>{
-    window.scrollTo({top:restoreScrollY,left:0,behavior:'instant'});
-    if(shell)shell.scrollTop=restoreShellY;
-    if(returnToSettings)openSettings();
-   });
+   if(returnToSettings)openSettings();
   },340);
   return;
  }
