@@ -3990,3 +3990,10 @@ body.modal-open.comments-open{overflow:hidden!important;overscroll-behavior:none
 #modal.profile-comments-open .ig-comment-composer{display:flex!important;flex:0 0 auto!important;align-items:center!important;gap:10px!important;padding:10px 0 0!important;border-top:1px solid var(--line)!important}
 #modal.profile-comments-open .ig-comment-composer textarea{flex:1 1 auto!important;min-width:0!important}
 @media(max-height:500px){#modal.profile-comments-open .profile-comments-sheet{height:72dvh!important;min-height:260px!important}}
+
+/* iOS fix: make the Settings panel itself the single vertical scroll surface. */
+#modal.settings-mode{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;display:block!important;overflow:hidden!important;padding:0!important;touch-action:pan-y!important}
+#modal.settings-mode .modal-panel{position:relative!important;display:block!important;width:100%!important;max-width:620px!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;margin:0 auto!important;padding:calc(env(safe-area-inset-top) + 62px) 18px calc(env(safe-area-inset-bottom) + 28px)!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;border-radius:0!important;transform:none!important}
+#modal.settings-mode #modal-content{display:block!important;width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;padding:0 0 24px!important;touch-action:pan-y!important}
+#modal.settings-mode .settings-screen{display:block!important;width:100%!important;height:auto!important;min-height:max-content!important;overflow:visible!important;padding:2px 0 28px!important;touch-action:pan-y!important}
+#modal.settings-mode .modal-close{position:fixed!important;top:calc(env(safe-area-inset-top) + 12px)!important;right:16px!important;z-index:20!important}
