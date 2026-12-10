@@ -3605,3 +3605,8 @@ html[data-theme="dark"] #page-discover .creator-row{border-color:#303638!importa
  }
  body:not(.modal-open) .bottom-nav{transition:transform 180ms cubic-bezier(.22,.72,.18,1),opacity 140ms ease!important}
 }
+
+
+/* Comment sheet close: reveal the navigation dock promptly after keyboard dismissal. */
+#modal.closing-fast-comments{transition:opacity 90ms linear!important}
+#modal.closing-fast-comments .modal-panel{transition:transform 120ms cubic-bezier(.22,.72,.18,1)!important}
