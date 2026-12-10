@@ -347,6 +347,7 @@ function syncModalViewport(){
 if(window.visualViewport){window.visualViewport.addEventListener('resize',syncModalViewport);window.visualViewport.addEventListener('scroll',syncModalViewport)}
 function enhanceFilePickers(root){root.querySelectorAll('input[type="file"]:not([data-picker-ready])').forEach(input=>{input.dataset.pickerReady='true';const wrap=document.createElement('div');wrap.className='file-picker';wrap.dataset.filePicker='';const label=document.createElement('div');label.className='file-picker-control';label.innerHTML='<span class="file-picker-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg></span><span class="file-picker-copy"><strong>Choose a file</strong><small class="file-picker-name">No file selected</small></span><span class="file-picker-browse">Browse</span>';input.parentNode.insertBefore(wrap,input);wrap.appendChild(label);wrap.appendChild(input);const hint=document.createElement('div');hint.className='file-picker-hint';hint.textContent=input.accept.includes('video')&&input.accept.includes('image')?'Images and videos supported':input.accept.includes('video')?'Select a video':'Select an image';wrap.appendChild(hint);input.addEventListener('change',()=>{const files=Array.from(input.files||[]);const name=files.length?files.map(f=>f.name).join(', '):'No file selected';label.querySelector('.file-picker-name').textContent=name;wrap.classList.toggle('has-file',files.length>0);wrap.classList.remove('file-picked');void wrap.offsetWidth;if(files.length)wrap.classList.add('file-picked')})})}
 let modalReturnScrollY=0,modalReturnShellScroll=0,pendingModalScroll=null,modalCloseTimer=null;
+let suspendedProfileViewer=null;
 document.addEventListener('pointerdown',e=>{
  const target=e.target.closest('button[data-comment],button[data-post-menu]');
  if(target){
@@ -401,9 +402,20 @@ function closeModal(){
    modal.classList.remove('comments-mode','keyboard-open','closing-comments');
    modal.removeAttribute('data-comment-closing');
    modal.setAttribute('aria-hidden','true');
-   /* Comments never lock or restore the document scroll position. */
-   $('#modal-content').innerHTML='';
-   if(returnToSettings)openSettings();
+   /* If comments were opened from the profile post viewer, restore that
+      viewer in-place instead of dismissing the modal back to the profile. */
+   if(suspendedProfileViewer){
+    const saved=suspendedProfileViewer;suspendedProfileViewer=null;
+    $('#modal-content').innerHTML=saved.html;
+    modal.classList.add('profile-posts-mode','open');
+    modal.setAttribute('aria-hidden','false');
+    document.body.classList.remove('comments-open');
+    document.body.classList.add('modal-open');
+    requestAnimationFrame(()=>{const viewer=$('#profile-post-viewer');if(viewer)viewer.scrollTop=saved.scrollTop;});
+   }else{
+    $('#modal-content').innerHTML='';
+    if(returnToSettings)openSettings();
+   }
   },340);
   return;
  }
@@ -624,6 +636,13 @@ function commentModal(id){
    return '<div class="ig-comment-row"><span class="ig-comment-avatar">'+esc(initial)+'</span><div class="ig-comment-copy"><div><b>'+esc(name)+'</b> '+esc(commentText(c))+'</div><small>'+commentTime(legacy?null:c.createdAt)+'</small></div></div>';
   }).join('');
   const modal=$('#modal');
+  /* Keep the profile post viewer underneath the comments sheet. The shared
+     modal normally replaces its content, so preserve and restore it explicitly. */
+  if(modal.classList.contains('profile-posts-mode')){
+   const viewer=$('#profile-post-viewer');
+   suspendedProfileViewer={html:$('#modal-content').innerHTML,scrollTop:viewer?.scrollTop||0};
+   modal.classList.remove('profile-posts-mode');
+  }
   /* Clear stale viewport sizing, then apply comments mode BEFORE opening. */
   modal.style.removeProperty('height');
   modal.style.removeProperty('top');
