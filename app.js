@@ -229,13 +229,13 @@ function openAuthModal(mode='signup'){
     const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,data:{display_name:name}}});
     if(error)throw error;
     if(data.session&&data.user){
-     authUser=data.user;await ensureAuthProfile(data.user,name);await loadCloudPosts();closeModal();renderAll();toast('Your 1WORLD account is ready');
+     authUser=data.user;await ensureAuthProfile(data.user,name);await Promise.all([loadCloudPosts(),loadCloudStories()]);closeModal();renderAll();toast('Your 1WORLD account is ready');
     }else{
      openModal('<div class="auth-screen"><p class="auth-kicker">1WORLD · EMAIL VERIFICATION</p><h2 id="modal-title">Check your email</h2><p class="auth-copy">We sent a confirmation link to <b>'+esc(email)+'</b>. Open that email, confirm your address, then return to 1WORLD and sign in.</p><button class="modal-primary" data-auth-mode="signin">Continue to sign in</button></div>');$('#modal').classList.add('auth-mode');
     }
    }else{
     const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
-    authUser=data.user;await ensureAuthProfile(data.user);await loadCloudPosts();closeModal();renderAll();toast('Signed in successfully');
+    authUser=data.user;await ensureAuthProfile(data.user);await Promise.all([loadCloudPosts(),loadCloudStories()]);closeModal();renderAll();toast('Signed in successfully');
    }
   }catch(error){console.error('1WORLD auth:',error);toast(error.message||'Could not complete account request');button.disabled=false;button.textContent=signup?'Create account':'Sign in'}
  });
@@ -608,9 +608,59 @@ function closeModal(){
  const shell=$('.app-shell');window.scrollTo({top:restoreScrollY,left:0,behavior:'instant'});if(shell)shell.scrollTop=restoreShellY;
  requestAnimationFrame(()=>{window.scrollTo({top:restoreScrollY,left:0,behavior:'instant'});if(shell)shell.scrollTop=restoreShellY;if(returnToSettings)openSettings();});
 }
-function getSeenStoryUsers(){try{return JSON.parse(localStorage.getItem('oneworld_seen_stories_v1')||'[]')}catch{return []}}
-function markStorySeen(user){try{const seen=getSeenStoryUsers();if(!seen.includes(user)){seen.push(user);localStorage.setItem('oneworld_seen_stories_v1',JSON.stringify(seen))}}catch{}}
-function renderStories(){const seenUsers=getSeenStoryUsers();$('#stories').innerHTML='<button class="story" data-story="0"><span class="story-ring '+(myStory?'':'seen')+'"><span class="story-face">'+(myStory&&myStory.image?'<img src="'+esc(myStory.image)+'" alt="">':avatarUrl?'<img src="'+esc(avatarUrl)+'" alt="">':esc(myName[0]||'A'))+'</span><i class="story-add">+</i></span><span class="story-name">Your story</span></button>'+creators.map((c,i)=>'<button class="story" data-story="'+(i+1)+'"><span class="story-ring '+(seenUsers.includes(c.user)?'seen':'unseen')+'"><span class="story-face"><img src="'+photo(c.photo)+'" alt=""></span></span><span class="story-name">'+esc(c.name.split(' ')[0])+'</span></button>').join('')}
+let cloudStories=[],seenStoryIds=new Set();
+async function loadCloudStories(){
+ const sb=authClient(),user=authUser;
+ if(!sb||!user)return;
+ const {data,error}=await sb.from('stories').select('id,author_id,media_url,media_type,caption,expires_at,created_at,author:profiles!stories_author_id_fkey(username,display_name,avatar_url)').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(100);
+ if(error)throw error;
+ cloudStories=Array.isArray(data)?data:[];
+ seenStoryIds=new Set();
+ const ids=cloudStories.filter(row=>row.author_id!==user.id).map(row=>row.id);
+ if(ids.length){
+  const {data:views,error:viewError}=await sb.from('story_views').select('story_id').in('story_id',ids).eq('viewer_id',user.id);
+  if(viewError)throw viewError;
+  (views||[]).forEach(view=>seenStoryIds.add(view.story_id));
+ }
+ const mine=cloudStories.find(row=>row.author_id===user.id);
+ myStory=mine?{image:mine.media_url,caption:mine.caption||'',video:mine.media_type==='video',id:mine.id}:null;
+ renderStories();
+}
+async function markStorySeen(storyId){
+ const row=cloudStories.find(item=>item.id===storyId);
+ if(!row||row.author_id===authUser?.id||seenStoryIds.has(storyId))return;
+ const sb=authClient();if(!sb||!authUser)return;
+ const {error}=await sb.from('story_views').insert({story_id:storyId,viewer_id:authUser.id});
+ if(error&&error.code!=='23505')throw error;
+ seenStoryIds.add(storyId);renderStories();
+}
+function storyGroups(){
+ const groups=new Map();
+ cloudStories.forEach(row=>{
+  if(!groups.has(row.author_id))groups.set(row.author_id,[]);
+  groups.get(row.author_id).push(row);
+ });
+ return [...groups.entries()].map(([authorId,items])=>({authorId,items,author:items[0].author||{}}));
+}
+function renderStories(){
+ const el=$('#stories');if(!el)return;
+ const groups=storyGroups(),own=groups.find(group=>group.authorId===authUser?.id),others=groups.filter(group=>group.authorId!==authUser?.id);
+ const ownImage=own?.items[0]?.media_url||myStory?.image||avatarUrl;
+ const ownButton='<button class="story" data-story="0"><span class="story-ring '+(own?'unseen':'seen')+'"><span class="story-face">'+(ownImage?'<img src="'+esc(ownImage)+'" alt="">':esc(myName[0]||'A'))+'</span><i class="story-add">+</i></span><span class="story-name">Your story</span></button>';
+ const otherButtons=others.map(group=>{
+  const author=group.author||{},name=author.display_name||author.username||'1WORLD user',unseen=group.items.some(item=>!seenStoryIds.has(item.id));
+  const image=author.avatar_url||group.items[0].media_url;
+  return '<button class="story" data-story-user="'+esc(group.authorId)+'"><span class="story-ring '+(unseen?'unseen':'seen')+'"><span class="story-face"><img src="'+esc(image)+'" alt=""></span></span><span class="story-name">'+esc(name.split(' ')[0])+'</span></button>';
+ }).join('');
+ el.innerHTML=ownButton+otherButtons;
+}
+async function openCloudStory(authorId){
+ const group=storyGroups().find(item=>item.authorId===authorId);if(!group)return;
+ const story=group.items[0],author=group.author||{},name=author.display_name||author.username||'1WORLD user';
+ try{await markStorySeen(story.id)}catch(error){console.error('1WORLD story view:',error);toast('Could not save story view: '+(error.message||'Try again'))}
+ const media=story.media_type==='video'?'<video class="media-preview" src="'+esc(story.media_url)+'" controls autoplay playsinline></video>':'<img class="media-preview" src="'+esc(story.media_url)+'" alt="Story">';
+ openModal('<h2 id="modal-title">'+esc(name)+'’s story</h2>'+media+(story.caption?'<p>'+esc(story.caption)+'</p>':''));
+}
 function icon(name){const paths={heart:'<path d="M20.8 8.7c0 5.2-8.8 10-8.8 10s-8.8-4.8-8.8-10A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/>',comment:'<path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.8 8.8 0 0 1-4-.9L4 20l1.2-3.5A7.2 7.2 0 0 1 4 12c0-4.1 3.6-7.5 8-7.5s8 3.1 8 7Z"/>',send:'<path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7Z"/>',save:'<path d="M6 4h12v17l-6-4-6 4z"/>',repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',volume:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'};return '<svg viewBox="0 0 24 24">'+paths[name]+'</svg>'}
 let homeFeedRefreshing=false,homePullStartY=0,homePullTracking=false;
 async function refreshHomeFeed(){
@@ -885,7 +935,8 @@ document.addEventListener('click',async e=>{
  t=e.target.closest('[data-request-accept]');if(t){const name=t.dataset.requestAccept,req=requests.find(x=>x.name===name);if(req){requests=requests.filter(x=>x.name!==name);chats.unshift({...req,last:req.last,time:'now',unread:false});messages[name]=messages[name]||[];renderInbox();toast('Message request accepted');}return}
  t=e.target.closest('[data-request-reject]');if(t){const name=t.dataset.requestReject;requests=requests.filter(x=>x.name!==name);renderInbox();toast('Request declined');return}
  t=e.target.closest('[data-chat]');if(t){chatModal(t.dataset.chat);return}
- t=e.target.closest('[data-story]');if(t){const i=+t.dataset.story;if(!i){openModal('<h2 id="modal-title">Your story</h2><p>Add a photo or video to your story.</p><input type="file" id="story-file" accept="image/*,video/*"><textarea id="story-caption" maxlength="160" placeholder="Add a caption (optional)"></textarea><div id="story-preview-wrap"></div><button class="modal-primary" id="publish-story">Share story preview</button>');return}const c=creators[i-1];markStorySeen(c.user);t.querySelector('.story-ring')?.classList.remove('unseen');t.querySelector('.story-ring')?.classList.add('seen');openModal('<h2 id="modal-title">'+esc(c.name)+'’s story</h2><img class="media-preview" src="'+photo(c.photo)+'" alt=""><p>Creator story sample · Real story playback needs backend media.</p>');return}
+ t=e.target.closest('[data-story-user]');if(t){openCloudStory(t.dataset.storyUser);return}
+ t=e.target.closest('[data-story]');if(t){openModal('<h2 id="modal-title">Your story</h2><p>Share a photo or video. Stories stay visible for 24 hours.</p><input type="file" id="story-file" accept="image/*,video/*"><textarea id="story-caption" maxlength="160" placeholder="Add a caption (optional)"></textarea><div id="story-preview-wrap"></div><button class="modal-primary" id="publish-story">Share story</button>');return}
  t=e.target.closest('[data-topic]');if(t){$('#discover-search').value=t.dataset.topic;renderPeople();return}
  t=e.target.closest('[data-post-menu]');if(t){openContentOptions('post',t.dataset.postMenu);return}
  t=e.target.closest('[data-reel-menu]');if(t){e.preventDefault();e.stopPropagation();openContentOptions('reel',t.dataset.reelMenu);return}
@@ -935,7 +986,29 @@ document.addEventListener('click',async e=>{
  if(e.target.id==='save-cover'){const file=$('#cover-file').files[0];if(!file)return toast('Choose a photo first');const button=e.target;button.disabled=true;button.textContent='Saving…';(async()=>{try{const url=authUser?await uploadProfileMedia('cover',file):null;await storePhoto('cover',file);if(coverUrl&&coverUrl.startsWith('blob:'))URL.revokeObjectURL(coverUrl);coverUrl=url||URL.createObjectURL(file);applyCoverPhoto(coverUrl);closeModal();toast(url?'Cover image saved to your account':'Cover photo saved on this device')}catch(error){console.error('1WORLD cover upload:',error);button.disabled=false;button.textContent='Apply cover preview';toast(error.message||'Could not save cover image')}})();return}
  if(e.target.id==='save-avatar'){const file=$('#avatar-file').files[0];if(!file)return toast('Choose a photo first');const button=e.target;button.disabled=true;button.textContent='Saving…';(async()=>{try{const url=authUser?await uploadProfileMedia('avatar',file):null;await storePhoto('avatar',file);if(avatarUrl&&avatarUrl.startsWith('blob:'))URL.revokeObjectURL(avatarUrl);avatarUrl=url||URL.createObjectURL(file);closeModal();renderStories();renderProfile();toast(url?'Profile photo saved to your account':'Profile photo saved on this device')}catch(error){console.error('1WORLD avatar upload:',error);button.disabled=false;button.textContent='Save profile photo';toast(error.message||'Could not save profile photo')}})();return}
  if(e.target.id==='add-story'){closeModal();document.querySelector('[data-story="0"]')?.click();return}
- if(e.target.id==='publish-story'){const file=$('#story-file').files[0],caption=$('#story-caption').value.trim();if(!file&&!caption)return toast('Add a photo, video or caption');if(file&&!file.type.startsWith('image/')&&!file.type.startsWith('video/'))return toast('Choose an image or video');if(myStory?.image?.startsWith('blob:'))URL.revokeObjectURL(myStory.image);myStory={image:file?URL.createObjectURL(file):'',caption,video:!!(file&&file.type.startsWith('video/'))};closeModal();renderStories();toast('Story added to this preview');return}
+ if(e.target.id==='publish-story'){
+  const file=$('#story-file').files[0],caption=$('#story-caption').value.trim(),button=e.target;
+  if(!authUser)return toast('Sign in to share a story.');
+  if(!file)return toast('Choose a photo or video for your story.');
+  if(!file.type.startsWith('image/')&&!file.type.startsWith('video/'))return toast('Choose an image or video');
+  if(file.size>50*1024*1024)return toast('Story media must be smaller than 50 MB.');
+  button.disabled=true;button.textContent='Uploading…';
+  (async()=>{
+   let uploaded=null;
+   try{
+    uploaded=await uploadPostMedia(file);
+    const sb=authClient(),mediaType=file.type.startsWith('video/')?'video':'image';
+    const {data,error}=await sb.from('stories').insert({author_id:authUser.id,media_url:uploaded.url,media_type:mediaType,caption,expires_at:new Date(Date.now()+24*60*60*1000).toISOString()}).select('id,author_id,media_url,media_type,caption,expires_at,created_at,author:profiles!stories_author_id_fkey(username,display_name,avatar_url)').single();
+    if(error)throw error;
+    cloudStories.unshift(data);myStory={image:data.media_url,caption:data.caption||'',video:mediaType==='video',id:data.id};
+    closeModal();renderStories();toast('Story shared with everyone on 1WORLD');
+   }catch(error){
+    if(uploaded?.path&&uploaded?.bucket){try{await uploaded.bucket.remove([uploaded.path])}catch{}}
+    console.error('1WORLD story upload:',error);button.disabled=false;button.textContent='Share story';
+    toast(error.message||'Could not publish story');
+   }
+  })();return
+ }
  if(e.target.id==='new-person'){renderNewPeople();return}
 });
 function renderNewPeople(){const el=$('#new-person-list'),input=$('#new-person');if(!el||!input)return;const q=input.value.toLowerCase();el.innerHTML=creators.filter(c=>(c.name+c.user).toLowerCase().includes(q)).map(c=>'<button class="conversation" data-chat="'+esc(c.name)+'">'+avatar(c.initial,photo(c.photo))+'<span class="conversation-copy"><b>'+esc(c.name)+'</b><small>'+esc(c.user)+'</small></span></button>').join('')}
@@ -971,8 +1044,8 @@ document.addEventListener('click',e=>{
 });
 const authSb=authClient();
 if(authSb){
- authSb.auth.getSession().then(async({data,error})=>{if(error)throw error;authUser=data.session?.user||null;if(authUser){try{await ensureAuthProfile(authUser);await Promise.all([loadCloudPosts(),loadCloudPeople()])}catch(e){console.error('1WORLD account sync:',e);toast('Account sync error: '+(e?.message||'Unknown database error').slice(0,150))}}}).catch(e=>console.error('1WORLD session restore:',e));
- authSb.auth.onAuthStateChange((event,session)=>{authUser=session?.user||null;if(event==='SIGNED_OUT'){discoverProfiles=[];following.clear();renderAll()}else if(event==='SIGNED_IN'&&authUser){ensureAuthProfile(authUser).then(()=>loadCloudPeople()).catch(e=>{console.error('1WORLD profile directory:',e);toast('Could not load members: '+(e?.message||'Try again').slice(0,100))})}});
+ authSb.auth.getSession().then(async({data,error})=>{if(error)throw error;authUser=data.session?.user||null;if(authUser){try{await ensureAuthProfile(authUser);await Promise.all([loadCloudPosts(),loadCloudPeople(),loadCloudStories()])}catch(e){console.error('1WORLD account sync:',e);toast('Account sync error: '+(e?.message||'Unknown database error').slice(0,150))}}}).catch(e=>console.error('1WORLD session restore:',e));
+ authSb.auth.onAuthStateChange((event,session)=>{authUser=session?.user||null;if(event==='SIGNED_OUT'){discoverProfiles=[];following.clear();renderAll()}else if(event==='SIGNED_IN'&&authUser){ensureAuthProfile(authUser).then(()=>Promise.all([loadCloudPeople(),loadCloudStories()])).catch(e=>{console.error('1WORLD profile directory:',e);toast('Could not load members: '+(e?.message||'Try again').slice(0,100))})}});
 }
 $('#discover-search').addEventListener('input',renderPeople);$('#message-search').addEventListener('input',renderInbox);document.addEventListener('input',e=>{if(e.target.id==='new-person')renderNewPeople()});
 $('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeModal()});
