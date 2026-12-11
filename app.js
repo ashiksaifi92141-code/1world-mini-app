@@ -327,7 +327,7 @@ async function loadCloudPosts(){
    return {id:item.id,authorId:item.author_id,text:item.body||'',username:commentName,initial:(person.display_name||commentName).charAt(0).toUpperCase(),createdAt:item.created_at};
   });
   const post={
-   id:row.id,name,user:'@'+username,initial:(name||'1').charAt(0).toUpperCase(),
+   id:row.id,authorId:row.author_id,name,user:'@'+username,initial:(name||'1').charAt(0).toUpperCase(),
    photo:author.avatar_url||'',place:'1WORLD',time:'',createdAt:row.created_at,
    text:row.body||'',image:row.media_url||null,
    mediaType:row.media_type==='video'?'video/mp4':row.media_type==='image'?'image/*':'',
@@ -698,7 +698,7 @@ function renderFeed(){const all=[...myPosts,...posts].filter(p=>!String(p.mediaT
 
 function findUserContent(kind,id){
  if(kind==='post')return myPosts.find(p=>String(p.id)===String(id))||null;
- return userReels.find(r=>String(r.id)===String(id))||[...myPosts,...posts].find(p=>String(p.id)===String(id)&&String(p.mediaType||'').startsWith('video')&&p.user==='@'+myHandle?{...p,video:true,cloud:true}:null)||null;
+ return userReels.find(r=>String(r.id)===String(id))||[...myPosts,...posts].find(p=>String(p.id)===String(id)&&String(p.mediaType||'').startsWith('video')&&authUser&&String(p.authorId||'')===String(authUser.id)?{...p,video:true,cloud:true}:null)||null;
 }
 function openContentOptions(kind,id){
  const item=findUserContent(kind,id);
@@ -712,7 +712,7 @@ function openContentOptions(kind,id){
 function openReelOptions(id){
  const reel=reelItems().find(item=>String(item.id)===String(id));
  if(!reel){toast('This reel is no longer available');return}
- const owner=reelAuthor(reel).own;
+ const owner=!!authUser&&String(reel.authorId||'')===String(authUser.id);
  if(owner){openContentOptions('reel',id);return}
  if(!authUser){toast('Sign in to report a reel');return}
  openModal('<div class="content-options-sheet"><span class="content-options-grip"></span><p class="content-options-kicker">1WORLD · COMMUNITY SAFETY</p><h2 id="modal-title">Reel options</h2><button type="button" class="content-option-row danger" id="report-reel" data-id="'+esc(id)+'"><span class="content-option-icon">⚑</span><span><b>Report reel</b><small>Send this reel to our review team</small></span><span class="content-option-chevron">›</span></button><button type="button" class="content-options-cancel" data-action="close-modal">Cancel</button></div>');
@@ -756,7 +756,7 @@ async function saveEditedCaption(kind,id){
  const caption=field.value.trim(),button=$('[data-caption-save]');
  if(button){button.disabled=true;button.textContent='Saving…'}
  try{
-  const cloudVideo=kind==='reel'&&authUser&&/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(id))&&String(item.mediaType||'').startsWith('video');
+  const cloudVideo=kind==='reel'&&authUser&&String(item.authorId||'')===String(authUser.id)&&/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(id))&&String(item.mediaType||'').startsWith('video');
   if(cloudVideo){
    const sb=authClient();if(!sb)throw new Error('Account service unavailable.');
    const {data,error}=await sb.from('posts').update({body:caption}).eq('id',id).eq('author_id',authUser.id).select('id').maybeSingle();
@@ -786,7 +786,7 @@ async function deleteUserContent(kind,id){
    await deleteStoredMedia(item.mediaKey);
    if(item.image)URL.revokeObjectURL(item.image);
    saveMyPosts();
-  }else if(authUser&&(/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(id)))&&String(item.mediaType||'').startsWith('video')){
+  }else if(authUser&&String(item.authorId||'')===String(authUser.id)&&(/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(id)))&&String(item.mediaType||'').startsWith('video')){
    const sb=authClient();if(!sb)throw new Error('Account service unavailable.');
    const {error}=await sb.from('posts').delete().eq('id',id).eq('author_id',authUser.id);if(error)throw error;
    const marker='/storage/v1/object/public/post-media/',url=String(item.image||''),at=url.indexOf(marker);
@@ -805,13 +805,13 @@ function renderTopics(){$('#topics').innerHTML=[['01','#SlowLiving','12.8k posts
 async function loadCloudPeople(){const sb=authClient(),user=authUser;if(!sb||!user){discoverProfiles=[];following.clear();renderPeople();return}const [{data:profiles,error:profileError},{data:edges,error:followError}]=await Promise.all([sb.from('profiles').select('id,username,display_name,bio,avatar_url').neq('id',user.id).order('created_at',{ascending:false}).limit(60),sb.from('follows').select('following_id').eq('follower_id',user.id)]);if(profileError)throw profileError;if(followError)throw followError;discoverProfiles=Array.isArray(profiles)?profiles:[];following=new Set((Array.isArray(edges)?edges:[]).map(edge=>String(edge.following_id)));renderPeople()}
 function renderPeople(){const q=($('#discover-search').value||'').toLowerCase();const list=discoverProfiles.filter(p=>(p.display_name+' '+p.username+' '+(p.bio||'')).toLowerCase().includes(q));$('#people').innerHTML=list.map(p=>'<div class="creator-row">'+(p.avatar_url?'<img class="avatar" src="'+esc(p.avatar_url)+'" alt="">':avatar((p.display_name||p.username||'1').charAt(0).toUpperCase()))+'<div class="creator-info"><b>'+esc(p.display_name||p.username)+'</b><small>@'+esc(p.username)+(p.bio?' · '+esc(p.bio):'')+'</small></div><button class="follow-button '+(following.has(String(p.id))?'following':'')+'" data-follow="'+esc(p.id)+'">'+(following.has(String(p.id))?'Following':'Follow')+'</button></div>').join('')||'<div class="empty-state">'+(authUser?'No other 1WORLD members found yet.':'Sign in to discover 1WORLD members.')+'</div>'}
 function renderDiscoverPosts(){$('#discover-posts').innerHTML=[...myPosts,...posts].filter(p=>p.image).map(p=>'<button class="discover-tile" data-open-post="'+p.id+'"><img src="'+esc(p.image)+'" loading="lazy" alt="Explore post"></button>').join('')}
-function reelItems(){const cloud=[...myPosts,...posts].filter(p=>String(p.mediaType||'').startsWith('video')&&p.image).map(p=>({...p,video:true,cloud:/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(p.id))}));const merged=[...cloud,...userReels.filter(r=>!cloud.some(p=>String(p.id)===String(r.id))).map(r=>({...r,user:r.user||'@'+myHandle,authorName:r.authorName||myName}))];return merged.map(r=>({...r,...reelState(r.id)}))}
-function reelAuthor(r){if(r.user==='@'+myHandle)return {name:r.authorName||r.name||myName,user:'@'+myHandle,initial:(r.authorName||r.name||myName||'A').charAt(0).toUpperCase(),photo:avatarUrl||r.photo||'',bio:myBio,own:true};const c=creators.find(x=>x.user===r.user);return c?{...c,photo:photo(c.photo),own:false}:{name:r.name||r.authorName||r.user||'1WORLD creator',user:r.user||'@creator',initial:r.initial||(r.name||'1').charAt(0).toUpperCase(),photo:r.photo||'',bio:'Creator on 1WORLD',own:false}}
+function reelItems(){const cloud=[...myPosts,...posts].filter(p=>String(p.mediaType||'').startsWith('video')&&p.image).map(p=>({...p,video:true,cloud:/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(p.id)),user:p.user||'@'+myHandle}));const merged=[...cloud,...userReels.filter(r=>!cloud.some(p=>String(p.id)===String(r.id))).map(r=>({...r,user:r.user||'@'+myHandle,authorName:r.authorName||myName}))];return merged.map(r=>({...r,...reelState(r.id)}))}
+function reelAuthor(r){const own=!!authUser&&String(r.authorId||'')===String(authUser.id);if(own)return {name:r.authorName||r.name||myName,user:r.user||'@'+myHandle,initial:(r.authorName||r.name||myName||'A').charAt(0).toUpperCase(),photo:avatarUrl||r.photo||'',bio:myBio,own:true};const c=creators.find(x=>x.user===r.user);return c?{...c,photo:photo(c.photo),own:false}:{name:r.name||r.authorName||r.user||'1WORLD creator',user:r.user||'@creator',initial:r.initial||(r.name||'1').charAt(0).toUpperCase(),photo:r.photo||'',bio:'Creator on 1WORLD',own:false}}
 function openReelCreatorProfile(user){if(user==='@'+myHandle){closeModal();go('profile');return}const c=creators.find(x=>x.user===user);if(!c){toast('Creator profile is not available yet');return}exitReelFullscreen();const creatorPosts=posts.filter(p=>p.user===user);const grid=creatorPosts.length?'<div class="creator-profile-grid">'+creatorPosts.map(p=>'<button class="profile-tile" data-creator-post="'+esc(p.id)+'"><img src="'+esc(p.image||'')+'" alt=""><span>'+esc(p.text||'')+'</span></button>').join('')+'</div>':'<div class="empty-state">This creator has not shared posts yet.</div>';openModal('<div class="reel-creator-profile"><div class="reel-creator-cover"></div><div class="reel-creator-main">'+avatar(c.initial,photo(c.photo))+'<h2>'+esc(c.name)+'</h2><p>'+esc(c.user)+'</p><div class="reel-creator-bio">'+esc(c.bio)+'</div><button class="modal-primary" data-follow="'+esc(c.user)+'">'+(following.has(c.user)?'Following':'Follow')+'</button><div class="creator-profile-post-heading">Posts <span>'+creatorPosts.length+'</span></div>'+grid+'</div></div>')}
 function renderReels(){
  const items=reelItems();
  $('#reels-feed').innerHTML=items.map(r=>{
-  const own=r.user==='@'+myHandle;
+  const own=!!authUser&&String(r.authorId||'')===String(authUser.id);
   return '<article class="reel-card" data-reel-card="'+esc(r.id)+'"><div class="reel-card-open" role="button" tabindex="0" data-reel="'+esc(r.id)+'" aria-label="Open reel by '+esc(r.user)+'">'+(r.video?'<video src="'+esc(r.image)+'" '+(r.poster?'poster="'+esc(r.poster)+'" ':'')+'muted loop playsinline webkit-playsinline preload="metadata"></video>':'<img src="'+esc(r.image)+'" loading="lazy" alt="">')+'<span class="reel-info">'+esc(r.text||'A new moment')+'<small><button type="button" class="reel-grid-author" data-reel-author="'+esc(r.user)+'">'+esc(r.user)+'</button></small></span>'+(r.video?'<span class="reel-video-indicator" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5.8v12.4L19 12 9 5.8Z"/></svg></span>':'')+'</div>'+'</article>';
  }).join('');
  const cards=qsa('#reels-feed .reel-card');
