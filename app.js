@@ -709,16 +709,29 @@ function openContentOptions(kind,id){
  const label=kind==='reel'?'reel':'post';
  openModal('<div class="content-options-sheet"><span class="content-options-grip"></span><p class="content-options-kicker">YOUR '+(kind==='reel'?'REEL':'POST')+'</p><h2 id="modal-title">Manage your '+label+'</h2><button type="button" class="content-option-row" data-content-edit="'+kind+'" data-id="'+esc(id)+'"><span class="content-option-icon">✎</span><span><b>Edit caption</b><small>Change only the text</small></span><span class="content-option-chevron">›</span></button><button type="button" class="content-option-row danger" data-content-delete="'+kind+'" data-id="'+esc(id)+'"><span class="content-option-icon">⌫</span><span><b>Delete '+label+'</b><small>Remove it from your profile</small></span><span class="content-option-chevron">›</span></button><button type="button" class="content-options-cancel" data-action="close-modal">Cancel</button></div>');
 }
+function openReelOptions(id){
+ const reel=reelItems().find(item=>String(item.id)===String(id));
+ if(!reel){toast('This reel is no longer available');return}
+ const owner=reelAuthor(reel).own;
+ if(owner){openContentOptions('reel',id);return}
+ if(!authUser){toast('Sign in to report a reel');return}
+ openModal('<div class="content-options-sheet"><span class="content-options-grip"></span><p class="content-options-kicker">1WORLD · COMMUNITY SAFETY</p><h2 id="modal-title">Reel options</h2><button type="button" class="content-option-row danger" id="report-reel" data-id="'+esc(id)+'"><span class="content-option-icon">⚑</span><span><b>Report reel</b><small>Send this reel to our review team</small></span><span class="content-option-chevron">›</span></button><button type="button" class="content-options-cancel" data-action="close-modal">Cancel</button></div>');
+}
+function openReelReportForm(id){
+ if(!authUser){toast('Sign in to report a reel');return}
+ if(!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(id))){toast('Only published 1WORLD reels can be reported');return}
+ openModal('<div class="report-form"><p class="content-options-kicker">1WORLD · SAFETY</p><h2 id="modal-title">Report this reel</h2><p>Tell us why this reel should be reviewed. Your report is private.</p><label for="report-reason">Reason</label><select id="report-reason"><option value="">Choose a reason</option><option value="Spam">Spam or misleading content</option><option value="Harassment">Harassment or bullying</option><option value="Hate">Hate or abusive content</option><option value="Nudity">Nudity or sexual content</option><option value="Violence">Violence or dangerous content</option><option value="False information">False information</option><option value="Other">Something else</option></select><label for="report-details">Additional details (optional)</label><textarea id="report-details" maxlength="700" rows="3" placeholder="Add details to help our review team…"></textarea><button type="button" class="modal-primary" id="submit-reel-report" data-id="'+esc(id)+'">Submit report</button></div>');
+}
 function openPostReportForm(id){
  if(!authUser){toast('Sign in to report a post');return}
  if(!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(id))){toast('Only published 1WORLD posts can be reported');return}
  openModal('<div class="report-form"><p class="content-options-kicker">1WORLD · SAFETY</p><h2 id="modal-title">Report this post</h2><p>Tell us why this post should be reviewed. Your report is private.</p><label for="report-reason">Reason</label><select id="report-reason"><option value="">Choose a reason</option><option value="Spam">Spam or misleading content</option><option value="Harassment">Harassment or bullying</option><option value="Hate">Hate or abusive content</option><option value="Nudity">Nudity or sexual content</option><option value="Violence">Violence or dangerous content</option><option value="False information">False information</option><option value="Other">Something else</option></select><label for="report-details">Additional details (optional)</label><textarea id="report-details" maxlength="700" rows="3" placeholder="Add details to help our review team…"></textarea><button type="button" class="modal-primary" id="submit-post-report" data-id="'+esc(id)+'">Submit report</button></div>');
 }
-async function submitPostReport(id,button){
- if(!authUser){toast('Sign in to report a post');return}
+async function submitPostReport(id,button,kind='post'){
+ if(!authUser){toast('Sign in to report a '+kind);return}
  const reason=$('#report-reason')?.value||'',details=$('#report-details')?.value.trim()||'';
  if(!reason){toast('Please choose a reason');return}
- if(!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(id))){toast('This post cannot be reported');return}
+ if(!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(id))){toast('This '+kind+' cannot be reported');return}
  const sb=authClient();if(!sb){toast('Report service is unavailable. Refresh and try again.');return}
  button.disabled=true;button.textContent='Submitting…';
  try{
@@ -738,11 +751,23 @@ function openCaptionEditor(kind,id){
  const field=$('#edit-content-caption'),count=$('#edit-caption-count');
  field?.addEventListener('input',()=>{count.textContent=field.value.length+'/500'});
 }
-function saveEditedCaption(kind,id){
+async function saveEditedCaption(kind,id){
  const item=findUserContent(kind,id),field=$('#edit-content-caption');if(!item||!field)return;
- item.text=field.value.trim();
- try{if(kind==='post')saveMyPosts();else saveUserReels()}catch(error){console.error('Caption save:',error);toast('Caption could not be saved');return}
- closeModal();renderAll();toast('Caption updated');
+ const caption=field.value.trim(),button=$('[data-caption-save]');
+ if(button){button.disabled=true;button.textContent='Saving…'}
+ try{
+  const cloudVideo=kind==='reel'&&authUser&&/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(id))&&String(item.mediaType||'').startsWith('video');
+  if(cloudVideo){
+   const sb=authClient();if(!sb)throw new Error('Account service unavailable.');
+   const {data,error}=await sb.from('posts').update({body:caption}).eq('id',id).eq('author_id',authUser.id).select('id').maybeSingle();
+   if(error)throw error;if(!data)throw new Error('You can only edit your own reel.');
+   item.text=caption;await loadCloudPosts();
+  }else{
+   item.text=caption;
+   if(kind==='post')saveMyPosts();else saveUserReels();
+  }
+  closeModal();renderAll();toast('Caption updated');
+ }catch(error){console.error('1WORLD caption update:',error);if(button){button.disabled=false;button.textContent='Save changes'}toast('Caption could not be saved: '+String(error?.message||'Please try again').slice(0,90))}
 }
 function confirmContentDelete(kind,id){
  const label=kind==='reel'?'reel':'post';
@@ -761,7 +786,7 @@ async function deleteUserContent(kind,id){
    await deleteStoredMedia(item.mediaKey);
    if(item.image)URL.revokeObjectURL(item.image);
    saveMyPosts();
-  }else if(item.cloud&&authUser){
+  }else if(authUser&&(/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(id)))&&String(item.mediaType||'').startsWith('video')){
    const sb=authClient();if(!sb)throw new Error('Account service unavailable.');
    const {error}=await sb.from('posts').delete().eq('id',id).eq('author_id',authUser.id);if(error)throw error;
    const marker='/storage/v1/object/public/post-media/',url=String(item.image||''),at=url.indexOf(marker);
@@ -804,7 +829,7 @@ let reelSwipeLocked=false;
 function renderReelViewerSlide(r){
  const state=reelState(r.id),author=reelAuthor(r),rawCaption=String(r.text||'').trim(),captionText=(!rawCaption||rawCaption==='A new reel')?'':rawCaption,captionNeedsMore=captionText.length>48,captionPreview=captionText.slice(0,48).trimEnd();
  const media=r.video?'<video class="reel-viewer-media" data-reel-viewer-video="'+esc(r.id)+'" src="'+esc(r.image)+'" autoplay playsinline webkit-playsinline loop muted preload="metadata"></video><span class="reel-play-indicator" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></span>':'<img class="reel-viewer-media" src="'+esc(r.image)+'" alt="Reel by '+esc(r.user)+'">';
- return '<section class="reel-viewer" data-reel-slide="'+esc(r.id)+'"><div class="reel-viewer-stage">'+media+'<div class="reel-viewer-actions"><button class="reel-action '+(state.liked?'liked':'')+'" data-reel-like="'+esc(r.id)+'" aria-label="Like reel" aria-pressed="'+!!state.liked+'"><span class="reel-action-icon">'+icon('heart')+'</span><b data-reel-like-count>'+Number(state.likes||0)+'</b></button><button class="reel-action" data-reel-comment="'+esc(r.id)+'" aria-label="Comments"><span class="reel-action-icon">'+icon('comment')+'</span><b>'+state.comments.length+'</b></button><button class="reel-action" data-reel-share="'+esc(r.id)+'" aria-label="Share reel"><span class="reel-action-icon">'+icon('send')+'</span><b>Share</b></button>'+(author.own?'<button type="button" class="reel-action reel-owner-menu" data-reel-menu="'+esc(r.id)+'" aria-label="More reel options"><span class="reel-action-icon reel-owner-menu-icon">···</span><b>More</b></button>':'')+'</div><div class="reel-viewer-caption"><button type="button" class="reel-author-link" data-reel-author="'+esc(author.user)+'" aria-label="Open '+esc(author.name)+' profile">'+avatar(author.initial,author.photo)+'<b>'+esc(author.user)+'</b></button><div class="reel-caption-copy"><p class="reel-caption-text" data-reel-caption><span class="reel-caption-content" data-caption-preview="'+esc(captionNeedsMore?captionPreview+'…':captionText)+'" data-caption-full="'+esc(captionText)+'">'+(captionText?esc(captionNeedsMore?captionPreview+'…':captionText):'<span class="reel-no-caption">No caption on this reel</span>')+'</span>'+(captionNeedsMore?'<button type="button" class="reel-caption-more" data-reel-caption-toggle aria-expanded="false">See more</button>':'')+'</p></div></div></div></section>';
+ return '<section class="reel-viewer" data-reel-slide="'+esc(r.id)+'"><div class="reel-viewer-stage">'+media+'<div class="reel-viewer-actions"><button class="reel-action '+(state.liked?'liked':'')+'" data-reel-like="'+esc(r.id)+'" aria-label="Like reel" aria-pressed="'+!!state.liked+'"><span class="reel-action-icon">'+icon('heart')+'</span><b data-reel-like-count>'+Number(state.likes||0)+'</b></button><button class="reel-action" data-reel-comment="'+esc(r.id)+'" aria-label="Comments"><span class="reel-action-icon">'+icon('comment')+'</span><b>'+state.comments.length+'</b></button><button class="reel-action" data-reel-share="'+esc(r.id)+'" aria-label="Share reel"><span class="reel-action-icon">'+icon('send')+'</span><b>Share</b></button>'+'<button type="button" class="reel-action reel-owner-menu" data-reel-menu="'+esc(r.id)+'" aria-label="More reel options"><span class="reel-action-icon reel-owner-menu-icon">···</span><b>More</b></button>'+'</div><div class="reel-viewer-caption"><button type="button" class="reel-author-link" data-reel-author="'+esc(author.user)+'" aria-label="Open '+esc(author.name)+' profile">'+avatar(author.initial,author.photo)+'<b>'+esc(author.user)+'</b></button><div class="reel-caption-copy"><p class="reel-caption-text" data-reel-caption><span class="reel-caption-content" data-caption-preview="'+esc(captionNeedsMore?captionPreview+'…':captionText)+'" data-caption-full="'+esc(captionText)+'">'+(captionText?esc(captionNeedsMore?captionPreview+'…':captionText):'<span class="reel-no-caption">No caption on this reel</span>')+'</span>'+(captionNeedsMore?'<button type="button" class="reel-caption-more" data-reel-caption-toggle aria-expanded="false">See more</button>':'')+'</p></div></div></div></section>';
 }
 function setupReelViewerPlayback(track){
  if(window.reelViewerObserver)window.reelViewerObserver.disconnect();
@@ -972,10 +997,12 @@ document.addEventListener('click',async e=>{
  t=e.target.closest('[data-story]');if(t){openModal('<h2 id="modal-title">Your story</h2><p>Share a photo or video. Stories stay visible for 24 hours.</p><input type="file" id="story-file" accept="image/*,video/*"><textarea id="story-caption" maxlength="160" placeholder="Add a caption (optional)"></textarea><div id="story-preview-wrap"></div><button class="modal-primary" id="publish-story">Share story</button>');return}
  t=e.target.closest('[data-topic]');if(t){$('#discover-search').value=t.dataset.topic;renderPeople();return}
  t=e.target.closest('[data-post-menu]');if(t){openContentOptions('post',t.dataset.postMenu);return}
- t=e.target.closest('[data-reel-menu]');if(t){e.preventDefault();e.stopPropagation();openContentOptions('reel',t.dataset.reelMenu);return}
+ t=e.target.closest('[data-reel-menu]');if(t){e.preventDefault();e.stopPropagation();openReelOptions(t.dataset.reelMenu);return}
  t=e.target.closest('[data-content-edit]');if(t){openCaptionEditor(t.dataset.contentEdit,t.dataset.id);return}
  t=e.target.closest('[data-content-delete]');if(t){confirmContentDelete(t.dataset.contentDelete,t.dataset.id);return}
  t=e.target.closest('[data-caption-save]');if(t){saveEditedCaption(t.dataset.captionSave,t.dataset.id);return}
+ t=e.target.closest('#report-reel');if(t){openReelReportForm(t.dataset.id);return}
+ t=e.target.closest('#submit-reel-report');if(t){submitPostReport(t.dataset.id,t,'reel');return}
  t=e.target.closest('[data-content-delete-confirm]');if(t){deleteUserContent(t.dataset.contentDeleteConfirm,t.dataset.id);return}
  t=e.target.closest('[data-feed]');if(t){feedMode=t.dataset.feed;qsa('[data-feed]').forEach(b=>b.classList.toggle('active',b===t));renderFeed();return}
  t=e.target.closest('[data-inbox-filter]');if(t){inboxMode=t.dataset.inboxFilter;qsa('[data-inbox-filter]').forEach(b=>b.classList.toggle('active',b===t));renderInbox();return}
