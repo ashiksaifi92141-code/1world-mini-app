@@ -703,11 +703,33 @@ function findUserContent(kind,id){
 function openContentOptions(kind,id){
  const item=findUserContent(kind,id);
  if(!item){
-  if(kind==='post')openModal('<h2 id="modal-title">Post options</h2><button class="modal-secondary" id="report-post" data-id="'+esc(id)+'">Report post</button><p>Help keep 1WORLD welcoming.</p>');
+  if(kind==='post')openModal('<h2 id="modal-title">Post options</h2><button type="button" class="modal-secondary" id="report-post" data-id="'+esc(id)+'">Report post</button><p>Help keep 1WORLD welcoming.</p>');
   return;
  }
  const label=kind==='reel'?'reel':'post';
  openModal('<div class="content-options-sheet"><span class="content-options-grip"></span><p class="content-options-kicker">YOUR '+(kind==='reel'?'REEL':'POST')+'</p><h2 id="modal-title">Manage your '+label+'</h2><button type="button" class="content-option-row" data-content-edit="'+kind+'" data-id="'+esc(id)+'"><span class="content-option-icon">✎</span><span><b>Edit caption</b><small>Change only the text</small></span><span class="content-option-chevron">›</span></button><button type="button" class="content-option-row danger" data-content-delete="'+kind+'" data-id="'+esc(id)+'"><span class="content-option-icon">⌫</span><span><b>Delete '+label+'</b><small>Remove it from your profile</small></span><span class="content-option-chevron">›</span></button><button type="button" class="content-options-cancel" data-action="close-modal">Cancel</button></div>');
+}
+function openPostReportForm(id){
+ if(!authUser){toast('Sign in to report a post');return}
+ if(!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(id))){toast('Only published 1WORLD posts can be reported');return}
+ openModal('<div class="report-form"><p class="content-options-kicker">1WORLD · SAFETY</p><h2 id="modal-title">Report this post</h2><p>Tell us why this post should be reviewed. Your report is private.</p><label for="report-reason">Reason</label><select id="report-reason"><option value="">Choose a reason</option><option value="Spam">Spam or misleading content</option><option value="Harassment">Harassment or bullying</option><option value="Hate">Hate or abusive content</option><option value="Nudity">Nudity or sexual content</option><option value="Violence">Violence or dangerous content</option><option value="False information">False information</option><option value="Other">Something else</option></select><label for="report-details">Additional details (optional)</label><textarea id="report-details" maxlength="700" rows="3" placeholder="Add details to help our review team…"></textarea><button type="button" class="modal-primary" id="submit-post-report" data-id="'+esc(id)+'">Submit report</button></div>');
+}
+async function submitPostReport(id,button){
+ if(!authUser){toast('Sign in to report a post');return}
+ const reason=$('#report-reason')?.value||'',details=$('#report-details')?.value.trim()||'';
+ if(!reason){toast('Please choose a reason');return}
+ if(!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(id))){toast('This post cannot be reported');return}
+ const sb=authClient();if(!sb){toast('Report service is unavailable. Refresh and try again.');return}
+ button.disabled=true;button.textContent='Submitting…';
+ try{
+  const {error}=await sb.from('reports').insert({reporter_id:authUser.id,target_type:'post',target_id:id,reason:details?(reason+': '+details):reason});
+  if(error)throw error;
+  closeModal();toast('Report submitted. Thank you for helping keep 1WORLD safe.');haptic('success');
+ }catch(error){
+  console.error('1WORLD post report:',error);
+  button.disabled=false;button.textContent='Submit report';
+  toast('Report could not be submitted: '+(error?.message||'Please try again').slice(0,100));
+ }
 }
 function openCaptionEditor(kind,id){
  const item=findUserContent(kind,id);if(!item){toast('This content is no longer available');return}
@@ -987,7 +1009,8 @@ document.addEventListener('click',async e=>{
  if(e.target.id==='save-profile'){const n=$('#edit-name').value.trim(),h=$('#edit-handle').value.trim().replace(/^@/,'').replace(/[^a-zA-Z0-9._]/g,''),b=$('#edit-bio').value.trim(),website=normalizeWebsite($('#edit-website').value);if(!n||!h){toast('Name and username are required');return}if(h.length<3||h.length>30){toast('Username must be 3–30 characters');return}if(website===null){toast('Enter a valid website link');$('#edit-website').focus();return}const button=e.target,previous={name:myName,handle:myHandle,bio:myBio,website:myWebsite};button.disabled=true;button.textContent='Saving…';(async()=>{try{if(authUser){const sb=authClient();const {error}=await sb.from('profiles').update({display_name:n,username:h,bio:b,website_url:website||null}).eq('id',authUser.id);if(error)throw error}myName=n;myHandle=h;myBio=b;myWebsite=website;saveProfileDetails();closeModal();renderProfile();toast(authUser?'Profile synced to 1WORLD':'Profile saved on this device')}catch(error){console.error('Profile save:',error);button.disabled=false;button.textContent='Save changes';toast(error.message||'Could not save profile details')} })();return}
  
  if(e.target.id==='create-live'){const title=$('#live-title').value.trim();if(!title){toast('Add a room title');return}liveRooms.unshift({title,access:$('#live-access').value});closeModal();renderLive();toast('Live room preview created');return}
- if(e.target.id==='report-post'){closeModal();toast('Report noted in preview');return}
+ if(e.target.id==='report-post'){openPostReportForm(e.target.dataset.id);return}
+  if(e.target.id==='submit-post-report'){submitPostReport(e.target.dataset.id,e.target);return}
  if(e.target.id==='save-cover'){const file=$('#cover-file').files[0];if(!file)return toast('Choose a photo first');const button=e.target;button.disabled=true;button.textContent='Saving…';(async()=>{try{const url=authUser?await uploadProfileMedia('cover',file):null;await storePhoto('cover',file);if(coverUrl&&coverUrl.startsWith('blob:'))URL.revokeObjectURL(coverUrl);coverUrl=url||URL.createObjectURL(file);applyCoverPhoto(coverUrl);closeModal();toast(url?'Cover image saved to your account':'Cover photo saved on this device')}catch(error){console.error('1WORLD cover upload:',error);button.disabled=false;button.textContent='Apply cover preview';toast(error.message||'Could not save cover image')}})();return}
  if(e.target.id==='save-avatar'){const file=$('#avatar-file').files[0];if(!file)return toast('Choose a photo first');const button=e.target;button.disabled=true;button.textContent='Saving…';(async()=>{try{const url=authUser?await uploadProfileMedia('avatar',file):null;await storePhoto('avatar',file);if(avatarUrl&&avatarUrl.startsWith('blob:'))URL.revokeObjectURL(avatarUrl);avatarUrl=url||URL.createObjectURL(file);closeModal();renderStories();renderProfile();toast(url?'Profile photo saved to your account':'Profile photo saved on this device')}catch(error){console.error('1WORLD avatar upload:',error);button.disabled=false;button.textContent='Save profile photo';toast(error.message||'Could not save profile photo')}})();return}
  if(e.target.id==='add-story'){closeModal();document.querySelector('[data-story="0"]')?.click();return}
