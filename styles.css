@@ -3999,3 +3999,16 @@ body.modal-open.comments-open{overflow:hidden!important;overscroll-behavior:none
 
 .ig-comment-delete{flex:0 0 auto;align-self:center;border:0;background:transparent;color:#8b918b;font:600 10px 'DM Sans',sans-serif;padding:6px 4px;cursor:pointer}.ig-comment-delete:disabled{opacity:.45}
 html[data-theme="dark"] #modal .ig-comment-delete{color:#aab4b1}
+/* Chat readability: keep message text dark on the light message bubbles in every theme. */
+#modal .message-bubble{
+  color:#20251b!important;
+  -webkit-text-fill-color:#20251b!important;
+  opacity:1!important;
+  font-size:12px;
+  line-height:1.5;
+}
+html[data-theme="dark"] #modal .message-bubble,
+html[data-theme="dark"] #modal .message-bubble.mine{
+  color:#20251b!important;
+  -webkit-text-fill-color:#20251b!important;
+}
