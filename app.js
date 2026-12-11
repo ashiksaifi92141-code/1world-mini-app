@@ -694,11 +694,11 @@ document.addEventListener('touchend',e=>{
  const distance=e.changedTouches[0].clientY-homePullStartY;
  if(distance>=88)refreshHomeFeed();
 },{passive:true});
-function renderFeed(){const all=[...myPosts,...posts];const list=feedMode==='following'?all.filter(p=>p.user==='@'+myHandle||following.has(p.user)):all;$('#feed').innerHTML=list.length?list.map(p=>'<article class="post-card" data-post="'+p.id+'"><div class="post-head">'+avatar(p.initial,p.photo)+'<div class="post-author"><strong><button type="button" class="post-author-link" data-post-author="'+esc(p.user||'')+'">'+esc(p.name)+' <span class="verified">✓</span></button></strong><small>'+esc(p.place||'1WORLD')+' · '+esc(postTime(p.createdAt,p.time))+'</small></div><button class="more-button" data-post-menu="'+p.id+'" aria-label="Post options">···</button></div><p class="post-copy">'+esc(p.text)+'</p>'+(p.image?(String(p.mediaType||'').startsWith('video')?'<video class="post-media post-video" src="'+esc(p.image)+'" controls playsinline webkit-playsinline preload="metadata" aria-label="Video post by '+esc(p.name)+'"></video>':'<img class="post-media" src="'+esc(p.image)+'" alt="Post by '+esc(p.name)+'" loading="lazy">'):'<div class="post-art"><span>'+esc(p.art||'A MOMENT TO REMEMBER')+'</span></div>')+'<div class="post-actions"><button class="post-action '+(p.liked?'liked':'')+'" data-like="'+p.id+'" aria-label="Like">'+icon('heart')+'<span>'+(p.likes+(p.liked?1:0))+'</span></button><button class="post-action" data-comment="'+p.id+'" aria-label="Comment">'+icon('comment')+'<span>'+p.comments.length+'</span></button><button class="post-action post-share" data-share="'+p.id+'" aria-label="Share">'+icon('send')+'</button></div></article>').join(''):'<div class="empty-state">Your Following feed is ready. Follow creators in Discover to see their posts here.</div>'}
+function renderFeed(){const all=[...myPosts,...posts].filter(p=>!String(p.mediaType||'').startsWith('video'));const list=feedMode==='following'?all.filter(p=>p.user==='@'+myHandle||following.has(p.user)):all;$('#feed').innerHTML=list.length?list.map(p=>'<article class="post-card" data-post="'+p.id+'"><div class="post-head">'+avatar(p.initial,p.photo)+'<div class="post-author"><strong><button type="button" class="post-author-link" data-post-author="'+esc(p.user||'')+'">'+esc(p.name)+' <span class="verified">✓</span></button></strong><small>'+esc(p.place||'1WORLD')+' · '+esc(postTime(p.createdAt,p.time))+'</small></div><button class="more-button" data-post-menu="'+p.id+'" aria-label="Post options">···</button></div><p class="post-copy">'+esc(p.text)+'</p>'+(p.image?'<img class="post-media" src="'+esc(p.image)+'" alt="Post by '+esc(p.name)+'" loading="lazy">':'<div class="post-art"><span>'+esc(p.art||'A MOMENT TO REMEMBER')+'</span></div>')+'<div class="post-actions"><button class="post-action '+(p.liked?'liked':'')+'" data-like="'+p.id+'" aria-label="Like">'+icon('heart')+'<span>'+(p.likes+(p.liked?1:0))+'</span></button><button class="post-action" data-comment="'+p.id+'" aria-label="Comment">'+icon('comment')+'<span>'+p.comments.length+'</span></button><button class="post-action post-share" data-share="'+p.id+'" aria-label="Share">'+icon('send')+'</button></div></article>').join(''):'<div class="empty-state">Your Following feed is ready. Follow creators in Discover to see their posts here.</div>'}
 
 function findUserContent(kind,id){
  if(kind==='post')return myPosts.find(p=>String(p.id)===String(id))||null;
- return userReels.find(r=>String(r.id)===String(id))||null;
+ return userReels.find(r=>String(r.id)===String(id))||[...myPosts,...posts].find(p=>String(p.id)===String(id)&&String(p.mediaType||'').startsWith('video')&&p.user==='@'+myHandle?{...p,video:true,cloud:true}:null)||null;
 }
 function openContentOptions(kind,id){
  const item=findUserContent(kind,id);
@@ -761,6 +761,12 @@ async function deleteUserContent(kind,id){
    await deleteStoredMedia(item.mediaKey);
    if(item.image)URL.revokeObjectURL(item.image);
    saveMyPosts();
+  }else if(item.cloud&&authUser){
+   const sb=authClient();if(!sb)throw new Error('Account service unavailable.');
+   const {error}=await sb.from('posts').delete().eq('id',id).eq('author_id',authUser.id);if(error)throw error;
+   const marker='/storage/v1/object/public/post-media/',url=String(item.image||''),at=url.indexOf(marker);
+   if(at>=0){const path=decodeURIComponent(url.slice(at+marker.length).split('?')[0]);const {error:mediaError}=await sb.storage.from('post-media').remove([path]);if(mediaError)console.warn('1WORLD reel media cleanup:',mediaError)}
+   delete reelSocial[String(id)];saveReelSocial();await loadCloudPosts();
   }else{
    userReels=userReels.filter(r=>String(r.id)!==String(id));
    await deleteStoredMedia(item.mediaKey);await deleteStoredMedia(item.posterKey);
@@ -774,7 +780,7 @@ function renderTopics(){$('#topics').innerHTML=[['01','#SlowLiving','12.8k posts
 async function loadCloudPeople(){const sb=authClient(),user=authUser;if(!sb||!user){discoverProfiles=[];following.clear();renderPeople();return}const [{data:profiles,error:profileError},{data:edges,error:followError}]=await Promise.all([sb.from('profiles').select('id,username,display_name,bio,avatar_url').neq('id',user.id).order('created_at',{ascending:false}).limit(60),sb.from('follows').select('following_id').eq('follower_id',user.id)]);if(profileError)throw profileError;if(followError)throw followError;discoverProfiles=Array.isArray(profiles)?profiles:[];following=new Set((Array.isArray(edges)?edges:[]).map(edge=>String(edge.following_id)));renderPeople()}
 function renderPeople(){const q=($('#discover-search').value||'').toLowerCase();const list=discoverProfiles.filter(p=>(p.display_name+' '+p.username+' '+(p.bio||'')).toLowerCase().includes(q));$('#people').innerHTML=list.map(p=>'<div class="creator-row">'+(p.avatar_url?'<img class="avatar" src="'+esc(p.avatar_url)+'" alt="">':avatar((p.display_name||p.username||'1').charAt(0).toUpperCase()))+'<div class="creator-info"><b>'+esc(p.display_name||p.username)+'</b><small>@'+esc(p.username)+(p.bio?' · '+esc(p.bio):'')+'</small></div><button class="follow-button '+(following.has(String(p.id))?'following':'')+'" data-follow="'+esc(p.id)+'">'+(following.has(String(p.id))?'Following':'Follow')+'</button></div>').join('')||'<div class="empty-state">'+(authUser?'No other 1WORLD members found yet.':'Sign in to discover 1WORLD members.')+'</div>'}
 function renderDiscoverPosts(){$('#discover-posts').innerHTML=[...myPosts,...posts].filter(p=>p.image).map(p=>'<button class="discover-tile" data-open-post="'+p.id+'"><img src="'+esc(p.image)+'" loading="lazy" alt="Explore post"></button>').join('')}
-function reelItems(){const demo=[['photo-1519608487953-e999c86e7455','Night skies, new dreams','@maya.k'],['photo-1500530855697-b586d89ba3ee','A little escape','@arjunm'],['photo-1470252649378-9c29740c9fa8','Chasing the light','@noor.a'],['photo-1492684223066-81342ee5ff30','Moments together','@leom']].map((r,i)=>({id:'demo-'+i,image:photo(r[0]),text:r[1],user:r[2],video:false}));return [...userReels.map(r=>({...r,user:r.user||'@'+myHandle,authorName:r.authorName||myName})),...demo].map(r=>({...r,...reelState(r.id)}))}
+function reelItems(){const cloud=[...myPosts,...posts].filter(p=>String(p.mediaType||'').startsWith('video')&&p.image).map(p=>({...p,video:true,cloud:/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(p.id))}));const merged=[...cloud,...userReels.filter(r=>!cloud.some(p=>String(p.id)===String(r.id))).map(r=>({...r,user:r.user||'@'+myHandle,authorName:r.authorName||myName}))];return merged.map(r=>({...r,...reelState(r.id)}))}
 function reelAuthor(r){if(r.user==='@'+myHandle)return {name:r.authorName||myName,user:'@'+myHandle,initial:(r.authorName||myName||'A').charAt(0).toUpperCase(),photo:avatarUrl,bio:myBio,own:true};const c=creators.find(x=>x.user===r.user);return c?{...c,photo:photo(c.photo),own:false}:{name:r.user||'1WORLD creator',user:r.user||'@creator',initial:'1',photo:'',bio:'Creator on 1WORLD',own:false}}
 function openReelCreatorProfile(user){if(user==='@'+myHandle){closeModal();go('profile');return}const c=creators.find(x=>x.user===user);if(!c){toast('Creator profile is not available yet');return}exitReelFullscreen();const creatorPosts=posts.filter(p=>p.user===user);const grid=creatorPosts.length?'<div class="creator-profile-grid">'+creatorPosts.map(p=>'<button class="profile-tile" data-creator-post="'+esc(p.id)+'"><img src="'+esc(p.image||'')+'" alt=""><span>'+esc(p.text||'')+'</span></button>').join('')+'</div>':'<div class="empty-state">This creator has not shared posts yet.</div>';openModal('<div class="reel-creator-profile"><div class="reel-creator-cover"></div><div class="reel-creator-main">'+avatar(c.initial,photo(c.photo))+'<h2>'+esc(c.name)+'</h2><p>'+esc(c.user)+'</p><div class="reel-creator-bio">'+esc(c.bio)+'</div><button class="modal-primary" data-follow="'+esc(c.user)+'">'+(following.has(c.user)?'Following':'Follow')+'</button><div class="creator-profile-post-heading">Posts <span>'+creatorPosts.length+'</span></div>'+grid+'</div></div>')}
 function renderReels(){
@@ -895,7 +901,7 @@ function renderProfile(){const own=myPosts;$('.profile-avatar').innerHTML=avatar
 function renderAll(){renderStories();renderFeed();renderTopics();renderPeople();renderDiscoverPosts();renderReels();renderInbox();renderLive();renderProfile()}
 function composer(reel=false){
  if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null}mediaType='';
- openModal('<div class="composer-head"><div><span class="composer-kicker">SHARE A MOMENT</span><h2 id="modal-title">'+(reel?'Create a reel':'Create a post')+'</h2><p>'+(reel?'A short video for your world.':'Share a photo, video or thought with your world.')+'</p></div><button class="composer-dismiss" data-action="close-modal" aria-label="Close">×</button></div><div class="composer-switch" role="tablist" aria-label="Choose post type"><button type="button" class="'+(reel?'':'active')+'" data-composer-kind="post" role="tab" aria-selected="'+(!reel)+'"><span class="composer-switch-icon">▧</span>Post</button><button type="button" class="'+(reel?'active':'')+'" data-composer-kind="reel" role="tab" aria-selected="'+reel+'"><span class="composer-switch-icon">▣</span>Reel</button></div><label class="composer-field-label" for="post-caption">Write a caption</label><div class="composer-caption-wrap"><textarea id="post-caption" maxlength="500" placeholder="What’s on your mind?"></textarea><span class="composer-counter" id="composer-counter">0/500</span></div><label class="composer-field-label" for="post-file">'+(reel?'Add video':'Add photo or video')+'</label><input id="post-file" type="file" accept="'+(reel?'video/*':'image/*,video/*')+'"><div id="media-preview-wrap"></div><button class="modal-primary composer-publish" id="publish-post" data-kind="'+(reel?'reel':'post')+'">'+(reel?'Publish reel':'Share with your world')+' <span aria-hidden="true">→</span></button>');
+ openModal('<div class="composer-head"><div><span class="composer-kicker">SHARE A MOMENT</span><h2 id="modal-title">'+(reel?'Create a reel':'Create a post')+'</h2><p>'+(reel?'A short video for your world.':'Share a photo, video or thought with your world.')+'</p></div><button class="composer-dismiss" data-action="close-modal" aria-label="Close">×</button></div><label class="composer-field-label" for="post-caption">Write a caption</label><div class="composer-caption-wrap"><textarea id="post-caption" maxlength="500" placeholder="What’s on your mind?"></textarea><span class="composer-counter" id="composer-counter">0/500</span></div><label class="composer-field-label" for="post-file">'+(reel?'Add video':'Add photo')+'</label><input id="post-file" type="file" accept="'+(reel?'video/*':'image/*')+'"><div id="media-preview-wrap"></div><button class="modal-primary composer-publish" id="publish-post" data-kind="'+(reel?'reel':'post')+'">'+(reel?'Publish reel':'Share with your world')+' <span aria-hidden="true">→</span></button>');
  $('#modal').classList.add('composer-mode');syncModalViewport();
  const caption=$('#post-caption'),counter=$('#composer-counter');
  /* Keep the native iOS textarea caret stable; do not call scrollIntoView on focus. */
@@ -903,7 +909,7 @@ function composer(reel=false){
  $('#post-file').addEventListener('change',e=>{
   const file=e.target.files[0];if(!file)return;
   const isVideo=file.type.startsWith('video/'),isImage=file.type.startsWith('image/');
-  if((reel&&!isVideo)||(!reel&&!isVideo&&!isImage)){toast(reel?'Choose a video for your reel':'Choose an image or video');e.target.value='';return}
+  if(reel?!isVideo:!isImage){toast(reel?'Reels support videos only.':'Home posts support photos only. Add videos from Reels.');e.target.value='';return}
   if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl=URL.createObjectURL(file);mediaType=file.type;
   $('#media-preview-wrap').innerHTML='<div class="composer-preview">'+(isVideo?'<video class="media-preview" controls playsinline src="'+mediaUrl+'"></video>':'<img class="media-preview" src="'+mediaUrl+'" alt="Selected media preview">')+'<span class="composer-file-ready">Ready to share</span></div>';
  });
@@ -984,27 +990,56 @@ document.addEventListener('click',async e=>{
  t=e.target.closest('[data-reel-author]');if(t){openReelCreatorProfile(t.dataset.reelAuthor);return}
  t=e.target.closest('[data-post-author]');if(t){openReelCreatorProfile(t.dataset.postAuthor);return}
  t=e.target.closest('[data-reel]');if(t){openReelViewer(t.dataset.reel);return}
- if(e.target.id==='publish-post'){const caption=$('#post-caption').value.trim(),file=$('#post-file').files[0],isReel=e.target.dataset.kind==='reel';if(isReel){if(!file||!file.type.startsWith('video/')){toast('Choose a video to publish your reel');return}const button=e.target;button.disabled=true;button.textContent='Uploading…';(async()=>{const id=Date.now(),mediaKey='reel:'+id;try{await storePhoto(mediaKey,file);const posterBlob=await makeVideoPoster(file),posterKey=posterBlob?'reel-poster:'+id:'';if(posterBlob)await storePhoto(posterKey,posterBlob);const image=URL.createObjectURL(file),poster=posterBlob?URL.createObjectURL(posterBlob):'';userReels.unshift({id,text:caption||'A new reel',image,poster,posterKey,video:true,mediaKey,user:'@'+myHandle,authorName:myName,createdAt:new Date().toISOString()});try{saveUserReels()}catch(error){userReels.shift();URL.revokeObjectURL(image);throw new Error('Reel details could not be saved on this device')}if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null}closeModal();renderReels();go('reels');toast('Reel published on this device')}catch(error){console.error('1WORLD reel upload:',error);button.disabled=false;button.textContent='Publish reel';toast(error.message||'Reel upload failed. Please try again')}})();return}if(!caption&&!file){toast('Add a caption or media first');return}const button=e.target;button.disabled=true;button.textContent='Publishing…';(async()=>{let uploaded=null,image=null,storedLocally=false;const localId=Date.now(),mediaKey=file&&!authUser?'post:'+localId:'';try{
-  if(authUser){
-   const sb=authClient();if(!sb)throw new Error('Account service is unavailable. Refresh and try again.');
-   if(file){uploaded=await uploadPostMedia(file);image=uploaded.url}
-   const row={author_id:authUser.id,body:caption,media_url:uploaded?.url||null,media_type:file?(file.type.startsWith('video/')?'video':'image'):'none',visibility:'public'};
-   const {data:created,error}=await sb.from('posts').insert(row).select('id,created_at').single();
-   if(error)throw error;
-   const obj={id:created.id,name:myName,user:'@'+myHandle,initial:myName[0]||'A',place:'Your profile',time:'Just now',createdAt:created.created_at||new Date().toISOString(),text:caption,image,mediaType:file?file.type:'',mediaKey:'',art:file?file.name:'A NEW MOMENT',likes:0,comments:[],liked:false,saved:false};
-   myPosts.unshift(obj);
-  }else{
-   if(file){await storePhoto(mediaKey,file);storedLocally=true;image=URL.createObjectURL(file)}
-   const obj={id:localId,name:myName,user:'@'+myHandle,initial:myName[0]||'A',place:'Your profile',time:'Just now',createdAt:new Date().toISOString(),text:caption,image,mediaType:file?file.type:'',mediaKey,art:file?file.name:'A NEW MOMENT',likes:0,comments:[],liked:false,saved:false};
-   myPosts.unshift(obj);
+ if(e.target.id==='publish-post'){
+  const caption=$('#post-caption').value.trim(),file=$('#post-file').files[0],isReel=e.target.dataset.kind==='reel';
+  if(isReel){
+   if(!file||!file.type.startsWith('video/')){toast('Reels support videos only. Choose a video file.');return}
+   if(!authUser){toast('Sign in to publish a Reel that everyone can watch.');return}
+   const button=e.target;button.disabled=true;button.textContent='Uploading…';
+   (async()=>{
+    let uploaded=null;
+    try{
+     const sb=authClient();if(!sb)throw new Error('Account service is unavailable. Refresh and try again.');
+     uploaded=await uploadPostMedia(file);
+     const row={author_id:authUser.id,body:caption,media_url:uploaded.url,media_type:'video',visibility:'public'};
+     const {error}=await sb.from('posts').insert(row);if(error)throw error;
+     if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null}
+     await loadCloudPosts();
+     closeModal();renderReels();go('reels');toast('Reel published to 1WORLD');
+    }catch(error){
+     if(uploaded){try{await uploaded.bucket.remove([uploaded.path])}catch(cleanupError){console.warn('Reel media cleanup:',cleanupError)}}
+     console.error('1WORLD cloud reel publish:',error);button.disabled=false;button.textContent='Publish reel';toast(error.message||'Reel could not be published. Please try again');
+    }
+   })();return;
   }
-  try{saveMyPosts()}catch(error){myPosts.shift();if(image&&image.startsWith('blob:'))URL.revokeObjectURL(image);throw new Error('Post details could not be saved')}
-  if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null}
-  closeModal();renderAll();go('profile');toast(authUser?'Post published to 1WORLD':'Post saved on this device');
- }catch(error){
-  if(uploaded){try{await uploaded.bucket.remove([uploaded.path])}catch(cleanupError){console.warn('Post media cleanup:',cleanupError)}}
-  console.error('1WORLD post publish:',error);button.disabled=false;button.textContent='Share with your world';toast(error.message||'Post could not be published. Please try again')
- }})();return}
+  if(file&&!file.type.startsWith('image/')){toast('Home posts support photos only. Upload videos from the Reels section.');return}
+  if(!caption&&!file){toast('Add a caption or photo first');return}
+  const button=e.target;button.disabled=true;button.textContent='Publishing…';
+  (async()=>{
+   let uploaded=null,image=null,storedLocally=false;const localId=Date.now(),mediaKey=file&&!authUser?'post:'+localId:'';
+   try{
+    if(authUser){
+     const sb=authClient();if(!sb)throw new Error('Account service is unavailable. Refresh and try again.');
+     if(file){uploaded=await uploadPostMedia(file);image=uploaded.url}
+     const row={author_id:authUser.id,body:caption,media_url:uploaded?.url||null,media_type:file?'image':'none',visibility:'public'};
+     const {data:created,error}=await sb.from('posts').insert(row).select('id,created_at').single();if(error)throw error;
+     const obj={id:created.id,name:myName,user:'@'+myHandle,initial:myName[0]||'A',place:'Your profile',time:'Just now',createdAt:created.created_at||new Date().toISOString(),text:caption,image,mediaType:file?file.type:'',mediaKey:'',art:file?file.name:'A NEW MOMENT',likes:0,comments:[],liked:false,saved:false};
+     myPosts.unshift(obj);
+    }else{
+     if(file){await storePhoto(mediaKey,file);storedLocally=true;image=URL.createObjectURL(file)}
+     const obj={id:localId,name:myName,user:'@'+myHandle,initial:myName[0]||'A',place:'Your profile',time:'Just now',createdAt:new Date().toISOString(),text:caption,image,mediaType:file?file.type:'',mediaKey,art:file?file.name:'A NEW MOMENT',likes:0,comments:[],liked:false,saved:false};
+     myPosts.unshift(obj);
+    }
+    try{saveMyPosts()}catch(error){myPosts.shift();if(image&&image.startsWith('blob:'))URL.revokeObjectURL(image);throw new Error('Post details could not be saved')}
+    if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null}
+    closeModal();renderAll();go('profile');toast(authUser?'Post published to 1WORLD':'Post saved on this device');
+   }catch(error){
+    if(uploaded){try{await uploaded.bucket.remove([uploaded.path])}catch(cleanupError){console.warn('Post media cleanup:',cleanupError)}}
+    if(storedLocally)await deleteStoredMedia(mediaKey);
+    console.error('1WORLD post publish:',error);button.disabled=false;button.textContent='Share with your world';toast(error.message||'Post could not be published. Please try again');
+   }
+  })();return
+ }
  if(e.target.closest('#clear-website')){const field=$('#edit-website');if(field){field.value='';field.focus({preventScroll:true});field.setSelectionRange(0,0)}return}
  if(e.target.id==='save-profile'){const n=$('#edit-name').value.trim(),h=$('#edit-handle').value.trim().replace(/^@/,'').replace(/[^a-zA-Z0-9._]/g,''),b=$('#edit-bio').value.trim(),website=normalizeWebsite($('#edit-website').value);if(!n||!h){toast('Name and username are required');return}if(h.length<3||h.length>30){toast('Username must be 3–30 characters');return}if(website===null){toast('Enter a valid website link');$('#edit-website').focus();return}const button=e.target,previous={name:myName,handle:myHandle,bio:myBio,website:myWebsite};button.disabled=true;button.textContent='Saving…';(async()=>{try{if(authUser){const sb=authClient();const {error}=await sb.from('profiles').update({display_name:n,username:h,bio:b,website_url:website||null}).eq('id',authUser.id);if(error)throw error}myName=n;myHandle=h;myBio=b;myWebsite=website;saveProfileDetails();closeModal();renderProfile();toast(authUser?'Profile synced to 1WORLD':'Profile saved on this device')}catch(error){console.error('Profile save:',error);button.disabled=false;button.textContent='Save changes';toast(error.message||'Could not save profile details')} })();return}
  
