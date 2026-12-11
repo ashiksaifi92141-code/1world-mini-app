@@ -669,7 +669,7 @@ async function refreshHomeFeed(){
  const button=$('[data-action="refresh-feed"]');
  button?.classList.add('is-refreshing');
  try{
-  await restoreMyPosts();
+  if(authUser)await loadCloudPosts();else await restoreMyPosts();
   restoreSocialState();
   renderFeed();
   renderStories();
