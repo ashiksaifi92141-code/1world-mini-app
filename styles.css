@@ -4107,3 +4107,6 @@ html[data-theme="dark"] #modal .chat-composer textarea::placeholder{
 #modal.live-stream-mode .one-live-layout{touch-action:pan-y!important}
 #modal.live-stream-mode .one-live-chat-messages{overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}
 body.modal-open{overflow:hidden!important;overscroll-behavior:none!important}
+
+/* 1WORLD live viewer-count UI */
+.one-live-card-viewers{position:absolute;right:10px;bottom:10px;padding:4px 7px;border-radius:999px;background:#071018c9;color:#fff;font-size:10px;font-weight:700;letter-spacing:.02em;backdrop-filter:blur(8px)}.one-live-viewer-pill{display:inline-flex;align-items:center;margin-top:8px;padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.02em}
