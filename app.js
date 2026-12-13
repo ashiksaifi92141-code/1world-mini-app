@@ -524,9 +524,17 @@ document.addEventListener('click',e=>{
 },true);
 const tabHistory=[];
 function scrollHomeToTop(){
- window.scrollTo({top:0,left:0,behavior:'smooth'});
- const shell=$('.app-shell');
- if(shell&&shell.scrollTop>0)shell.scrollTo({top:0,left:0,behavior:'smooth'});
+ const jump=()=>{
+  const shell=$('.app-shell'),main=$('.main-content'),home=$('#page-home');
+  try{window.scrollTo({top:0,left:0,behavior:'instant'})}catch(_){window.scrollTo(0,0)}
+  document.documentElement.scrollTop=0;
+  document.body.scrollTop=0;
+  if(shell)shell.scrollTop=0;
+  if(main)main.scrollTop=0;
+  if(home)home.scrollTop=0;
+ };
+ jump();
+ requestAnimationFrame(()=>{jump();requestAnimationFrame(jump)});
 }
 function go(tab,fromBack=false){
  const p=$('#page-'+tab);if(!p)return;
@@ -723,6 +731,7 @@ function icon(name){const paths={heart:'<path d="M20.8 8.7c0 5.2-8.8 10-8.8 10s-
 let homeFeedRefreshing=false,homePullStartY=0,homePullTracking=false;
 async function refreshHomeFeed(){
  if(homeFeedRefreshing||activeTab!=='home')return;
+ scrollHomeToTop();
  homeFeedRefreshing=true;
  const button=$('[data-action="refresh-feed"]');
  const indicator=$('#home-refresh-indicator');
@@ -733,6 +742,7 @@ async function refreshHomeFeed(){
   restoreSocialState();
   renderFeed();
   renderStories();
+  scrollHomeToTop();
   haptic('light');
  }catch(error){console.warn('1WORLD feed refresh:',error)}
  finally{
