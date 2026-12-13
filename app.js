@@ -490,13 +490,14 @@ document.addEventListener('click',e=>{
 const tabHistory=[];
 function go(tab,fromBack=false){
  const p=$('#page-'+tab);if(!p)return;
- if(tab!==activeTab&&!fromBack&&activeTab)tabHistory.push(activeTab);
+ const changed=tab!==activeTab;
+ if(!changed){qsa('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));return}
+ if(!fromBack&&activeTab)tabHistory.push(activeTab);
  activeTab=tab;
- if(tab==='reels'&&authUser){loadCloudPosts().then(()=>renderReels()).catch(error=>{console.error('1WORLD reels refresh:',error);toast('Could not refresh Reels: '+(error?.message||'Please try again').slice(0,100))})}
- qsa('.page').forEach(x=>{if(x!==p)x.classList.remove('active')});
- p.classList.remove('active');void p.offsetWidth;p.classList.add('active');
+ if(tab==='reels'&&authUser){loadCloudPosts().then(()=>{if(activeTab==='reels')renderReels()}).catch(error=>{console.error('1WORLD reels refresh:',error);toast('Could not refresh Reels: '+(error?.message||'Please try again').slice(0,100))})}
+ qsa('.page').forEach(x=>x.classList.toggle('active',x===p));
  qsa('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
- window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ window.scrollTo({top:0,behavior:'auto'});
  haptic('medium');
 }
 function navigateBack(){
