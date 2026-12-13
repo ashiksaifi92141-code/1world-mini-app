@@ -6,7 +6,7 @@
 <title>1WORLD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js?v=1"></script><link rel="stylesheet" href="styles.css?v=149"><link rel="stylesheet" href="premium-ui.css?v=1"><link rel="stylesheet" href="interaction-polish.css?v=1">
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js?v=1"></script><link rel="stylesheet" href="styles.css?v=150"><link rel="stylesheet" href="premium-ui.css?v=1"><link rel="stylesheet" href="interaction-polish.css?v=1">
 </head>
 <body>
 <div class="app-shell" id="app">
@@ -17,10 +17,11 @@
   <button class="icon-button notification-button" data-action="notifications" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i></i></button>
   <button class="mini-avatar" data-tab="profile" aria-label="Open profile">A</button>
  </div>
+<div class="home-refresh-indicator" id="home-refresh-indicator" aria-hidden="true"><span></span></div>
 </header>
 <main class="main-content">
 <section class="page active" id="page-home">
- <div class="home-refresh-indicator" id="home-refresh-indicator" aria-hidden="true"><span></span></div>
+ 
  <div class="welcome-row"><div><p class="eyebrow">YOUR WORLD, YOUR WAY</p><h1 id="home-hero-title" aria-live="polite">Good morning<span class="lime-dot">.</span></h1><p class="muted">Here’s what’s happening around you.</p></div><button class="round-create" data-action="compose" aria-label="Create post">+</button></div>
  <div class="stories-section"><div class="section-heading"><h2>Stories</h2><button class="subtle-link" data-action="all-stories">See all</button></div><div class="stories-rail" id="stories"></div></div>
  
@@ -72,6 +73,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal-backdrop" id="modal" aria-hidden="true"><div class="modal-panel" id="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" data-action="close-modal" aria-label="Close">×</button><div id="modal-content"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
-<script src="app.js?v=135"></script>
+<script src="app.js?v=136"></script>
 <script src="live-experience.js?v=6"></script>
 </body></html>
