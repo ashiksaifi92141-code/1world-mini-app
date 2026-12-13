@@ -1,5 +1,18 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s),qsa=s=>[...document.querySelectorAll(s)];
+const uiIcon=(name)=>{const paths={
+ edit:'<path d="m14.5 5.5 4 4M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/>',
+ photo:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 3-4 5 6"/>',
+ cover:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m4 16 5-5 3 3 3-4 5 6"/>',
+ account:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+ theme:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z"/>',
+ language:'<path d="M4 6h10M9 4v2c0 5-2 8-5 10M6 10c1 2 3 4 6 5M15 20l3.5-9 3.5 9M16.2 17h4.6"/>',
+ privacy:'<path d="M12 3 19 6v5c0 4.5-3 7.8-7 10-4-2.2-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/>',
+ notifications:'<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/>',
+ report:'<path d="M5 21V4m0 1h13l-2.5 4L18 13H5"/>',
+ delete:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>'
+};return '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(paths[name]||paths.info)+'</svg>'};
 /* Hide the fixed dock while the iOS keyboard shrinks the visual viewport. */
 function syncKeyboardNavigation(){const vv=window.visualViewport;const keyboardOpen=!!vv&&(window.innerHeight-vv.height)>120;document.documentElement.classList.toggle('keyboard-visible',keyboardOpen)}
 if(window.visualViewport){window.visualViewport.addEventListener('resize',syncKeyboardNavigation,{passive:true});window.visualViewport.addEventListener('scroll',syncKeyboardNavigation,{passive:true})}window.addEventListener('resize',syncKeyboardNavigation,{passive:true});syncKeyboardNavigation();
@@ -350,16 +363,16 @@ function openSettings(){
  '<div class="settings-v2-heading"><span class="settings-kicker">1WORLD · PERSONAL SPACE</span><h2 id="modal-title">'+t('Settings')+'</h2><p>'+t('Make 1WORLD feel right for you.')+'</p></div>'+
  '<div class="settings-profile-card"><div class="settings-profile-avatar">'+profilePhoto+'</div><div class="settings-profile-copy"><b>'+esc(myName||'Your profile')+'</b><small>@'+esc(myHandle||'your-username')+'</small></div><button type="button" class="settings-profile-edit" data-setting-action="profile">'+t('Edit profile')+' <span>↗</span></button></div>'+
  '<section class="settings-v2-section"><div class="settings-v2-section-head"><span>01</span><h3>'+t('Profile')+'</h3></div><div class="settings-v2-card">'+
- '<button class="settings-row settings-row-v2" data-setting-action="avatar"><span class="settings-row-icon">◎</span><span><b>'+t('Profile photo')+'</b><small>'+t('Update your picture')+'</small></span><i>›</i></button>'+
- '<button class="settings-row settings-row-v2" data-setting-action="cover"><span class="settings-row-icon">▧</span><span><b>'+t('Cover image')+'</b><small>'+t('Personalise your profile cover')+'</small></span><i>›</i></button>'+
- '<button class="settings-row settings-row-v2" data-setting-action="profile"><span class="settings-row-icon">✎</span><span><b>'+t('Edit profile details')+'</b><small>'+t('Name, username, bio and website')+'</small></span><i>›</i></button></div></section>'+
- '<section class="settings-v2-section"><div class="settings-v2-section-head"><span>02</span><h3>'+t('Account')+'</h3></div><div class="settings-v2-card"><button class="settings-row settings-row-v2" data-setting-action="account"><span class="settings-row-icon">◉</span><span><b>'+t('Sign in / Create account')+'</b><small>'+(authUser?esc(authUser.email||'Signed in'):'Sync your 1WORLD account')+'</small></span><i>›</i></button></div></section>'+
- '<section class="settings-v2-section"><div class="settings-v2-section-head"><span>03</span><h3>'+t('Preferences')+'</h3></div><div class="settings-v2-card"><div class="settings-preference settings-preference-v2"><span class="settings-row-icon">◐</span><div><b>'+t('App theme')+'</b><small>'+t('Choose your appearance')+'</small></div><div class="settings-segment"><button type="button" data-theme-choice="light" class="'+(appTheme==='light'?'active':'')+'">☀ '+t('Light')+'</button><button type="button" data-theme-choice="dark" class="'+(appTheme==='dark'?'active':'')+'">☾ '+t('Dark')+'</button></div></div>'+
- '<button type="button" class="settings-language settings-language-open settings-language-v2" data-language-open><span class="settings-row-icon">文</span><span><b>'+t('Language')+'</b><small>'+t('Choose your app language')+'</small></span><strong>'+(languageNames[appLanguage]||'English')+'</strong><i>›</i></button></div></section>'+
+ '<button class="settings-row settings-row-v2" data-setting-action="avatar"><span class="settings-row-icon">'+uiIcon('photo')+</span><span><b>'+t('Profile photo')+'</b><small>'+t('Update your picture')+'</small></span><i>›</i></button>'+
+ '<button class="settings-row settings-row-v2" data-setting-action="cover"><span class="settings-row-icon">'+uiIcon('cover')+</span><span><b>'+t('Cover image')+'</b><small>'+t('Personalise your profile cover')+'</small></span><i>›</i></button>'+
+ '<button class="settings-row settings-row-v2" data-setting-action="profile"><span class="settings-row-icon">'+uiIcon('edit')+</span><span><b>'+t('Edit profile details')+'</b><small>'+t('Name, username, bio and website')+'</small></span><i>›</i></button></div></section>'+
+ '<section class="settings-v2-section"><div class="settings-v2-section-head"><span>02</span><h3>'+t('Account')+'</h3></div><div class="settings-v2-card"><button class="settings-row settings-row-v2" data-setting-action="account"><span class="settings-row-icon">'+uiIcon('account')+</span><span><b>'+t('Sign in / Create account')+'</b><small>'+(authUser?esc(authUser.email||'Signed in'):'Sync your 1WORLD account')+'</small></span><i>›</i></button></div></section>'+
+ '<section class="settings-v2-section"><div class="settings-v2-section-head"><span>03</span><h3>'+t('Preferences')+'</h3></div><div class="settings-v2-card"><div class="settings-preference settings-preference-v2"><span class="settings-row-icon">'+uiIcon('theme')+</span><div><b>'+t('App theme')+'</b><small>'+t('Choose your appearance')+'</small></div><div class="settings-segment"><button type="button" data-theme-choice="light" class="'+(appTheme==='light'?'active':'')+'">☀ '+t('Light')+'</button><button type="button" data-theme-choice="dark" class="'+(appTheme==='dark'?'active':'')+'">☾ '+t('Dark')+'</button></div></div>'+
+ '<button type="button" class="settings-language settings-language-open settings-language-v2" data-language-open><span class="settings-row-icon">'+uiIcon('language')+</span><span><b>'+t('Language')+'</b><small>'+t('Choose your app language')+'</small></span><strong>'+(languageNames[appLanguage]||'English')+'</strong><i>›</i></button></div></section>'+
  '<section class="settings-v2-section"><div class="settings-v2-section-head"><span>04</span><h3>'+t('More settings')+'</h3></div><div class="settings-v2-card">'+
- '<div class="settings-soon settings-soon-v2"><span>♧</span><div><b>'+t('Privacy & safety')+'</b><small>'+t('Available when account services are connected')+'</small></div><em>'+t('Soon')+'</em></div>'+
- '<div class="settings-soon settings-soon-v2"><span>♢</span><div><b>'+t('Notifications')+'</b><small>'+t('Manage alerts and updates')+'</small></div><em>'+t('Soon')+'</em></div>'+
- '<div class="settings-soon settings-soon-v2"><span>ⓘ</span><div><b>'+t('Help & support')+'</b><small>'+t('Get help with 1WORLD')+'</small></div><em>'+t('Soon')+'</em></div></div></section>'+
+ '<div class="settings-soon settings-soon-v2"><span>'+uiIcon('privacy')+</span><div><b>'+t('Privacy & safety')+'</b><small>'+t('Available when account services are connected')+'</small></div><em>'+t('Soon')+'</em></div>'+
+ '<div class="settings-soon settings-soon-v2"><span>'+uiIcon('notifications')+</span><div><b>'+t('Notifications')+'</b><small>'+t('Manage alerts and updates')+'</small></div><em>'+t('Soon')+'</em></div>'+
+ '<div class="settings-soon settings-soon-v2"><span>'+uiIcon('info')+</span><div><b>'+t('Help & support')+'</b><small>'+t('Get help with 1WORLD')+'</small></div><em>'+t('Soon')+'</em></div></div></section>'+
  '<p class="settings-footnote">1WORLD · YOUR WORLD, YOUR WAY</p></div>');
  $('#modal').classList.add('settings-mode');
 }
@@ -716,7 +729,7 @@ function openContentOptions(kind,id){
   return;
  }
  const label=kind==='reel'?'reel':'post';
- openModal('<div class="content-options-sheet"><span class="content-options-grip"></span><p class="content-options-kicker">YOUR '+(kind==='reel'?'REEL':'POST')+'</p><h2 id="modal-title">Manage your '+label+'</h2><button type="button" class="content-option-row" data-content-edit="'+kind+'" data-id="'+esc(id)+'"><span class="content-option-icon">✎</span><span><b>Edit caption</b><small>Change only the text</small></span><span class="content-option-chevron">›</span></button><button type="button" class="content-option-row danger" data-content-delete="'+kind+'" data-id="'+esc(id)+'"><span class="content-option-icon">⌫</span><span><b>Delete '+label+'</b><small>Remove it from your profile</small></span><span class="content-option-chevron">›</span></button><button type="button" class="content-options-cancel" data-action="close-modal">Cancel</button></div>');
+ openModal('<div class="content-options-sheet"><span class="content-options-grip"></span><p class="content-options-kicker">YOUR '+(kind==='reel'?'REEL':'POST')+'</p><h2 id="modal-title">Manage your '+label+'</h2><button type="button" class="content-option-row" data-content-edit="'+kind+'" data-id="'+esc(id)+'"><span class="content-option-icon">'+uiIcon('edit')+</span><span><b>Edit caption</b><small>Change only the text</small></span><span class="content-option-chevron">›</span></button><button type="button" class="content-option-row danger" data-content-delete="'+kind+'" data-id="'+esc(id)+'"><span class="content-option-icon">'+uiIcon('delete')+</span><span><b>Delete '+label+'</b><small>Remove it from your profile</small></span><span class="content-option-chevron">›</span></button><button type="button" class="content-options-cancel" data-action="close-modal">Cancel</button></div>');
 }
 function openReelOptions(id){
  const reel=reelItems().find(item=>String(item.id)===String(id));
@@ -724,7 +737,7 @@ function openReelOptions(id){
  const owner=!!authUser&&String(reel.authorId||'')===String(authUser.id);
  if(owner){openContentOptions('reel',id);return}
  if(!authUser){toast('Sign in to report a reel');return}
- openModal('<div class="content-options-sheet"><span class="content-options-grip"></span><p class="content-options-kicker">1WORLD · COMMUNITY SAFETY</p><h2 id="modal-title">Reel options</h2><button type="button" class="content-option-row danger" id="report-reel" data-id="'+esc(id)+'"><span class="content-option-icon">⚑</span><span><b>Report reel</b><small>Send this reel to our review team</small></span><span class="content-option-chevron">›</span></button><button type="button" class="content-options-cancel" data-action="close-modal">Cancel</button></div>');
+ openModal('<div class="content-options-sheet"><span class="content-options-grip"></span><p class="content-options-kicker">1WORLD · COMMUNITY SAFETY</p><h2 id="modal-title">Reel options</h2><button type="button" class="content-option-row danger" id="report-reel" data-id="'+esc(id)+'"><span class="content-option-icon">'+uiIcon('report')+</span><span><b>Report reel</b><small>Send this reel to our review team</small></span><span class="content-option-chevron">›</span></button><button type="button" class="content-options-cancel" data-action="close-modal">Cancel</button></div>');
 }
 function openReelReportForm(id){
  if(!authUser){toast('Sign in to report a reel');return}
