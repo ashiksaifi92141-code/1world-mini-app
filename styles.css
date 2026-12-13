@@ -4256,17 +4256,13 @@ html[data-theme="dark"] #modal .file-picker-browse{
 .topbar .home-refresh-indicator span{display:block;width:27px;height:27px;border:2.5px solid var(--line);border-top-color:var(--accent);border-right-color:var(--accent);border-radius:50%;animation:home-refresh-spin .7s linear infinite}
 
 
-/* Header stays in its original layout position, then sticks below Telegram's native controls. */
+/* Restore original header flow and sticky behavior; do not add a Telegram-height offset. */
 .app-shell .topbar{
  position:sticky!important;
- top:var(--oneworld-sticky-header-top,108px)!important;
+ top:0!important;
  left:auto!important;
  transform:none!important;
  width:100%!important;
  z-index:15!important;
 }
-.app-shell .main-content{padding-top:26px!important}
-@media(min-width:700px){
- .app-shell .topbar{top:22px!important}
- .app-shell .main-content{padding-top:26px!important}
-}
+.app-shell .main-content{padding:26px 20px 30px!important}
