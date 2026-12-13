@@ -4161,3 +4161,17 @@ html[data-theme="dark"] .settings-v2 .settings-segment{background:#20292b;border
  .settings-v2 .settings-preference-v2{gap:8px}
  .settings-v2 .settings-segment button{padding:8px 7px;font-size:9px}
 }
+
+
+/* 1WORLD Settings — align accent with the navy / electric-blue brand */
+.settings-v2 .settings-kicker,
+.settings-v2 .settings-v2-section-head>span{color:#4b9cff!important}
+.settings-v2 .settings-profile-avatar{background:linear-gradient(145deg,#67b7ff,#2563eb)!important;color:#fff!important}
+.settings-v2 .settings-profile-edit{border-color:rgba(59,130,246,.34)!important;background:rgba(59,130,246,.12)!important;color:#60a5fa!important}
+.settings-v2 .settings-segment button.active,
+html[data-theme="dark"] .settings-v2 .settings-segment button.active{background:#3b82f6!important;color:#fff!important;box-shadow:0 3px 14px rgba(59,130,246,.28)!important}
+.settings-v2 .settings-segment button:focus-visible,
+.settings-v2 .settings-profile-edit:focus-visible,
+.settings-v2 .settings-row-v2:focus-visible,
+.settings-v2 .settings-language-v2:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
+.settings-v2 .settings-profile-card{border-color:rgba(59,130,246,.22)}
