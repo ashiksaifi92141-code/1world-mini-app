@@ -1,0 +1,30 @@
+/* 1WORLD interaction polish — lightweight, consistent motion and icon rendering */
+:root{
+  --motion-fast:160ms;
+  --motion-standard:220ms;
+  --motion-ease:cubic-bezier(.2,.75,.25,1);
+}
+html{scroll-behavior:auto}
+button,[role="button"],a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,[role="button"]:focus-visible,a:focus-visible{
+  outline:2px solid var(--accent,#398bff);outline-offset:3px
+}
+.bottom-nav{contain:layout paint;will-change:transform}
+.nav-item{position:relative;transition:color var(--motion-fast) ease,background-color var(--motion-fast) ease}
+.nav-item::before{
+  content:"";position:absolute;inset:3px 7px;border-radius:13px;
+  background:var(--accent-soft,rgba(54,137,255,.10));opacity:0;
+  transform:scale(.94);transition:opacity var(--motion-fast) ease,transform var(--motion-fast) ease;
+  pointer-events:none
+}
+.nav-item.active::before{opacity:1;transform:scale(1)}
+.nav-item svg{position:relative;width:21px;height:21px;stroke-width:1.8;filter:none;transition:transform var(--motion-fast) var(--motion-ease),stroke-width var(--motion-fast) ease}
+.nav-item.active svg{stroke-width:2.15;transform:translateY(-1px)}
+.nav-item small{position:relative;letter-spacing:.1px;transition:opacity var(--motion-fast) ease}
+.page{backface-visibility:hidden}
+.page.active{animation:oneworld-page-in 190ms var(--motion-ease) both}
+@keyframes oneworld-page-in{from{opacity:.82;transform:translate3d(0,5px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+button svg{backface-visibility:hidden}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
