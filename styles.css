@@ -4368,3 +4368,61 @@ html[data-theme="dark"] #modal .file-picker-browse{
  #modal.live-stream-mode *,#modal.live-stream-mode *:before,#modal.live-stream-mode *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
  .one-live-home .one-live-start,.one-live-home .one-live-card{transition:none!important}
 }
+
+
+/* 1WORLD Live page — full-bleed, edge-to-edge layout */
+#page-live{
+  width:calc(100% + 40px);
+  margin-left:-20px;
+  margin-right:-20px;
+}
+#page-live>.page-intro{
+  padding-left:20px;
+  padding-right:20px;
+}
+#page-live .one-live-home{
+  width:100%;
+  padding-bottom:calc(34px + env(safe-area-inset-bottom));
+}
+#page-live .one-live-hero{
+  width:100%;
+  margin:0;
+  border-radius:0;
+}
+#page-live .one-live-heading{
+  margin-left:20px;
+  margin-right:20px;
+}
+#page-live .one-live-tools{
+  margin-left:20px;
+  margin-right:20px;
+}
+#page-live .one-live-categories{
+  padding-left:1px;
+  padding-right:1px;
+}
+#page-live .one-live-feed-head{
+  margin-left:20px;
+  margin-right:20px;
+}
+#page-live .one-live-grid{
+  width:100%;
+  padding:0;
+  gap:1px;
+}
+#page-live .one-live-card{
+  min-width:0;
+  border-radius:0;
+  border-left:0;
+  border-right:0;
+}
+#page-live .one-live-card-info{
+  padding:12px 14px;
+}
+@media(max-width:380px){
+  #page-live{width:calc(100% + 32px);margin-left:-16px;margin-right:-16px}
+  #page-live>.page-intro{padding-left:16px;padding-right:16px}
+  #page-live .one-live-heading,
+  #page-live .one-live-tools,
+  #page-live .one-live-feed-head{margin-left:16px;margin-right:16px}
+}
