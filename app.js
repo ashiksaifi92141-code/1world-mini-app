@@ -834,9 +834,9 @@ async function deleteUserContent(kind,id){
     const sb=authClient();if(!sb)throw new Error('Account service unavailable.');
     const {error}=await sb.from('posts').delete().eq('id',id).eq('author_id',authUser.id);
     if(error)throw error;
-    const marker='/storage/v1/object/public/post-media/',url=String(item.image||''),at=url.indexOf(marker);
-    if(at>=0){
-     try{const path=decodeURIComponent(url.slice(at+marker.length).split('?')[0]);const {error:mediaError}=await sb.storage.from('post-media').remove([path]);if(mediaError)console.warn('1WORLD media cleanup:',mediaError)}catch(mediaError){console.warn('1WORLD media cleanup:',mediaError)}
+    const url=String(item.image||''),match=url.match(/\/storage\/v1\/object\/(?:public|sign)\/post-media\/(.+?)(?:\?|$)/);
+    if(match){
+     try{const path=decodeURIComponent(match[1]);const {error:mediaError}=await sb.storage.from('post-media').remove([path]);if(mediaError)console.warn('1WORLD media cleanup:',mediaError)}catch(mediaError){console.warn('1WORLD media cleanup:',mediaError)}
     }
     myPosts=myPosts.filter(p=>String(p.id)!==String(id));posts=posts.filter(p=>String(p.id)!==String(id));
     delete reelSocial[String(id)];saveReelSocial();await loadCloudPosts();
