@@ -725,7 +725,9 @@ async function refreshHomeFeed(){
  if(homeFeedRefreshing||activeTab!=='home')return;
  homeFeedRefreshing=true;
  const button=$('[data-action="refresh-feed"]');
+ const indicator=$('#home-refresh-indicator');
  button?.classList.add('is-refreshing');
+ indicator?.classList.add('is-refreshing');
  try{
   if(authUser)await loadCloudPosts();else await restoreMyPosts();
   restoreSocialState();
@@ -734,7 +736,7 @@ async function refreshHomeFeed(){
   haptic('light');
  }catch(error){console.warn('1WORLD feed refresh:',error)}
  finally{
-  window.setTimeout(()=>{homeFeedRefreshing=false;button?.classList.remove('is-refreshing')},520);
+  window.setTimeout(()=>{homeFeedRefreshing=false;button?.classList.remove('is-refreshing');indicator?.classList.remove('is-refreshing')},520);
  }
 }
 document.addEventListener('touchstart',e=>{
