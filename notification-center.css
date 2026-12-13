@@ -3,3 +3,5 @@
 
 /* Account security now lives directly below the Sign out button. */
 .account-security-panel{margin-top:22px;padding-top:19px;border-top:1px solid rgba(167,195,231,.14)}.account-security-heading{display:flex;align-items:center;gap:12px;margin:0 0 12px}.account-security-heading>span:last-child{display:grid;gap:3px}.account-security-heading b{font-size:14px;font-weight:800}.account-security-heading small{font-size:11px;color:var(--muted,#9ba8b9)}.account-security-panel .notification-account-card{padding:12px 14px}.account-security-panel .notification-account-row{padding:8px 0}.account-security-panel .notification-security-foot{margin-top:9px}
+
+.notification-live-card.is-unread{border-color:rgba(105,164,255,.5);background:linear-gradient(145deg,rgba(38,78,132,.4),rgba(17,27,42,.78))}.notification-live-card.is-read{opacity:.78}.notification-join-button{cursor:pointer}.notification-button.has-live-notification i{background:#ff536f;box-shadow:0 0 0 3px rgba(255,83,111,.13),0 0 13px rgba(255,83,111,.8)}
