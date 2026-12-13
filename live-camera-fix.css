@@ -1,4 +1,4 @@
-/* 1WORLD Live camera: true portrait 9:16, full-bleed video on phones. */
+/* 1WORLD Live camera: true 9:16 portrait, viewport-edge-to-edge video. */
 #modal.live-stream-mode .one-live-stage{
   overflow-y:auto!important;
   overflow-x:hidden!important;
@@ -17,16 +17,16 @@
 #modal.live-stream-mode .one-live-video{
   position:relative!important;
   display:block!important;
-  width:calc(100% + 32px)!important;
+  width:100vw!important;
+  max-width:100vw!important;
   height:auto!important;
   min-height:0!important;
   max-height:none!important;
   aspect-ratio:9 / 16!important;
-  margin-left:-16px!important;
-  margin-right:-16px!important;
+  margin-left:calc(50% - 50vw)!important;
+  margin-right:calc(50% - 50vw)!important;
   overflow:hidden!important;
-  border-left:0!important;
-  border-right:0!important;
+  border:0!important;
   border-radius:0!important;
   background:#050b16!important;
   isolation:isolate!important;
@@ -42,11 +42,13 @@
   object-fit:cover!important;
   object-position:center center!important;
   background:transparent!important;
-  z-index:0!important;
+  border:0!important;
+  border-radius:0!important;
+  z-index:1!important;
 }
 #modal.live-stream-mode .one-live-video-top{
   position:absolute!important;
-  z-index:2!important;
+  z-index:3!important;
   top:14px!important;
   left:14px!important;
   right:14px!important;
@@ -65,10 +67,14 @@
 #modal.live-stream-mode .one-live-placeholder{
   position:absolute!important;
   inset:0!important;
-  z-index:1!important;
+  z-index:2!important;
   display:flex!important;
   justify-content:center!important;
-  background:radial-gradient(ellipse at 50% 38%,rgba(44,103,190,.42),rgba(5,11,22,.96) 72%)!important;
+  background:transparent!important;
+  pointer-events:none!important;
+}
+#modal.live-stream-mode .one-live-host-preview{
+  z-index:1!important;
 }
 #modal.live-stream-mode .one-live-chat{
   flex:0 0 auto!important;
@@ -77,11 +83,14 @@
 }
 @media(max-width:700px){
   #modal.live-stream-mode .one-live-video{
-    width:calc(100% + 32px)!important;
+    width:100vw!important;
+    max-width:100vw!important;
     aspect-ratio:9 / 16!important;
     height:auto!important;
     min-height:0!important;
     max-height:none!important;
+    margin-left:calc(50% - 50vw)!important;
+    margin-right:calc(50% - 50vw)!important;
   }
   #modal.live-stream-mode .one-live-chat{
     min-height:250px!important;
