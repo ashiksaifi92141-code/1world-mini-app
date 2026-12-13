@@ -620,6 +620,7 @@ document.addEventListener('pointerdown',e=>{
  }
 },{capture:true,passive:true});
 function openModal(content){
+ $('#modal').classList.remove('public-profile-mode');
  const keepKeyboardClosed=content.includes('edit-profile-layout')||content.includes('composer-head')||content.includes('ig-comments-top')||content.includes('chat-head');
  const isComments=content.includes('ig-comments-top'),modal=$('#modal'),wasOpen=modal.classList.contains('open');
  if(modalCloseTimer){clearTimeout(modalCloseTimer);modalCloseTimer=null;}
@@ -696,7 +697,7 @@ function closeModal(){
  if(window.reelViewerObserver){window.reelViewerObserver.disconnect();window.reelViewerObserver=null}
  activeReelViewerId=null;modal.classList.remove('keyboard-open');modal.style.height='';modal.style.top='';
  modalBackToSettings=false;const wasReel=modal.classList.contains('reels-viewer-mode');
- modal.classList.remove('open','composer-mode','comments-mode','edit-profile-mode','reels-viewer-mode','settings-mode','language-picker-mode','chat-fullscreen');
+ modal.classList.remove('public-profile-mode','open','composer-mode','comments-mode','edit-profile-mode','reels-viewer-mode','settings-mode','language-picker-mode','chat-fullscreen');
  modal.setAttribute('aria-hidden','true');document.body.classList.remove('modal-open','comments-open');
  document.body.style.top='';document.body.style.left='';document.body.style.right='';
  $('#modal-content').innerHTML='';if(wasReel)exitReelFullscreen();
@@ -977,6 +978,7 @@ async function openReelCreatorProfile(user,userId){
  const coverMarkup=coverSrc?'<div class="public-profile-cover"><img src="'+esc(coverSrc)+'" alt="Cover photo"></div>':'';
  const followMarkup='<button type="button" class="follow-button creator-profile-follow '+(isFollowing?'following':'')+'" data-follow="'+esc(c.id||'')+'">'+(isFollowing?'Following':'Follow')+'</button>';
  openModal('<div class="public-profile-screen">'+coverMarkup+'<div class="public-profile-head">'+avatarMarkup+'<div class="public-profile-identity"><div class="public-profile-name"><h2>'+esc(c.display_name||c.username)+'</h2><p>@'+esc(c.username)+'</p></div>'+followMarkup+'</div>'+(c.bio?'<p class="public-profile-bio">'+esc(c.bio)+'</p>':'')+(c.website_url?'<a class="public-profile-website" href="'+esc(c.website_url)+'" target="_blank" rel="noopener">'+esc(c.website_url)+'</a>':'')+'<div class="public-profile-stats"><div><b>'+postCount+'</b><span>Posts</span></div><div><b>0</b><span>Reels</span></div><div><b>'+followersCount+'</b><span>Followers</span></div><div><b>'+followingCount+'</b><span>Following</span></div></div><div class="public-profile-tabs"><span class="active">▦</span><span>▣</span><span>♛</span></div></div><div class="public-profile-content">'+grid+'</div></div>');
+ $('#modal').classList.add('public-profile-mode');
 }
 
 function renderReels(){
