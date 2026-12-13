@@ -523,16 +523,26 @@ document.addEventListener('click',e=>{
  else haptic('selection');
 },true);
 const tabHistory=[];
+function scrollHomeToTop(){
+ window.scrollTo({top:0,left:0,behavior:'smooth'});
+ const shell=$('.app-shell');
+ if(shell&&shell.scrollTop>0)shell.scrollTo({top:0,left:0,behavior:'smooth'});
+}
 function go(tab,fromBack=false){
  const p=$('#page-'+tab);if(!p)return;
  const changed=tab!==activeTab;
- if(!changed){qsa('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));return}
+ if(!changed){
+  qsa('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
+  if(tab==='home'){scrollHomeToTop();refreshHomeFeed()}
+  return;
+ }
  if(!fromBack&&activeTab)tabHistory.push(activeTab);
  activeTab=tab;
  if(tab==='reels'&&authUser){loadCloudPosts().then(()=>{if(activeTab==='reels')renderReels()}).catch(error=>{console.error('1WORLD reels refresh:',error);toast('Could not refresh Reels: '+(error?.message||'Please try again').slice(0,100))})}
  qsa('.page').forEach(x=>x.classList.toggle('active',x===p));
  qsa('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
- window.scrollTo({top:0,behavior:'auto'});
+ scrollHomeToTop();
+ if(tab==='home')refreshHomeFeed();
  haptic('medium');
 }
 function navigateBack(){
@@ -742,7 +752,7 @@ document.addEventListener('touchend',e=>{
  const distance=e.changedTouches[0].clientY-homePullStartY;
  if(distance>=88)refreshHomeFeed();
 },{passive:true});
-function renderFeed(){const all=[...myPosts,...posts].filter(p=>!String(p.mediaType||'').startsWith('video'));const list=feedMode==='following'?all.filter(p=>p.user==='@'+myHandle||following.has(p.user)):all;$('#feed').innerHTML=list.length?list.map(p=>'<article class="post-card" data-post="'+p.id+'"><div class="post-head">'+avatar(p.initial,p.photo)+'<div class="post-author"><strong><button type="button" class="post-author-link" data-post-author="'+esc(p.user||'')+'">'+esc(p.name)+' <span class="verified">✓</span></button></strong><small>'+esc(p.place||'1WORLD')+' · '+esc(postTime(p.createdAt,p.time))+'</small></div><button class="more-button" data-post-menu="'+p.id+'" aria-label="Post options">···</button></div><p class="post-copy">'+esc(p.text)+'</p>'+(p.image?'<img class="post-media" src="'+esc(p.image)+'" alt="Post by '+esc(p.name)+'" loading="lazy">':'<div class="post-art"><span>'+esc(p.art||'A MOMENT TO REMEMBER')+'</span></div>')+'<div class="post-actions"><button class="post-action '+(p.liked?'liked':'')+'" data-like="'+p.id+'" aria-label="Like">'+icon('heart')+'<span>'+(p.likes+(p.liked?1:0))+'</span></button><button class="post-action" data-comment="'+p.id+'" aria-label="Comment">'+icon('comment')+'<span>'+p.comments.length+'</span></button><button class="post-action post-share" data-share="'+p.id+'" aria-label="Share">'+icon('send')+'</button></div></article>').join(''):'<div class="empty-state">Your Following feed is ready. Follow creators in Discover to see their posts here.</div>'}
+function renderFeed(){const all=[...myPosts,...posts].filter(p=>!String(p.mediaType||'').startsWith('video')).sort((a,b)=>(Date.parse(b.createdAt||b.time||'')||0)-(Date.parse(a.createdAt||a.time||'')||0));const list=feedMode==='following'?all.filter(p=>p.user==='@'+myHandle||following.has(p.user)):all;$('#feed').innerHTML=list.length?list.map(p=>'<article class="post-card" data-post="'+p.id+'"><div class="post-head">'+avatar(p.initial,p.photo)+'<div class="post-author"><strong><button type="button" class="post-author-link" data-post-author="'+esc(p.user||'')+'">'+esc(p.name)+' <span class="verified">✓</span></button></strong><small>'+esc(p.place||'1WORLD')+' · '+esc(postTime(p.createdAt,p.time))+'</small></div><button class="more-button" data-post-menu="'+p.id+'" aria-label="Post options">···</button></div><p class="post-copy">'+esc(p.text)+'</p>'+(p.image?'<img class="post-media" src="'+esc(p.image)+'" alt="Post by '+esc(p.name)+'" loading="lazy">':'<div class="post-art"><span>'+esc(p.art||'A MOMENT TO REMEMBER')+'</span></div>')+'<div class="post-actions"><button class="post-action '+(p.liked?'liked':'')+'" data-like="'+p.id+'" aria-label="Like">'+icon('heart')+'<span>'+(p.likes+(p.liked?1:0))+'</span></button><button class="post-action" data-comment="'+p.id+'" aria-label="Comment">'+icon('comment')+'<span>'+p.comments.length+'</span></button><button class="post-action post-share" data-share="'+p.id+'" aria-label="Share">'+icon('send')+'</button></div></article>').join(''):'<div class="empty-state">Your Following feed is ready. Follow creators in Discover to see their posts here.</div>'}
 
 function findUserContent(kind,id){
  if(kind==='post')return myPosts.find(p=>String(p.id)===String(id))||null;
