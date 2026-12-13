@@ -4594,3 +4594,96 @@ html[data-theme="dark"] #modal .file-picker-browse{
 @media(max-width:700px){
   .app-shell .topbar{margin-top:48px!important;}
 }
+
+
+/* 1WORLD Live camera — true edge-to-edge 9:16 portrait stage */
+#modal.live-stream-mode .modal-panel{
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  padding-left:16px!important;
+  padding-right:16px!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+#modal.live-stream-mode #modal-content{
+  height:auto!important;
+  min-height:100%!important;
+  overflow:visible!important;
+}
+#modal.live-stream-mode .one-live-stage{
+  height:auto!important;
+  min-height:100%!important;
+  overflow:visible!important;
+}
+#modal.live-stream-mode .one-live-layout{
+  flex:0 0 auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+}
+#modal.live-stream-mode .one-live-main{
+  flex:0 0 auto!important;
+  min-width:0!important;
+}
+#modal.live-stream-mode .one-live-video{
+  position:relative!important;
+  display:block!important;
+  width:100vw!important;
+  max-width:100vw!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:9 / 16!important;
+  margin-left:calc(50% - 50vw)!important;
+  margin-right:calc(50% - 50vw)!important;
+  border-left:0!important;
+  border-right:0!important;
+  border-radius:0!important;
+  overflow:hidden!important;
+  background:#050b17!important;
+  box-shadow:none!important;
+}
+#modal.live-stream-mode .one-live-video:before{display:none!important;content:none!important}
+#modal.live-stream-mode .one-live-video-track,
+#modal.live-stream-mode video.one-live-video-track{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center center!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+}
+#modal.live-stream-mode .one-live-placeholder{
+  position:absolute!important;
+  inset:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  background:transparent!important;
+  padding:24px!important;
+}
+#modal.live-stream-mode .one-live-placeholder-mark{display:none!important}
+#modal.live-stream-mode .one-live-chat{
+  flex:0 0 auto!important;
+  min-height:280px!important;
+  max-height:none!important;
+}
+#modal.live-stream-mode .one-live-chat-messages{min-height:190px!important}
+@media(max-width:700px){
+  #modal.live-stream-mode .modal-panel{
+    padding-top:calc(env(safe-area-inset-top) + 18px)!important;
+    padding-bottom:calc(env(safe-area-inset-bottom) + 16px)!important;
+  }
+  #modal.live-stream-mode .one-live-video{
+    width:100vw!important;
+    aspect-ratio:9 / 16!important;
+  }
+  #modal.live-stream-mode .one-live-chat{min-height:280px!important}
+}
+@media(max-height:700px){
+  #modal.live-stream-mode .one-live-video{aspect-ratio:9 / 16!important;height:auto!important}
+}
