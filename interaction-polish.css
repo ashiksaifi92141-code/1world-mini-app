@@ -28,3 +28,12 @@ button svg{backface-visibility:hidden}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Consistent outline SVG treatment for settings and action sheets */
+.ui-icon{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;filter:none}
+.settings-row-icon .ui-icon{width:19px;height:19px}
+.settings-soon-v2>span .ui-icon{width:20px;height:20px}
+.content-option-icon .ui-icon{width:20px;height:20px}
+.settings-segment .ui-icon{width:13px;height:13px;vertical-align:-2px;display:inline-block;margin-right:3px}
+.settings-row-icon,.content-option-icon{font-size:0}
+.settings-soon-v2>span{display:grid;place-items:center}
