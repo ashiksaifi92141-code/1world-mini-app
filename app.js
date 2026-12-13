@@ -253,6 +253,22 @@ function openAuthModal(mode='signup'){
   }catch(error){console.error('1WORLD auth:',error);toast(error.message||'Could not complete account request');button.disabled=false;button.textContent=signup?'Create account':'Sign in'}
  });
 }
+const signedMediaUrlCache=new Map();
+async function signedStorageUrl(rawUrl){
+ if(!rawUrl||typeof rawUrl!=='string')return rawUrl||'';
+ const sb=authClient();if(!sb)return rawUrl;
+ let parsed;try{parsed=new URL(rawUrl,location.href)}catch{return rawUrl}
+ const match=parsed.pathname.match(/\/storage\/v1\/object\/public\/(post-media|profile-media)\/(.+)$/);
+ if(!match)return rawUrl;
+ const bucketName=match[1],path=decodeURIComponent(match[2]),cacheKey=bucketName+'/'+path;
+ const cached=signedMediaUrlCache.get(cacheKey);
+ if(cached&&cached.expiresAt>Date.now()+60000)return cached.url;
+ const {data,error}=await sb.storage.from(bucketName).createSignedUrl(path,3600);
+ if(error)throw error;
+ if(!data?.signedUrl)throw new Error('Could not securely open media. Please refresh and try again.');
+ signedMediaUrlCache.set(cacheKey,{url:data.signedUrl,expiresAt:Date.now()+3500000});
+ return data.signedUrl;
+}
 async function ensureAuthProfile(user,preferredName=''){
  const sb=authClient();if(!sb||!user)return null;
  const fields='id,username,display_name,bio,avatar_url,cover_url,website_url';
@@ -273,8 +289,8 @@ async function ensureAuthProfile(user,preferredName=''){
   myName=profile.display_name||user.user_metadata?.display_name||myName;
   myHandle=profile.username||myHandle;myBio=profile.bio||'';
   myWebsite=profile.website_url||'';
-  if(profile.avatar_url)avatarUrl=profile.avatar_url;
-  if(profile.cover_url){coverUrl=profile.cover_url;applyCoverPhoto(coverUrl)}
+  if(profile.avatar_url){avatarUrl=await signedStorageUrl(profile.avatar_url);profile.avatar_url=avatarUrl}
+  if(profile.cover_url){coverUrl=await signedStorageUrl(profile.cover_url);profile.cover_url=coverUrl;applyCoverPhoto(coverUrl)}
   saveProfileDetails();
   renderStories();renderProfile();
  }
@@ -292,10 +308,11 @@ async function uploadProfileMedia(kind,file){
  const {error:uploadError}=await bucket.upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
  if(uploadError)throw uploadError;
  const {data}=bucket.getPublicUrl(path);
- const url=data?.publicUrl;
- if(!url)throw new Error('Could not create the profile image URL.');
+ const storageUrl=data?.publicUrl;
+ if(!storageUrl)throw new Error('Could not create the profile image URL.');
+ let url;try{url=await signedStorageUrl(storageUrl)}catch(error){try{await bucket.remove([path])}catch{}throw error}
  const column=kind==='avatar'?'avatar_url':'cover_url';
- const {error:updateError}=await sb.from('profiles').update({[column]:url}).eq('id',user.id);
+ const {error:updateError}=await sb.from('profiles').update({[column]:storageUrl}).eq('id',user.id);
  if(updateError){try{await bucket.remove([path])}catch{}throw updateError}
  return url;
 }
@@ -315,9 +332,10 @@ async function uploadPostMedia(file){
  const {error:uploadError}=await bucket.upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
  if(uploadError)throw uploadError;
  const {data}=bucket.getPublicUrl(path);
- const url=data?.publicUrl;
- if(!url){try{await bucket.remove([path])}catch{}throw new Error('Could not create the post media URL.')}
- return {url,path,bucket};
+ const storageUrl=data?.publicUrl;
+ if(!storageUrl){try{await bucket.remove([path])}catch{}throw new Error('Could not create the post media URL.')}
+ let url;try{url=await signedStorageUrl(storageUrl)}catch(error){try{await bucket.remove([path])}catch{}throw error}
+ return {url,storageUrl,path,bucket};
 }
 
 async function loadCloudPosts(){
@@ -327,6 +345,10 @@ async function loadCloudPosts(){
  const {data,error}=await sb.from('posts').select(query).order('created_at',{ascending:false}).limit(60);
  if(error)throw error;
  const rows=Array.isArray(data)?data:[];
+ await Promise.all(rows.map(async row=>{
+  if(row.media_url)row.media_url=await signedStorageUrl(row.media_url);
+  if(row.author?.avatar_url)row.author.avatar_url=await signedStorageUrl(row.author.avatar_url);
+ }));
  const remoteIds=new Set(rows.map(row=>String(row.id)));
  const remoteMine=[],remoteOthers=[];
  rows.forEach(row=>{
@@ -637,6 +659,10 @@ async function loadCloudStories(){
  const {data,error}=await sb.from('stories').select('id,author_id,media_url,media_type,caption,expires_at,created_at,author:profiles!stories_author_id_fkey(username,display_name,avatar_url)').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(100);
  if(error)throw error;
  cloudStories=Array.isArray(data)?data:[];
+ await Promise.all(cloudStories.map(async row=>{
+  if(row.media_url)row.media_url=await signedStorageUrl(row.media_url);
+  if(row.author?.avatar_url)row.author.avatar_url=await signedStorageUrl(row.author.avatar_url);
+ }));
  seenStoryIds=new Set();
  const ids=cloudStories.filter(row=>row.author_id!==user.id).map(row=>row.id);
  if(ids.length){
@@ -808,9 +834,9 @@ async function deleteUserContent(kind,id){
     const sb=authClient();if(!sb)throw new Error('Account service unavailable.');
     const {error}=await sb.from('posts').delete().eq('id',id).eq('author_id',authUser.id);
     if(error)throw error;
-    const marker='/storage/v1/object/public/post-media/',url=String(item.image||''),at=url.indexOf(marker);
-    if(at>=0){
-     try{const path=decodeURIComponent(url.slice(at+marker.length).split('?')[0]);const {error:mediaError}=await sb.storage.from('post-media').remove([path]);if(mediaError)console.warn('1WORLD media cleanup:',mediaError)}catch(mediaError){console.warn('1WORLD media cleanup:',mediaError)}
+    const url=String(item.image||''),match=url.match(/\/storage\/v1\/object\/(?:public|sign)\/post-media\/(.+?)(?:\?|$)/);
+    if(match){
+     try{const path=decodeURIComponent(match[1]);const {error:mediaError}=await sb.storage.from('post-media').remove([path]);if(mediaError)console.warn('1WORLD media cleanup:',mediaError)}catch(mediaError){console.warn('1WORLD media cleanup:',mediaError)}
     }
     myPosts=myPosts.filter(p=>String(p.id)!==String(id));posts=posts.filter(p=>String(p.id)!==String(id));
     delete reelSocial[String(id)];saveReelSocial();await loadCloudPosts();
@@ -830,7 +856,7 @@ async function deleteUserContent(kind,id){
   }catch(error){console.error('1WORLD delete content:',error);if(button){button.disabled=false;button.textContent='Try again'}toast('Could not delete: '+String(error?.message||'Please try again').slice(0,100))}
  }
 function renderTopics(){$('#topics').innerHTML=[['01','#SlowLiving','12.8k posts'],['02','#CityAfterDark','8.4k posts'],['03','#CreativeMinds','6.2k posts'],['04','#WeekendWanders','4.9k posts']].map(t=>'<button class="trend-card" data-topic="'+t[1]+'"><small>TRENDING · '+t[0]+'</small><b>'+t[1]+'</b><span>'+t[2]+'</span></button>').join('')}
-async function loadCloudPeople(){const sb=authClient(),user=authUser;if(!sb||!user){discoverProfiles=[];following.clear();renderPeople();return}const [{data:profiles,error:profileError},{data:edges,error:followError}]=await Promise.all([sb.from('profiles').select('id,username,display_name,bio,avatar_url').neq('id',user.id).order('created_at',{ascending:false}).limit(60),sb.from('follows').select('following_id').eq('follower_id',user.id)]);if(profileError)throw profileError;if(followError)throw followError;discoverProfiles=Array.isArray(profiles)?profiles:[];following=new Set((Array.isArray(edges)?edges:[]).map(edge=>String(edge.following_id)));renderPeople()}
+async function loadCloudPeople(){const sb=authClient(),user=authUser;if(!sb||!user){discoverProfiles=[];following.clear();renderPeople();return}const [{data:profiles,error:profileError},{data:edges,error:followError}]=await Promise.all([sb.from('profiles').select('id,username,display_name,bio,avatar_url').neq('id',user.id).order('created_at',{ascending:false}).limit(60),sb.from('follows').select('following_id').eq('follower_id',user.id)]);if(profileError)throw profileError;if(followError)throw followError;discoverProfiles=Array.isArray(profiles)?profiles:[];await Promise.all(discoverProfiles.map(async p=>{if(p.avatar_url)p.avatar_url=await signedStorageUrl(p.avatar_url)}));following=new Set((Array.isArray(edges)?edges:[]).map(edge=>String(edge.following_id)));renderPeople()}
 function renderPeople(){const q=($('#discover-search').value||'').toLowerCase();const list=discoverProfiles.filter(p=>(p.display_name+' '+p.username+' '+(p.bio||'')).toLowerCase().includes(q));$('#people').innerHTML=list.map(p=>'<div class="creator-row">'+(p.avatar_url?'<img class="avatar" src="'+esc(p.avatar_url)+'" alt="">':avatar((p.display_name||p.username||'1').charAt(0).toUpperCase()))+'<div class="creator-info"><b>'+esc(p.display_name||p.username)+'</b><small>@'+esc(p.username)+(p.bio?' · '+esc(p.bio):'')+'</small></div><button class="follow-button '+(following.has(String(p.id))?'following':'')+'" data-follow="'+esc(p.id)+'">'+(following.has(String(p.id))?'Following':'Follow')+'</button></div>').join('')||'<div class="empty-state">'+(authUser?'No other 1WORLD members found yet.':'Sign in to discover 1WORLD members.')+'</div>'}
 function renderDiscoverPosts(){$('#discover-posts').innerHTML=[...myPosts,...posts].filter(p=>p.image).map(p=>'<button class="discover-tile" data-open-post="'+p.id+'"><img src="'+esc(p.image)+'" loading="lazy" alt="Explore post"></button>').join('')}
 function reelItems(){const cloud=[...myPosts,...posts].filter(p=>String(p.mediaType||'').startsWith('video')&&p.image).map(p=>({...p,video:true,cloud:/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(p.id)),user:p.user||'@'+myHandle}));const merged=[...cloud,...userReels.filter(r=>!cloud.some(p=>String(p.id)===String(r.id))).map(r=>({...r,user:r.user||'@'+myHandle,authorName:r.authorName||myName}))];return merged.map(r=>({...r,...reelState(r.id)}))}
@@ -917,7 +943,7 @@ function reelCommentModal(id){const viewer=Array.from(document.querySelectorAll(
 function closeReelComments(){const viewer=Array.from(document.querySelectorAll('.reel-viewer')).find(el=>String(el.dataset.reelSlide)===String(activeReelViewerId));const overlay=document.querySelector('.reel-comments-overlay');if(!overlay)return;overlay.classList.remove('visible');viewer?.classList.remove('has-reel-comments');setTimeout(()=>overlay.remove(),220);const v=viewer?.querySelector('video[data-reel-viewer-video]');if(v)v.play().catch(()=>{})}
 function shareReel(id){const url=location.href.split('#')[0]+'#reel-'+encodeURIComponent(id);const data={title:'1WORLD Reel',text:'Watch this reel on 1WORLD',url};if(navigator.share){navigator.share(data).catch(error=>{if(error?.name!=='AbortError')toast('Sharing is unavailable right now')})}else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(url).then(()=>toast('Reel link copied')).catch(()=>toast('Sharing is not available in this browser'))}else toast('Sharing is not available in this browser')}
 function renderInbox(){const q=($('#message-search').value||'').toLowerCase();const list=cloudConversations.filter(c=>(c.name+' '+(c.last||'')).toLowerCase().includes(q));$('#conversations').innerHTML=inboxMode==='requests'?'<div class="empty-state">You’re all caught up. New message requests will appear here.</div>':list.length?list.map(c=>'<button class="conversation" data-chat-id="'+esc(c.id)+'">'+(c.avatar?'<img class="avatar" src="'+esc(c.avatar)+'" alt="">':avatar((c.name||'1').charAt(0).toUpperCase()))+'<span class="conversation-copy"><b>'+esc(c.name)+'</b><small>'+esc(c.last||'Start a conversation')+'</small></span><time>'+esc(c.time||'')+'</time></button>').join(''):'<div class="empty-state">'+(authUser?'No conversations yet. Start a new message.':'Sign in to see your messages.')+'</div>';$('.request-count').textContent='0';}
-async function loadCloudConversations(){const sb=authClient();if(!sb||!authUser){cloudConversations=[];renderInbox();return}const {data:members,error}=await sb.from('conversation_members').select('conversation_id,user_id,profile:profiles!conversation_members_user_id_fkey(id,username,display_name,avatar_url)').order('joined_at',{ascending:true});if(error)throw error;const groups=new Map();(members||[]).forEach(row=>{if(!groups.has(row.conversation_id))groups.set(row.conversation_id,[]);groups.get(row.conversation_id).push(row)});const ids=[...groups.keys()];if(!ids.length){cloudConversations=[];renderInbox();return}const [{data:convs,error:convError},{data:msgs,error:msgError}]=await Promise.all([sb.from('conversations').select('id,is_group,title,created_at').in('id',ids).order('created_at',{ascending:false}),sb.from('messages').select('id,conversation_id,sender_id,body,created_at').in('conversation_id',ids).order('created_at',{ascending:false}).limit(200)]);if(convError)throw convError;if(msgError)throw msgError;const latest=new Map();(msgs||[]).forEach(msg=>{if(!latest.has(msg.conversation_id))latest.set(msg.conversation_id,msg)});cloudConversations=(convs||[]).map(conv=>{const other=(groups.get(conv.id)||[]).find(row=>row.user_id!==authUser.id),p=other?.profile||{},last=latest.get(conv.id);return{id:conv.id,name:p.display_name||p.username||conv.title||'1WORLD member',username:p.username||'',avatar:p.avatar_url||'',last:last?.body||'Start a conversation',time:last?commentTime(last.created_at):'',otherUserId:other?.user_id||null}}).filter(c=>c.otherUserId);renderInbox()}
+async function loadCloudConversations(){const sb=authClient();if(!sb||!authUser){cloudConversations=[];renderInbox();return}const {data:members,error}=await sb.from('conversation_members').select('conversation_id,user_id,profile:profiles!conversation_members_user_id_fkey(id,username,display_name,avatar_url)').order('joined_at',{ascending:true});if(error)throw error;await Promise.all((members||[]).map(async row=>{if(row.profile?.avatar_url)row.profile.avatar_url=await signedStorageUrl(row.profile.avatar_url)}));const groups=new Map();(members||[]).forEach(row=>{if(!groups.has(row.conversation_id))groups.set(row.conversation_id,[]);groups.get(row.conversation_id).push(row)});const ids=[...groups.keys()];if(!ids.length){cloudConversations=[];renderInbox();return}const [{data:convs,error:convError},{data:msgs,error:msgError}]=await Promise.all([sb.from('conversations').select('id,is_group,title,created_at').in('id',ids).order('created_at',{ascending:false}),sb.from('messages').select('id,conversation_id,sender_id,body,created_at').in('conversation_id',ids).order('created_at',{ascending:false}).limit(200)]);if(convError)throw convError;if(msgError)throw msgError;const latest=new Map();(msgs||[]).forEach(msg=>{if(!latest.has(msg.conversation_id))latest.set(msg.conversation_id,msg)});cloudConversations=(convs||[]).map(conv=>{const other=(groups.get(conv.id)||[]).find(row=>row.user_id!==authUser.id),p=other?.profile||{},last=latest.get(conv.id);return{id:conv.id,name:p.display_name||p.username||conv.title||'1WORLD member',username:p.username||'',avatar:p.avatar_url||'',last:last?.body||'Start a conversation',time:last?commentTime(last.created_at):'',otherUserId:other?.user_id||null}}).filter(c=>c.otherUserId);renderInbox()}
 async function openDirectConversation(otherUserId){if(!authUser){toast('Sign in to send messages');return}const sb=authClient();if(!sb)return;try{const {data,error}=await sb.rpc('get_or_create_direct_conversation',{p_other_user:otherUserId});if(error)throw error;await loadCloudConversations();await chatModal(data)}catch(error){console.error('1WORLD open message:',error);toast(error.message||'Could not open conversation')}}
 async function loadConversationMessages(conversationId){const sb=authClient();const {data,error}=await sb.from('messages').select('id,conversation_id,sender_id,body,created_at').eq('conversation_id',conversationId).order('created_at',{ascending:true}).limit(300);if(error)throw error;const area=$('#chat-history');if(!area)return;area.innerHTML=(data||[]).map(m=>'<div class="message-bubble '+(m.sender_id===authUser?.id?'mine':'')+'">'+esc(m.body)+'</div>').join('')||'<p>Say hello and start the conversation.</p>';area.scrollTop=area.scrollHeight}
 async function chatModal(conversationId){const conv=cloudConversations.find(c=>c.id===conversationId);if(!conv){toast('Conversation not found');return}activeConversationId=conversationId;if(activeMessageChannel){await authClient()?.removeChannel(activeMessageChannel);activeMessageChannel=null}openModal('<div class="chat-head"><h2 id="modal-title">'+esc(conv.name)+'</h2></div><div class="chat-history" id="chat-history"><p>Loading messages…</p></div><form id="send-message-form" class="chat-composer"><textarea id="chat-input" maxlength="10000" rows="1" placeholder="Write a message…" required></textarea><button class="modal-primary" type="submit">Send</button></form>');try{await loadConversationMessages(conversationId);const sb=authClient();activeMessageChannel=sb.channel('1world-chat-'+conversationId).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+conversationId},()=>loadConversationMessages(conversationId).catch(err=>console.error('1WORLD realtime messages:',err))).subscribe()}catch(error){console.error('1WORLD load messages:',error);toast(error.message||'Could not load messages')}}
@@ -1056,7 +1082,7 @@ document.addEventListener('click',async e=>{
     try{
      const sb=authClient();if(!sb)throw new Error('Account service is unavailable. Refresh and try again.');
      uploaded=await uploadPostMedia(file);
-     const row={author_id:authUser.id,body:caption,media_url:uploaded.url,media_type:'video',visibility:'public'};
+     const row={author_id:authUser.id,body:caption,media_url:uploaded.storageUrl,media_type:'video',visibility:'public'};
      const {error}=await sb.from('posts').insert(row);if(error)throw error;
      if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null}
      await loadCloudPosts();
@@ -1076,7 +1102,7 @@ document.addEventListener('click',async e=>{
     if(authUser){
      const sb=authClient();if(!sb)throw new Error('Account service is unavailable. Refresh and try again.');
      if(file){uploaded=await uploadPostMedia(file);image=uploaded.url}
-     const row={author_id:authUser.id,body:caption,media_url:uploaded?.url||null,media_type:file?'image':'none',visibility:'public'};
+     const row={author_id:authUser.id,body:caption,media_url:uploaded?.storageUrl||null,media_type:file?'image':'none',visibility:'public'};
      const {data:created,error}=await sb.from('posts').insert(row).select('id,created_at').single();if(error)throw error;
      const obj={id:created.id,name:myName,user:'@'+myHandle,initial:myName[0]||'A',place:'Your profile',time:'Just now',createdAt:created.created_at||new Date().toISOString(),text:caption,image,mediaType:file?file.type:'',mediaKey:'',art:file?file.name:'A NEW MOMENT',likes:0,comments:[],liked:false,saved:false};
      myPosts.unshift(obj);
@@ -1116,8 +1142,9 @@ document.addEventListener('click',async e=>{
    try{
     uploaded=await uploadPostMedia(file);
     const sb=authClient(),mediaType=file.type.startsWith('video/')?'video':'image';
-    const {data,error}=await sb.from('stories').insert({author_id:authUser.id,media_url:uploaded.url,media_type:mediaType,caption,expires_at:new Date(Date.now()+24*60*60*1000).toISOString()}).select('id,author_id,media_url,media_type,caption,expires_at,created_at,author:profiles!stories_author_id_fkey(username,display_name,avatar_url)').single();
+    const {data,error}=await sb.from('stories').insert({author_id:authUser.id,media_url:uploaded.storageUrl,media_type:mediaType,caption,expires_at:new Date(Date.now()+24*60*60*1000).toISOString()}).select('id,author_id,media_url,media_type,caption,expires_at,created_at,author:profiles!stories_author_id_fkey(username,display_name,avatar_url)').single();
     if(error)throw error;
+    data.media_url=await signedStorageUrl(data.media_url);if(data.author?.avatar_url)data.author.avatar_url=await signedStorageUrl(data.author.avatar_url);
     cloudStories.unshift(data);myStory={image:data.media_url,caption:data.caption||'',video:mediaType==='video',id:data.id};
     closeModal();renderStories();toast('Story shared with everyone on 1WORLD');
    }catch(error){
