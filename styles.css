@@ -5067,3 +5067,7 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
 .public-profile-grid .profile-tile img{width:100%;height:100%;object-fit:cover}
 .public-profile-empty{padding:34px 20px;text-align:center;color:var(--muted,#9ba8b9);font-size:14px}
 @media(max-width:380px){.public-profile-cover{height:155px}.public-profile-head{padding-left:15px;padding-right:15px}.public-profile-name h2{font-size:22px}}
+
+
+/* Public profiles must never inherit the old lime placeholder cover. Uploaded covers use .public-profile-cover only. */
+.reel-creator-cover{display:none!important;height:0!important;min-height:0!important;background:none!important}
