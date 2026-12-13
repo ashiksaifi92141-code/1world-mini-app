@@ -538,3 +538,30 @@
  #modal.live-stream-mode .one-live-setup input,#modal.live-stream-mode .one-live-setup select{min-height:54px!important;margin-bottom:22px!important}
 }
 @media(prefers-reduced-motion:reduce){#modal.live-stream-mode .one-live-setup{animation:none!important}#modal.live-stream-mode .one-live-setup *{transition:none!important}}
+
+
+/* Host live duration: compact, readable timer inside the LIVE pill. */
+#modal.live-stream-mode.live-host-mode .one-live-host-live {
+  white-space: nowrap !important;
+  gap: 6px !important;
+}
+#modal.live-stream-mode.live-host-mode .one-live-host-live #one-live-duration {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 38px !important;
+  margin-left: 2px !important;
+  padding-left: 7px !important;
+  border-left: 1px solid rgba(220,235,255,.28) !important;
+  color: #fff !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: .35px !important;
+  line-height: 1 !important;
+}
+@media (max-width: 390px) {
+  #modal.live-stream-mode.live-host-mode .one-live-host-top-right { gap: 5px !important; }
+  #modal.live-stream-mode.live-host-mode .one-live-host-live,
+  #modal.live-stream-mode.live-host-mode .one-live-host-viewers { padding: 8px 9px !important; }
+}
