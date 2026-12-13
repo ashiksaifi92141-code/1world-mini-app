@@ -774,23 +774,23 @@ function openCaptionEditor(kind,id){
  field?.addEventListener('input',()=>{count.textContent=field.value.length+'/500'});
 }
 async function saveEditedCaption(kind,id){
- const item=findUserContent(kind,id),field=$('#edit-content-caption');if(!item||!field)return;
- const caption=field.value.trim(),button=$('[data-caption-save]');
- if(button){button.disabled=true;button.textContent='Saving…'}
- try{
-  const cloudVideo=kind==='reel'&&authUser&&String(item.authorId||'')===String(authUser.id)&&/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(id))&&String(item.mediaType||'').startsWith('video');
-  if(cloudVideo){
-   const sb=authClient();if(!sb)throw new Error('Account service unavailable.');
-   const {data,error}=await sb.from('posts').update({body:caption}).eq('id',id).eq('author_id',authUser.id).select('id').maybeSingle();
-   if(error)throw error;if(!data)throw new Error('You can only edit your own reel.');
-   item.text=caption;await loadCloudPosts();
-  }else{
-   item.text=caption;
-   if(kind==='post')saveMyPosts();else saveUserReels();
-  }
-  closeModal();renderAll();toast('Caption updated');
- }catch(error){console.error('1WORLD caption update:',error);if(button){button.disabled=false;button.textContent='Save changes'}toast('Caption could not be saved: '+String(error?.message||'Please try again').slice(0,90))}
-}
+  const item=findUserContent(kind,id),field=$('#edit-content-caption');if(!item||!field)return;
+  const caption=field.value.trim(),button=$('[data-caption-save]');
+  if(button){button.disabled=true;button.textContent='Saving…'}
+  try{
+   const cloudContent=!!authUser&&String(item.authorId||'')===String(authUser.id)&&/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(id));
+   if(cloudContent){
+    const sb=authClient();if(!sb)throw new Error('Account service unavailable.');
+    const {data,error}=await sb.from('posts').update({body:caption}).eq('id',id).eq('author_id',authUser.id).select('id').maybeSingle();
+    if(error)throw error;if(!data)throw new Error('You can only edit your own content.');
+    item.text=caption;await loadCloudPosts();
+   }else{
+    item.text=caption;
+    if(kind==='post')saveMyPosts();else saveUserReels();
+   }
+   closeModal();renderAll();toast('Caption updated');
+  }catch(error){console.error('1WORLD caption update:',error);if(button){button.disabled=false;button.textContent='Save changes'}toast('Caption could not be saved: '+String(error?.message||'Please try again').slice(0,90))}
+ }
 function confirmContentDelete(kind,id){
  const label=kind==='reel'?'reel':'post';
  openModal('<div class="content-delete-confirm"><div class="content-delete-symbol">!</div><h2 id="modal-title">Delete this '+label+'?</h2><p>This will permanently remove it from your 1WORLD profile on this device.</p><button type="button" class="content-delete-action" data-content-delete-confirm="'+kind+'" data-id="'+esc(id)+'">Delete '+label+'</button><button type="button" class="content-options-cancel" data-action="close-modal">Keep it</button></div>');
@@ -800,29 +800,35 @@ async function deleteStoredMedia(key){
  try{const db=await openPhotoDb();await new Promise((resolve,reject)=>{const tx=db.transaction(PHOTO_STORE,'readwrite');tx.objectStore(PHOTO_STORE).delete(key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Media delete failed'));tx.onabort=()=>reject(tx.error||new Error('Media delete cancelled'))})}catch(error){console.warn('1WORLD media cleanup:',error)}
 }
 async function deleteUserContent(kind,id){
- const item=findUserContent(kind,id);if(!item){closeModal();return}
- const button=$('[data-content-delete-confirm]');if(button){button.disabled=true;button.textContent='Deleting…'}
- try{
-  if(kind==='post'){
-   myPosts=myPosts.filter(p=>String(p.id)!==String(id));
-   await deleteStoredMedia(item.mediaKey);
-   if(item.image)URL.revokeObjectURL(item.image);
-   saveMyPosts();
-  }else if(authUser&&String(item.authorId||'')===String(authUser.id)&&(/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(id)))&&String(item.mediaType||'').startsWith('video')){
-   const sb=authClient();if(!sb)throw new Error('Account service unavailable.');
-   const {error}=await sb.from('posts').delete().eq('id',id).eq('author_id',authUser.id);if(error)throw error;
-   const marker='/storage/v1/object/public/post-media/',url=String(item.image||''),at=url.indexOf(marker);
-   if(at>=0){const path=decodeURIComponent(url.slice(at+marker.length).split('?')[0]);const {error:mediaError}=await sb.storage.from('post-media').remove([path]);if(mediaError)console.warn('1WORLD reel media cleanup:',mediaError)}
-   delete reelSocial[String(id)];saveReelSocial();await loadCloudPosts();
-  }else{
-   userReels=userReels.filter(r=>String(r.id)!==String(id));
-   await deleteStoredMedia(item.mediaKey);await deleteStoredMedia(item.posterKey);
-   if(item.image)URL.revokeObjectURL(item.image);if(item.poster)URL.revokeObjectURL(item.poster);
-   delete reelSocial[String(id)];saveReelSocial();saveUserReels();
-  }
-  closeModal();renderAll();toast(kind==='reel'?'Reel deleted':'Post deleted');
- }catch(error){console.error('1WORLD delete content:',error);if(button){button.disabled=false;button.textContent='Try again'}toast('Could not delete. Please try again')}
-}
+  const item=findUserContent(kind,id);if(!item){closeModal();return}
+  const button=$('[data-content-delete-confirm]');if(button){button.disabled=true;button.textContent='Deleting…'}
+  try{
+   const isCloudContent=!!authUser&&String(item.authorId||'')===String(authUser.id)&&/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(id));
+   if(isCloudContent){
+    const sb=authClient();if(!sb)throw new Error('Account service unavailable.');
+    const {error}=await sb.from('posts').delete().eq('id',id).eq('author_id',authUser.id);
+    if(error)throw error;
+    const marker='/storage/v1/object/public/post-media/',url=String(item.image||''),at=url.indexOf(marker);
+    if(at>=0){
+     try{const path=decodeURIComponent(url.slice(at+marker.length).split('?')[0]);const {error:mediaError}=await sb.storage.from('post-media').remove([path]);if(mediaError)console.warn('1WORLD media cleanup:',mediaError)}catch(mediaError){console.warn('1WORLD media cleanup:',mediaError)}
+    }
+    myPosts=myPosts.filter(p=>String(p.id)!==String(id));posts=posts.filter(p=>String(p.id)!==String(id));
+    delete reelSocial[String(id)];saveReelSocial();await loadCloudPosts();
+   }else if(kind==='post'){
+    myPosts=myPosts.filter(p=>String(p.id)!==String(id));
+    await deleteStoredMedia(item.mediaKey);
+    if(item.image&&String(item.image).startsWith('blob:'))URL.revokeObjectURL(item.image);
+    saveMyPosts();
+   }else{
+    userReels=userReels.filter(r=>String(r.id)!==String(id));
+    await deleteStoredMedia(item.mediaKey);await deleteStoredMedia(item.posterKey);
+    if(item.image&&String(item.image).startsWith('blob:'))URL.revokeObjectURL(item.image);
+    if(item.poster&&String(item.poster).startsWith('blob:'))URL.revokeObjectURL(item.poster);
+    delete reelSocial[String(id)];saveReelSocial();saveUserReels();
+   }
+   closeModal();renderAll();toast(kind==='reel'?'Reel deleted':'Post deleted');
+  }catch(error){console.error('1WORLD delete content:',error);if(button){button.disabled=false;button.textContent='Try again'}toast('Could not delete: '+String(error?.message||'Please try again').slice(0,100))}
+ }
 function renderTopics(){$('#topics').innerHTML=[['01','#SlowLiving','12.8k posts'],['02','#CityAfterDark','8.4k posts'],['03','#CreativeMinds','6.2k posts'],['04','#WeekendWanders','4.9k posts']].map(t=>'<button class="trend-card" data-topic="'+t[1]+'"><small>TRENDING · '+t[0]+'</small><b>'+t[1]+'</b><span>'+t[2]+'</span></button>').join('')}
 async function loadCloudPeople(){const sb=authClient(),user=authUser;if(!sb||!user){discoverProfiles=[];following.clear();renderPeople();return}const [{data:profiles,error:profileError},{data:edges,error:followError}]=await Promise.all([sb.from('profiles').select('id,username,display_name,bio,avatar_url').neq('id',user.id).order('created_at',{ascending:false}).limit(60),sb.from('follows').select('following_id').eq('follower_id',user.id)]);if(profileError)throw profileError;if(followError)throw followError;discoverProfiles=Array.isArray(profiles)?profiles:[];following=new Set((Array.isArray(edges)?edges:[]).map(edge=>String(edge.following_id)));renderPeople()}
 function renderPeople(){const q=($('#discover-search').value||'').toLowerCase();const list=discoverProfiles.filter(p=>(p.display_name+' '+p.username+' '+(p.bio||'')).toLowerCase().includes(q));$('#people').innerHTML=list.map(p=>'<div class="creator-row">'+(p.avatar_url?'<img class="avatar" src="'+esc(p.avatar_url)+'" alt="">':avatar((p.display_name||p.username||'1').charAt(0).toUpperCase()))+'<div class="creator-info"><b>'+esc(p.display_name||p.username)+'</b><small>@'+esc(p.username)+(p.bio?' · '+esc(p.bio):'')+'</small></div><button class="follow-button '+(following.has(String(p.id))?'following':'')+'" data-follow="'+esc(p.id)+'">'+(following.has(String(p.id))?'Following':'Follow')+'</button></div>').join('')||'<div class="empty-state">'+(authUser?'No other 1WORLD members found yet.':'Sign in to discover 1WORLD members.')+'</div>'}
