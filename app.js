@@ -944,23 +944,41 @@ async function openReelCreatorProfile(user,userId){
  const sb=authClient();let c=null;
  if(sb){
   try{
-   if(userId){const byId=await sb.from('profiles').select('id,username,display_name,bio,avatar_url,website_url').eq('id',userId).maybeSingle();if(byId.error)throw byId.error;c=byId.data}
-   if(!c){const byUsername=await sb.from('profiles').select('id,username,display_name,bio,avatar_url,website_url').ilike('username',username).maybeSingle();if(byUsername.error)throw byUsername.error;c=byUsername.data}
+   const fields='id,username,display_name,bio,avatar_url,cover_url,website_url';
+   if(userId){const byId=await sb.from('profiles').select(fields).eq('id',userId).maybeSingle();if(byId.error)throw byId.error;c=byId.data}
+   if(!c){const byUsername=await sb.from('profiles').select(fields).ilike('username',username).maybeSingle();if(byUsername.error)throw byUsername.error;c=byUsername.data}
   }catch(error){console.warn('1WORLD public profile lookup:',error)}
  }
- if(!c){
-  const demo=creators.find(x=>String(x.user||'').replace(/^@/,'').toLowerCase()===username.toLowerCase());
-  if(!demo){toast('This member profile could not be found');return}
-  c={id:null,username:demo.user.replace(/^@/,''),display_name:demo.name,bio:demo.bio,avatar_url:photo(demo.photo)};
- }
+ if(!c){toast('This member profile could not be found');return}
  const own=!!authUser&&String(c.id||'')===String(authUser.id);
+ if(own){closeModal();go('profile');return}
  const isFollowing=!!c.id&&following.has(String(c.id));
- const creatorPosts=posts.filter(p=>String(p.user||'').replace(/^@/,'').toLowerCase()===username.toLowerCase());
- const grid=creatorPosts.length?'<div class="creator-profile-grid">'+creatorPosts.map(p=>'<button class="profile-tile" data-creator-post="'+esc(p.id)+'"><img src="'+esc(p.image||'')+'" alt=""><span>'+esc(p.text||'')+'</span></button>').join('')+'</div>':'<div class="empty-state">This creator has not shared posts yet.</div>';
- const avatarMarkup=c.avatar_url?'<img class="avatar" src="'+esc(c.avatar_url)+'" alt="">':avatar((c.display_name||c.username||'1').charAt(0).toUpperCase());
- const followMarkup=own?'':'<button type="button" class="follow-button creator-profile-follow '+(isFollowing?'following':'')+'" data-follow="'+esc(c.id||'')+'" '+(!c.id?'disabled':'')+'>'+(isFollowing?'Following':'+ Follow')+'</button>';
- openModal('<div class="reel-creator-profile"><div class="reel-creator-cover"></div><div class="reel-creator-main">'+avatarMarkup+'<div class="creator-profile-identity"><div><h2>'+esc(c.display_name||c.username)+'</h2><p>@'+esc(c.username)+'</p></div>'+followMarkup+'</div><div class="reel-creator-bio">'+esc(c.bio||'')+'</div>'+(c.website_url?'<a class="creator-profile-website" href="'+esc(c.website_url)+'" target="_blank" rel="noopener">'+esc(c.website_url)+'</a>':'')+'<div class="creator-profile-post-heading">Posts <span>'+creatorPosts.length+'</span></div>'+grid+'</div></div>');
+ let avatarSrc=c.avatar_url||'',coverSrc='';
+ try{
+  if(avatarSrc)avatarSrc=await signedStorageUrl(avatarSrc);
+  // A public profile may display only the cover uploaded by that same profile owner.
+  // No fallback to the signed-in user's cover or a decorative placeholder.
+  if(c.cover_url)coverSrc=await signedStorageUrl(c.cover_url);
+ }catch(error){console.warn('1WORLD public profile media:',error)}
+ let creatorPosts=posts.filter(p=>String(p.authorId||p.author_id||'')===String(c.id));
+ let postCount=creatorPosts.length,followersCount=0,followingCount=0;
+ if(sb&&c.id){
+  const counts=await Promise.all([
+   sb.from('posts').select('id',{count:'exact',head:true}).eq('author_id',c.id),
+   sb.from('follows').select('follower_id',{count:'exact',head:true}).eq('following_id',c.id),
+   sb.from('follows').select('following_id',{count:'exact',head:true}).eq('follower_id',c.id)
+  ]);
+  if(!counts[0].error&&Number.isFinite(counts[0].count))postCount=counts[0].count;
+  if(!counts[1].error)followersCount=counts[1].count||0;
+  if(!counts[2].error)followingCount=counts[2].count||0;
+ }
+ const grid=creatorPosts.length?'<div class="public-profile-grid">'+creatorPosts.map(p=>'<button class="profile-tile" data-creator-post="'+esc(p.id)+'">'+(p.image?'<img src="'+esc(p.image)+'" alt="">':'<span>'+esc(p.text||p.body||'')+'</span>')+'</button>').join('')+'</div>':'<div class="public-profile-empty">No posts yet.</div>';
+ const avatarMarkup=avatarSrc?'<img class="public-profile-avatar" src="'+esc(avatarSrc)+'" alt="">':'<div class="public-profile-avatar public-profile-avatar-fallback">'+esc((c.display_name||c.username||'1').charAt(0).toUpperCase())+'</div>';
+ const coverMarkup=coverSrc?'<div class="public-profile-cover"><img src="'+esc(coverSrc)+'" alt="Cover photo"></div>':'';
+ const followMarkup='<button type="button" class="follow-button creator-profile-follow '+(isFollowing?'following':'')+'" data-follow="'+esc(c.id||'')+'">'+(isFollowing?'Following':'Follow')+'</button>';
+ openModal('<div class="public-profile-screen">'+coverMarkup+'<div class="public-profile-head">'+avatarMarkup+'<div class="public-profile-identity"><div class="public-profile-name"><h2>'+esc(c.display_name||c.username)+'</h2><p>@'+esc(c.username)+'</p></div>'+followMarkup+'</div>'+(c.bio?'<p class="public-profile-bio">'+esc(c.bio)+'</p>':'')+(c.website_url?'<a class="public-profile-website" href="'+esc(c.website_url)+'" target="_blank" rel="noopener">'+esc(c.website_url)+'</a>':'')+'<div class="public-profile-stats"><div><b>'+postCount+'</b><span>Posts</span></div><div><b>0</b><span>Reels</span></div><div><b>'+followersCount+'</b><span>Followers</span></div><div><b>'+followingCount+'</b><span>Following</span></div></div><div class="public-profile-tabs"><span class="active">▦</span><span>▣</span><span>♛</span></div></div><div class="public-profile-content">'+grid+'</div></div>');
 }
+
 function renderReels(){
  const items=reelItems();
  $('#reels-feed').innerHTML=items.map(r=>{
