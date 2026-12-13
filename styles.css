@@ -4426,3 +4426,165 @@ html[data-theme="dark"] #modal .file-picker-browse{
   #page-live .one-live-tools,
   #page-live .one-live-feed-head{margin-left:16px;margin-right:16px}
 }
+
+
+/* 1WORLD Live Room — iPhone full-screen layout and pinned chat composer */
+#modal.live-stream-mode.modal-backdrop{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+  padding:0!important;
+  margin:0!important;
+  display:flex!important;
+  align-items:stretch!important;
+  justify-content:stretch!important;
+  overflow:hidden!important;
+  background:#080f1d!important;
+}
+#modal.live-stream-mode .modal-panel{
+  position:absolute!important;
+  inset:0!important;
+  width:100vw!important;
+  max-width:none!important;
+  height:100vh!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 12px)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:0!important;
+  box-sizing:border-box!important;
+  background:#101a2b!important;
+}
+#modal.live-stream-mode #modal-content{
+  display:flex!important;
+  flex:1 1 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  overflow:hidden!important;
+  flex-direction:column!important;
+}
+#modal.live-stream-mode .one-live-stage{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  gap:12px!important;
+  overflow:hidden!important;
+}
+#modal.live-stream-mode .one-live-stage-head{flex:0 0 auto!important;align-items:center!important}
+#modal.live-stream-mode .one-live-stage-head h2{color:#f4f7ff!important}
+#modal.live-stream-mode .one-live-kicker{color:#83baff!important}
+#modal.live-stream-mode .one-live-kicker i{background:#4b96ff!important;box-shadow:0 0 12px #4b96ff!important}
+#modal.live-stream-mode .one-live-viewer-pill{border-color:#29466d!important;background:#14243c!important;color:#b8c9e3!important}
+#modal.live-stream-mode .one-live-close{width:42px!important;height:42px!important;border:1px solid #29466d!important;background:#14243c!important;color:#83baff!important}
+#modal.live-stream-mode .one-live-layout{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  min-width:0!important;
+  min-height:0!important;
+  gap:10px!important;
+  overflow:hidden!important;
+}
+#modal.live-stream-mode .one-live-main{flex:0 0 auto!important;gap:8px!important}
+#modal.live-stream-mode .one-live-video{
+  width:100%!important;
+  height:clamp(150px,24dvh,230px)!important;
+  min-height:0!important;
+  max-height:230px!important;
+  aspect-ratio:auto!important;
+  border:1px solid #294b7a!important;
+  border-radius:20px!important;
+  background:radial-gradient(circle at 50% 35%,#1b3b68 0%,#0c1b33 68%,#081426 100%)!important;
+}
+#modal.live-stream-mode .one-live-video-track{width:100%!important;height:100%!important;object-fit:contain!important}
+#modal.live-stream-mode .one-live-placeholder{gap:9px!important;padding:14px!important}
+#modal.live-stream-mode .one-live-placeholder-mark{display:grid;place-items:center;width:76px;height:76px;border-radius:24px;background:linear-gradient(145deg,#75baff,#2868e8);color:#fff!important;font-size:40px!important;box-shadow:0 12px 30px #2469e955}
+#modal.live-stream-mode .one-live-placeholder b{font-size:14px!important}
+#modal.live-stream-mode .one-live-placeholder small{max-width:290px;font-size:11px!important;line-height:1.45!important;color:#a9bddb!important}
+#modal.live-stream-mode .one-live-status{flex:0 0 auto;color:#a8b8d0!important;font-size:11px!important}
+#modal.live-stream-mode .one-live-controls{gap:7px!important}
+#modal.live-stream-mode .one-live-control{padding:8px 11px!important;border-color:#29466d!important;background:#14243c!important;color:#c6d9f5!important}
+#modal.live-stream-mode .one-live-end{padding:9px 13px!important}
+#modal.live-stream-mode .one-live-chat{
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  min-width:0!important;
+  min-height:170px!important;
+  max-height:none!important;
+  height:auto!important;
+  border:1px solid #29466d!important;
+  border-radius:20px!important;
+  background:#111e31!important;
+  overflow:hidden!important;
+}
+#modal.live-stream-mode .one-live-chat-head{flex:0 0 auto!important;padding:11px 12px!important;border-bottom-color:#263b59!important}
+#modal.live-stream-mode .one-live-chat-icon{background:linear-gradient(145deg,#75baff,#2868e8)!important;color:#fff!important}
+#modal.live-stream-mode .one-live-chat-head b{color:#f3f7ff!important}
+#modal.live-stream-mode .one-live-chat-head small{color:#9fb2ce!important}
+#modal.live-stream-mode .one-live-chat-community{color:#9fb2ce!important}
+#modal.live-stream-mode .one-live-chat-community i{background:#5ba2ff!important;box-shadow:0 0 10px #5ba2ff!important}
+#modal.live-stream-mode .one-live-chat-messages{
+  flex:1 1 0!important;
+  min-height:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  padding:12px!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+#modal.live-stream-mode .one-live-chat-message{flex:0 0 auto!important}
+#modal.live-stream-mode .one-live-chat-avatar{background:linear-gradient(145deg,#75baff,#2868e8)!important;color:#fff!important}
+#modal.live-stream-mode .one-live-chat-copy b{color:#f1f5ff!important}
+#modal.live-stream-mode .one-live-chat-copy time,
+#modal.live-stream-mode .one-live-chat-copy p{color:#b4c2d6!important}
+#modal.live-stream-mode .one-live-chat-form{
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  gap:9px!important;
+  padding:10px 11px max(10px,env(safe-area-inset-bottom))!important;
+  border-top:1px solid #263b59!important;
+  background:#111e31!important;
+}
+#modal.live-stream-mode .one-live-chat-form input{
+  min-width:0!important;
+  min-height:44px!important;
+  border-color:#304b70!important;
+  background:#17263b!important;
+  color:#f2f6ff!important;
+}
+#modal.live-stream-mode .one-live-chat-form input::placeholder{color:#91a4c0!important}
+#modal.live-stream-mode .one-live-chat-form button{
+  flex:0 0 44px!important;
+  width:44px!important;
+  height:44px!important;
+  background:linear-gradient(145deg,#75baff,#2868e8)!important;
+  color:#fff!important;
+  box-shadow:0 6px 18px #2868e844!important;
+}
+@media(max-width:700px){
+  #modal.live-stream-mode .one-live-layout{grid-template-columns:minmax(0,1fr)!important}
+  #modal.live-stream-mode .one-live-video{height:clamp(145px,23dvh,205px)!important}
+  #modal.live-stream-mode .one-live-chat{min-height:160px!important;max-height:none!important}
+}
+@media(max-height:700px){
+  #modal.live-stream-mode .modal-panel{padding-top:calc(env(safe-area-inset-top) + 10px)!important}
+  #modal.live-stream-mode .one-live-stage{gap:8px!important}
+  #modal.live-stream-mode .one-live-video{height:clamp(125px,20dvh,170px)!important}
+  #modal.live-stream-mode .one-live-chat-head{padding:8px 10px!important}
+  #modal.live-stream-mode .one-live-chat-form{padding-top:7px!important;padding-bottom:7px!important}
+}
