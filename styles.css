@@ -4254,3 +4254,21 @@ html[data-theme="dark"] #modal .file-picker-browse{
 .topbar .home-refresh-indicator{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:0;transform:translate(-50%,-50%);display:grid;place-items:center;overflow:visible;opacity:0;pointer-events:none;z-index:2;transition:opacity .16s ease}
 .topbar .home-refresh-indicator.is-refreshing{height:34px;opacity:1}
 .topbar .home-refresh-indicator span{display:block;width:27px;height:27px;border:2.5px solid var(--line);border-top-color:var(--accent);border-right-color:var(--accent);border-radius:50%;animation:home-refresh-spin .7s linear infinite}
+
+
+/* Fixed app header: keep the brand/search/notifications/profile row visible while pages scroll. */
+.app-shell .topbar{
+ position:fixed!important;
+ top:var(--oneworld-content-safe-top,env(safe-area-inset-top,0px))!important;
+ left:50%!important;
+ transform:translateX(-50%)!important;
+ width:min(520px,100vw)!important;
+ z-index:50!important;
+}
+.app-shell .main-content{
+ padding-top:calc(26px + 64px)!important;
+}
+@media(min-width:700px){
+ .app-shell .topbar{top:22px!important}
+ .app-shell .main-content{padding-top:90px!important}
+}
