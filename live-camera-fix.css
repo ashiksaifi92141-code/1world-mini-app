@@ -415,3 +415,31 @@
 #modal.live-stream-mode.live-host-mode .one-live-host-end{
   -webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important;
 }
+
+/* LIVE indicator: red broadcast dot */
+#modal.live-stream-mode .one-live-host-live i,
+#modal.live-stream-mode .one-live-viewer-live i{
+  background:#ff405b!important;box-shadow:0 0 0 3px rgba(255,64,91,.13),0 0 13px rgba(255,64,91,.72)!important;
+  animation:oneLiveRedPulse 1.65s ease-in-out infinite!important;
+}
+@keyframes oneLiveRedPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.58;transform:scale(.78)}}
+/* Camera-off slash appears only while camera is disabled */
+#modal.live-stream-mode .one-live-host-control .one-live-camera-off-slash{opacity:0!important;transition:opacity .18s ease}
+#modal.live-stream-mode .one-live-host-control.is-off .one-live-camera-off-slash{opacity:1!important}
+#modal.live-stream-mode.live-host-mode video.one-live-video-track,
+#modal.live-stream-mode.live-host-mode #one-live-video video{
+  transform:none!important;-webkit-transform:none!important;rotate:none!important;scale:1!important;
+  -webkit-backface-visibility:visible!important;backface-visibility:visible!important;
+}
+/* Host chat identity is visible in the host's own view and every viewer's view */
+#modal.live-stream-mode .one-live-chat-host-badge{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  margin-left:7px!important;padding:2px 7px!important;border-radius:999px!important;
+  color:#fff!important;background:linear-gradient(135deg,#347cf0,#1d55bd)!important;
+  border:1px solid rgba(147,197,253,.4)!important;font-size:9px!important;
+  line-height:1.5!important;font-weight:850!important;letter-spacing:.08em!important;
+  vertical-align:middle!important;box-shadow:0 2px 9px rgba(37,99,235,.25)!important;
+}
+#modal.live-stream-mode .one-live-chat-message.is-host-message .one-live-chat-avatar{
+  outline:2px solid rgba(78,148,255,.75)!important;outline-offset:2px!important;
+}
