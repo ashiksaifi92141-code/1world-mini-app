@@ -213,8 +213,10 @@ let authUser=null;
 function authClient(){return window.ONEWORLD_SUPABASE||null}
 function openAccount(){
  const email=authUser?.email||'';
+ const verified=!!(authUser&&(authUser.email_confirmed_at||authUser.confirmed_at));
+ const securityCard=authUser?'<section class="account-security-panel"><div class="account-security-heading"><span class="notification-section-icon security"><svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.5-3 7.8-7 10-4-2.2-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><span><b>Security &amp; Accounts</b><small>Your account security status</small></span></div><div class="notification-account-card"><div class="notification-account-row"><span class="notification-account-label">Email verification</span><span class="notification-status '+(verified?'is-secure':'is-pending')+'"><i></i>'+(verified?'Verified':'Not verified')+'</span></div><div class="notification-account-row"><span class="notification-account-label">Last sign in</span><b>'+esc(notificationTime(authUser.last_sign_in_at))+'</b></div><div class="notification-security-foot"><span class="notification-shield">✓</span><span>'+(verified?'Your email address is verified.':'Verify your email address to help protect your account.')+'</span></div></div></section>':'';
  openModal('<div class="auth-screen"><p class="auth-kicker">1WORLD · ACCOUNT</p><h2 id="modal-title">Your account</h2>'+
- (authUser?'<p class="auth-copy">Signed in as <b>'+esc(email)+'</b></p><button class="modal-primary" id="auth-signout">Sign out</button>':
+ (authUser?'<p class="auth-copy">Signed in as <b>'+esc(email)+'</b></p><button class="modal-primary" id="auth-signout">Sign out</button>'+securityCard:
  '<p class="auth-copy">Sign in or create an account to start connecting on 1WORLD.</p><button class="modal-primary" data-auth-mode="signin">Sign in</button><button class="auth-secondary" data-auth-mode="signup">Create account</button>')+
  '</div>');
  $('#modal').classList.add('auth-mode');
@@ -1272,15 +1274,8 @@ function notificationTime(value){
 }
 function openNotificationCenter(){
  const user=authUser,sb=authClient();
- const verified=!!(user&&(user.email_confirmed_at||user.confirmed_at));
- const email=user&&user.email?user.email:'Not signed in';
- const lastLogin=notificationTime(user&&user.last_sign_in_at);
- const securityHtml=user
-  ? '<div class="notification-account-row"><span class="notification-account-label">Account email</span><b>'+esc(email)+'</b></div><div class="notification-account-row"><span class="notification-account-label">Email verification</span><span class="notification-status '+(verified?'is-secure':'is-pending')+'"><i></i>'+(verified?'Verified':'Not verified')+'</span></div><div class="notification-account-row"><span class="notification-account-label">Last sign in</span><b>'+esc(lastLogin)+'</b></div><div class="notification-security-foot"><span class="notification-shield">✓</span><span>'+(verified?'Your email address is verified.':'Verify your email address to help protect your account.')+'</span></div>'
-  : '<div class="notification-empty"><b>Sign in to view account security</b><span>Your verification and sign-in details will appear here.</span></div>';
- const html='<div class="notification-center"><div class="notification-heading"><span class="notification-kicker">1WORLD · ACTIVITY</span><h2 id="modal-title">Notifications</h2><p>Important account updates and live moments.</p></div>'+
- '<section class="notification-section"><div class="notification-section-title"><span class="notification-section-icon security"><svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.5-3 7.8-7 10-4-2.2-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><span><b>Security &amp; Accounts</b><small>Account status and sign-in activity</small></span><i class="notification-section-chevron">01</i></div><div class="notification-account-card">'+securityHtml+'</div></section>'+
- '<section class="notification-section"><div class="notification-section-title"><span class="notification-section-icon live"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4-8.4a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14m14-14a10 10 0 0 1 0 14"/></svg></span><span><b>Live Notifications</b><small>Creators you follow who are live now</small></span><i class="notification-section-chevron">02</i></div><div id="notification-live-list" class="notification-live-list"><div class="notification-loading">Checking live rooms…</div></div></section><p class="notification-note">More notification types will be added gradually.</p></div>';
+ const html='<div class="notification-center"><div class="notification-heading"><span class="notification-kicker">1WORLD · ACTIVITY</span><h2 id="modal-title">Notifications</h2><p>Live updates from creators you follow.</p></div>'+
+  '<section class="notification-section"><div class="notification-section-title"><span class="notification-section-icon live"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4-8.4a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14m14-14a10 10 0 0 1 0 14"/></svg></span><span><b>Live Notifications</b><small>Creators you follow who are live now</small></span><i class="notification-section-chevron">02</i></div><div id="notification-live-list" class="notification-live-list"><div class="notification-loading">Checking live rooms…</div></div></section><p class="notification-note">More notification types will be added gradually.</p></div>';
  openModal(html);
  if(!user||!sb){const list=document.querySelector('#notification-live-list');if(list)list.innerHTML='<div class="notification-empty"><b>Sign in to see live creators</b><span>Live updates from people you follow will appear here.</span></div>';return;}
  (async function(){
