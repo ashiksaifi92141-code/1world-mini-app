@@ -5083,3 +5083,55 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
 .modal-backdrop.public-profile-mode .public-profile-head{padding-left:24px;padding-right:24px}
 .modal-backdrop.public-profile-mode .public-profile-content{min-height:180px}
 @media(prefers-reduced-motion:reduce){.modal-backdrop.public-profile-mode .modal-panel{transition:none!important;transform:none!important}}
+
+
+/* 1WORLD public profile: override legacy #modal sheet sizing with higher specificity */
+#modal.public-profile-mode.modal-backdrop{
+  align-items:stretch!important;
+  justify-content:stretch!important;
+  padding:0!important;
+}
+#modal.public-profile-mode .modal-panel{
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  max-width:none!important;
+  height:100dvh!important;
+  min-height:100dvh!important;
+  max-height:100dvh!important;
+  margin:0!important;
+  padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 18px)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  border:0!important;
+  border-radius:0!important;
+  transform:translateY(24px);
+  transition:transform .42s cubic-bezier(.22,.8,.22,1)!important;
+}
+#modal.public-profile-mode.open .modal-panel{transform:translateY(0)}
+#modal.public-profile-mode #modal-content{
+  display:block!important;
+  flex:1 0 auto!important;
+  width:100%!important;
+  min-height:100%!important;
+  overflow:visible!important;
+}
+#modal.public-profile-mode .public-profile-screen{
+  box-sizing:border-box;
+  width:100%!important;
+  min-height:100%!important;
+  height:auto!important;
+  border-radius:0!important;
+  overflow:visible!important;
+  padding-bottom:calc(24px + env(safe-area-inset-bottom));
+}
+#modal.public-profile-mode .modal-close{
+  position:fixed!important;
+  top:calc(env(safe-area-inset-top) + 12px)!important;
+  right:16px!important;
+  z-index:20!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #modal.public-profile-mode .modal-panel{transition:none!important;transform:none!important}
+}
