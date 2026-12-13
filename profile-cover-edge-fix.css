@@ -1,4 +1,4 @@
-/* 1WORLD profile cover: true edge-to-edge on mobile, preserving the uploaded image's natural ratio. */
+/* 1WORLD profile cover: edge-to-edge on mobile with square bottom corners and no image crop. */
 @media (max-width: 699px) {
   #page-profile > .profile-cover {
     display: block !important;
@@ -9,7 +9,7 @@
     margin-left: calc(50% - 50vw) !important;
     margin-right: 0 !important;
     margin-top: 0 !important;
-    border-radius: 0 0 18px 18px !important;
+    border-radius: 0 !important;
     clip-path: none !important;
     overflow: hidden !important;
     background: #111719 !important;
@@ -24,12 +24,11 @@
     background-size: 100% 100% !important;
     background-repeat: no-repeat !important;
     background-position: center top !important;
-    border-radius: 0 0 18px 18px !important;
+    border-radius: 0 !important;
   }
 }
 
-/* The JS sets the cover's aspect ratio from the original uploaded image.
-   Keep that ratio so the top and bottom of the photo are not cropped. */
+/* Preserve the uploaded cover image's natural aspect ratio. */
 #page-profile > .profile-cover.has-cover-photo {
   height: auto !important;
   min-height: 0 !important;
