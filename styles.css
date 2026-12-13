@@ -5071,3 +5071,15 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
 
 /* Public profiles must never inherit the old lime placeholder cover. Uploaded covers use .public-profile-cover only. */
 .reel-creator-cover{display:none!important;height:0!important;min-height:0!important;background:none!important}
+
+
+/* 1WORLD public member profile: immersive full-screen presentation */
+.modal-backdrop.public-profile-mode{align-items:stretch;justify-content:stretch;background:rgba(5,9,15,.72)}
+.modal-backdrop.public-profile-mode .modal-panel{width:100%;max-width:none;height:100dvh;max-height:100dvh;min-height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:0;border-radius:0;padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 18px);background:var(--app-bg,#101518);box-shadow:none;transform:translateY(28px);transition:transform .42s cubic-bezier(.22,.8,.22,1)}
+.modal-backdrop.public-profile-mode.open .modal-panel{transform:translateY(0)}
+.modal-backdrop.public-profile-mode #modal-content{min-height:100%}
+.modal-backdrop.public-profile-mode .modal-close{position:fixed;z-index:8;top:calc(env(safe-area-inset-top) + 14px);right:16px;width:42px;height:42px;border-radius:50%;background:rgba(42,51,57,.9);color:#f3f6f8;font-size:25px;display:grid;place-items:center;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.modal-backdrop.public-profile-mode .public-profile-screen{min-height:100%;height:auto;border-radius:0;overflow:visible;padding-bottom:24px}
+.modal-backdrop.public-profile-mode .public-profile-head{padding-left:24px;padding-right:24px}
+.modal-backdrop.public-profile-mode .public-profile-content{min-height:180px}
+@media(prefers-reduced-motion:reduce){.modal-backdrop.public-profile-mode .modal-panel{transition:none!important;transform:none!important}}
