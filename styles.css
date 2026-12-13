@@ -4242,24 +4242,30 @@ html[data-theme="dark"] #modal .file-picker-browse{
   background:#3b82f6!important;color:#fff!important;
 }
 
-/* Instagram-style pull-to-refresh indicator on Home */
-.home-refresh-indicator{height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;opacity:0;transition:height .2s ease,opacity .2s ease}
-.home-refresh-indicator.is-refreshing{height:44px;opacity:1}
-.home-refresh-indicator span{width:25px;height:25px;border:2.5px solid var(--line);border-top-color:var(--accent);border-right-color:var(--accent);border-radius:50%;animation:home-refresh-spin .7s linear infinite}
+/* Fansgram-style Home pull-to-refresh: arrow while pulling, spinner after release. */
+.home-refresh-indicator{
+ height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;
+ opacity:0;gap:8px;color:var(--muted);transition:height .18s ease,opacity .16s ease;
+}
+.home-refresh-indicator.is-pulling{opacity:1}
+.home-refresh-arrow{display:block;font-size:27px;line-height:1;font-weight:500}
+.home-refresh-spinner{
+ display:none;width:27px;height:27px;border:2.5px solid var(--line);
+ border-top-color:var(--accent);border-right-color:var(--accent);
+ border-radius:50%;animation:home-refresh-spin .7s linear infinite;
+}
+.home-refresh-indicator.is-refreshing{height:48px!important;opacity:1}
+.home-refresh-indicator.is-refreshing .home-refresh-arrow{display:none}
+.home-refresh-indicator.is-refreshing .home-refresh-spinner{display:block}
 @keyframes home-refresh-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.home-refresh-indicator span{animation-duration:1.8s}}
+@media(prefers-reduced-motion:reduce){.home-refresh-spinner{animation-duration:1.8s}}
 
-/* Keep the Home refresh spinner fully visible inside the Telegram app header. */
-.topbar{position:sticky;}
-.topbar .home-refresh-indicator{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:0;transform:translate(-50%,-50%);display:grid;place-items:center;overflow:visible;opacity:0;pointer-events:none;z-index:2;transition:opacity .16s ease}
-.topbar .home-refresh-indicator.is-refreshing{height:34px;opacity:1}
-.topbar .home-refresh-indicator span{display:block;width:27px;height:27px;border:2.5px solid var(--line);border-top-color:var(--accent);border-right-color:var(--accent);border-radius:50%;animation:home-refresh-spin .7s linear infinite}
-
-
-/* Keep 1WORLD header below Telegram's native controls while the feed scrolls underneath. */
+/* Keep the app header below Telegram's native Close/menu row; let page content scroll beneath it. */
+.app-shell{overflow:clip!important}
 .app-shell .topbar{
  position:sticky!important;
- top:70px!important;
+ top:calc(var(--oneworld-content-safe-top, env(safe-area-inset-top, 0px)) + 80px)!important;
+ margin-top:80px!important;
  left:auto!important;
  transform:none!important;
  width:100%!important;
