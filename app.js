@@ -550,7 +550,7 @@ function go(tab,fromBack=false){
  qsa('.page').forEach(x=>x.classList.toggle('active',x===p));
  qsa('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
  scrollHomeToTop();
- if(tab==='home')refreshHomeFeed();
+ // Switching into Home from another tab must not refresh the feed.
  haptic('medium');
 }
 function navigateBack(){
