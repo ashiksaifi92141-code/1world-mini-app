@@ -4248,3 +4248,9 @@ html[data-theme="dark"] #modal .file-picker-browse{
 .home-refresh-indicator span{width:25px;height:25px;border:2.5px solid var(--line);border-top-color:var(--accent);border-right-color:var(--accent);border-radius:50%;animation:home-refresh-spin .7s linear infinite}
 @keyframes home-refresh-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.home-refresh-indicator span{animation-duration:1.8s}}
+
+/* Keep the Home refresh spinner fully visible inside the Telegram app header. */
+.topbar{position:sticky;}
+.topbar .home-refresh-indicator{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:0;transform:translate(-50%,-50%);display:grid;place-items:center;overflow:visible;opacity:0;pointer-events:none;z-index:2;transition:opacity .16s ease}
+.topbar .home-refresh-indicator.is-refreshing{height:34px;opacity:1}
+.topbar .home-refresh-indicator span{display:block;width:27px;height:27px;border:2.5px solid var(--line);border-top-color:var(--accent);border-right-color:var(--accent);border-radius:50%;animation:home-refresh-spin .7s linear infinite}
