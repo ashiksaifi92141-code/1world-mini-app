@@ -1,0 +1,90 @@
+/* 1WORLD Live camera: true portrait 9:16, full-bleed video on phones. */
+#modal.live-stream-mode .one-live-stage{
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain!important;
+}
+#modal.live-stream-mode .one-live-layout{
+  flex:0 0 auto!important;
+  overflow:visible!important;
+  min-height:0!important;
+}
+#modal.live-stream-mode .one-live-main{
+  flex:0 0 auto!important;
+  min-width:0!important;
+}
+#modal.live-stream-mode .one-live-video{
+  position:relative!important;
+  display:block!important;
+  width:calc(100% + 32px)!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:9 / 16!important;
+  margin-left:-16px!important;
+  margin-right:-16px!important;
+  overflow:hidden!important;
+  border-left:0!important;
+  border-right:0!important;
+  border-radius:0!important;
+  background:#050b16!important;
+  isolation:isolate!important;
+}
+#modal.live-stream-mode .one-live-video-track{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center center!important;
+  background:transparent!important;
+  z-index:0!important;
+}
+#modal.live-stream-mode .one-live-video-top{
+  position:absolute!important;
+  z-index:2!important;
+  top:14px!important;
+  left:14px!important;
+  right:14px!important;
+  display:flex!important;
+  justify-content:space-between!important;
+  align-items:center!important;
+  pointer-events:none!important;
+}
+#modal.live-stream-mode .one-live-video-live,
+#modal.live-stream-mode .one-live-video-brand{
+  background:rgba(5,15,32,.34)!important;
+  border:1px solid rgba(190,215,255,.2)!important;
+  backdrop-filter:blur(14px) saturate(145%)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(145%)!important;
+}
+#modal.live-stream-mode .one-live-placeholder{
+  position:absolute!important;
+  inset:0!important;
+  z-index:1!important;
+  display:flex!important;
+  justify-content:center!important;
+  background:radial-gradient(ellipse at 50% 38%,rgba(44,103,190,.42),rgba(5,11,22,.96) 72%)!important;
+}
+#modal.live-stream-mode .one-live-chat{
+  flex:0 0 auto!important;
+  min-height:280px!important;
+  max-height:46dvh!important;
+}
+@media(max-width:700px){
+  #modal.live-stream-mode .one-live-video{
+    width:calc(100% + 32px)!important;
+    aspect-ratio:9 / 16!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+  }
+  #modal.live-stream-mode .one-live-chat{
+    min-height:250px!important;
+    max-height:44dvh!important;
+  }
+}
