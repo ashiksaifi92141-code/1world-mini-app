@@ -5035,3 +5035,5 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
     max-width:82%!important;
   }
 }
+
+.creator-profile-identity{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}.creator-profile-identity>div{min-width:0}.creator-profile-identity h2{margin:0}.creator-profile-identity p{margin:4px 0 0;color:var(--muted,#9ba8b9)}.creator-profile-follow{flex:0 0 auto;min-width:104px}.creator-profile-website{display:inline-block;margin:8px 0;color:var(--accent,#6da8ff);font-size:13px;overflow-wrap:anywhere}
