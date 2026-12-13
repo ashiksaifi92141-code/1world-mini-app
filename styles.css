@@ -5135,3 +5135,42 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
 @media(prefers-reduced-motion:reduce){
   #modal.public-profile-mode .modal-panel{transition:none!important;transform:none!important}
 }
+
+
+/* Public profile header: keep 1WORLD branding clear of Telegram's native top controls. */
+#modal.public-profile-mode .public-profile-topbar{
+  box-sizing:border-box;
+  width:100%;
+  min-height:64px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:0 20px;
+  margin-top:calc(env(safe-area-inset-top) + 92px);
+  position:relative;
+  z-index:2;
+}
+#modal.public-profile-mode .public-profile-brand{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  color:var(--text,#f5f7fa);
+  font:800 21px/1 Manrope, sans-serif;
+  letter-spacing:-.9px;
+}
+#modal.public-profile-mode .public-profile-brand i{
+  width:25px;height:25px;border-radius:8px;
+  display:grid;place-items:center;
+  background:var(--accent,#6da8ff);
+  color:#07111c;font-style:normal;font-size:17px;
+  transform:rotate(-5deg);
+}
+#modal.public-profile-mode .public-profile-head.no-cover .public-profile-avatar{margin-top:12px}
+#modal.public-profile-mode .public-profile-head.no-cover{padding-top:0}
+#modal.public-profile-mode .public-profile-grid .profile-tile{background:#151b20;contain:paint}
+#modal.public-profile-mode .public-profile-grid .profile-tile img{
+  display:block;width:100%;height:100%;object-fit:cover;
+  opacity:1;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  transform:translateZ(0);transition:none!important;
+}
+#modal.public-profile-mode .public-profile-grid .profile-tile{animation:none!important;transition:none!important}
