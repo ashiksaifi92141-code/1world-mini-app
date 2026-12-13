@@ -4588,3 +4588,9 @@ html[data-theme="dark"] #modal .file-picker-browse{
   #modal.live-stream-mode .one-live-chat-head{padding:8px 10px!important}
   #modal.live-stream-mode .one-live-chat-form{padding-top:7px!important;padding-bottom:7px!important}
 }
+
+
+/* Fine-tune Telegram native controls to 1WORLD header spacing. */
+@media(max-width:700px){
+  .app-shell .topbar{margin-top:48px!important;}
+}
