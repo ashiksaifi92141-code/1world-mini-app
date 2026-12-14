@@ -1,0 +1,51 @@
+/* 1WORLD experience polish: calm transitions and resilient media presentation. */
+:root{
+  --one-motion-ease:cubic-bezier(.22,.72,.18,1);
+  --one-motion-enter:420ms;
+}
+html,body{scroll-behavior:auto!important}
+@media(prefers-reduced-motion:no-preference){
+  .app-shell .page.active{
+    animation:oneWorldScreenEnter var(--one-motion-enter) var(--one-motion-ease) both!important;
+    backface-visibility:hidden;
+  }
+  @keyframes oneWorldScreenEnter{
+    from{opacity:0;transform:translate3d(0,10px,0)}
+    to{opacity:1;transform:translate3d(0,0,0)}
+  }
+  #page-profile.active{animation-duration:460ms!important}
+  .app-shell .page:not(.active){animation:none!important}
+  .bottom-nav .nav-item,
+  .topbar .icon-button,
+  .profile-tile,.post-card,.creator-row,.conversation,.reel-card{
+    transition:transform 260ms var(--one-motion-ease),opacity 260ms ease,
+      background-color 260ms ease,border-color 260ms ease,box-shadow 260ms ease!important;
+  }
+  .bottom-nav .nav-item:active:not(:disabled),
+  .profile-tile:active,.reel-card:active{transform:scale(.985)}
+  .modal-backdrop{transition:opacity 280ms ease!important}
+  .modal-panel{transition:transform 380ms var(--one-motion-ease),opacity 280ms ease!important}
+  .public-profile-screen{animation:oneWorldProfileEnter 400ms var(--one-motion-ease) both}
+  @keyframes oneWorldProfileEnter{
+    from{opacity:0;transform:translate3d(0,9px,0)}
+    to{opacity:1;transform:translate3d(0,0,0)}
+  }
+}
+.app-shell img,.app-shell video,#modal-content img,#modal-content video{
+  transition:opacity 300ms ease;
+}
+.app-shell img:not(.media-ready),.app-shell video:not(.media-ready),
+#modal-content img:not(.media-ready),#modal-content video:not(.media-ready){
+  opacity:.08;
+}
+.app-shell img.media-ready,.app-shell video.media-ready,
+#modal-content img.media-ready,#modal-content video.media-ready{opacity:1}
+.app-shell img.media-failed,.app-shell video.media-failed,
+#modal-content img.media-failed,#modal-content video.media-failed{opacity:0!important}
+.app-shell .media-load-failed,#modal-content .media-load-failed{
+  background:linear-gradient(135deg,rgba(75,141,255,.10),rgba(255,255,255,.035))!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell .page.active,.public-profile-screen{animation:none!important}
+  .app-shell img,.app-shell video,#modal-content img,#modal-content video{transition:none!important}
+}
