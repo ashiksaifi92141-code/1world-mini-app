@@ -5174,3 +5174,32 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
   transform:translateZ(0);transition:none!important;
 }
 #modal.public-profile-mode .public-profile-grid .profile-tile{animation:none!important;transition:none!important}
+
+
+/* 1WORLD public-profile top safe-area correction.
+   Reserve space for Telegram's native Close / menu controls on iOS.
+   Keep the brand row visible and prevent the avatar from entering that area. */
+@media (max-width: 700px) {
+  #modal.public-profile-mode .public-profile-topbar {
+    display: flex !important;
+    position: relative !important;
+    z-index: 3 !important;
+    box-sizing: border-box !important;
+    min-height: 64px !important;
+    margin-top: max(112px, calc(env(safe-area-inset-top, 0px) + 96px)) !important;
+    padding: 0 20px !important;
+  }
+  #modal.public-profile-mode .public-profile-brand {
+    position: relative !important;
+    z-index: 3 !important;
+    line-height: 1 !important;
+  }
+  #modal.public-profile-mode .public-profile-head {
+    position: relative !important;
+    z-index: 1 !important;
+  }
+  #modal.public-profile-mode .modal-close {
+    top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
+    z-index: 20 !important;
+  }
+}
