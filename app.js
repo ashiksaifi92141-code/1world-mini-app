@@ -1039,14 +1039,14 @@ async function searchDiscoverPeople(rawQuery,sequence){
  if(!sb||!user||!query||sequence!==discoverSearchSeq)return;
  const fields='id,username,display_name,bio,avatar_url',handle=query.replace(/^@+/,'').trim().toLowerCase();
  try{
-  const exact=handle?await sb.from('profiles').select(fields).eq('username',handle).neq('id',user.id).limit(1):{data:[],error:null};
+  const exact=handle?await sb.from('profiles').select(fields).ilike('username',handle).neq('id',user.id).limit(1):{data:[],error:null};
   if(exact.error)throw exact.error;
   let results=Array.isArray(exact.data)?exact.data:[];
   if(!results.length){
-   const pattern='%'+query.replace(/[\\%_]/g,'\\$&')+'%';
+   const namePattern='%'+query.replace(/^@+/,'').replace(/[\\%_]/g,'\\const pattern='%'+query.replace(/[\\%_]/g,'\\$&')+'%';')+'%',handlePattern='%'+handle.replace(/[\\%_]/g,'\\const pattern='%'+query.replace(/[\\%_]/g,'\\$&')+'%';')+'%';
    const [byName,byHandle]=await Promise.all([
-    sb.from('profiles').select(fields).ilike('display_name',pattern).neq('id',user.id).order('display_name',{ascending:true}).limit(25),
-    sb.from('profiles').select(fields).ilike('username',pattern).neq('id',user.id).order('username',{ascending:true}).limit(25)
+    sb.from('profiles').select(fields).ilike('display_name',namePattern).neq('id',user.id).order('display_name',{ascending:true}).limit(25),
+    sb.from('profiles').select(fields).ilike('username',handlePattern).neq('id',user.id).order('username',{ascending:true}).limit(25)
    ]);
    if(byName.error)throw byName.error;if(byHandle.error)throw byHandle.error;
    const unique=new Map();[...(byName.data||[]),...(byHandle.data||[])].forEach(p=>{if(p?.id)unique.set(String(p.id),p)});
