@@ -292,17 +292,50 @@ async function signedStorageUrl(rawUrl){
  if(!rawUrl||typeof rawUrl!=='string')return rawUrl||'';
  const sb=authClient();if(!sb)return rawUrl;
  let parsed;try{parsed=new URL(rawUrl,location.href)}catch{return rawUrl}
- const match=parsed.pathname.match(/\/storage\/v1\/object\/public\/(post-media|profile-media)\/(.+)$/);
+ // Refresh both stored public URLs and previously issued signed URLs. A signed
+ // URL can expire while the app stays open, especially on long-running sessions.
+ const match=parsed.pathname.match(/\/storage\/v1\/object\/(?:public|sign)\/(post-media|profile-media)\/(.+)$/);
  if(!match)return rawUrl;
- const bucketName=match[1],path=decodeURIComponent(match[2]),cacheKey=bucketName+'/'+path;
+ let path;try{path=decodeURIComponent(match[2])}catch{return rawUrl}
+ const bucketName=match[1],cacheKey=bucketName+'/'+path;
  const cached=signedMediaUrlCache.get(cacheKey);
- if(cached&&cached.expiresAt>Date.now()+60000)return cached.url;
+ if(cached&&cached.expiresAt>Date.now()+90000)return cached.url;
  const {data,error}=await sb.storage.from(bucketName).createSignedUrl(path,3600);
  if(error)throw error;
  if(!data?.signedUrl)throw new Error('Could not securely open media. Please refresh and try again.');
  signedMediaUrlCache.set(cacheKey,{url:data.signedUrl,expiresAt:Date.now()+3500000});
  return data.signedUrl;
 }
+// Media is progressively revealed when decoded. If a signed Storage URL has
+// expired, retry it once with a fresh URL instead of leaving a broken tile.
+function markOneWorldMediaReady(event){
+ const el=event.target;
+ if(!(el instanceof HTMLImageElement||el instanceof HTMLVideoElement))return;
+ el.classList.remove('media-failed');el.classList.add('media-ready');
+ el.parentElement?.classList.remove('media-load-failed');
+}
+document.addEventListener('load',markOneWorldMediaReady,true);
+document.addEventListener('loadeddata',markOneWorldMediaReady,true);
+document.addEventListener('loadedmetadata',markOneWorldMediaReady,true);
+document.addEventListener('error',event=>{
+ const el=event.target;
+ if(!(el instanceof HTMLImageElement||el instanceof HTMLVideoElement))return;
+ if(el.dataset.oneworldMediaRetry==='1'){
+  el.classList.add('media-failed');el.parentElement?.classList.add('media-load-failed');return;
+ }
+ const source=el.currentSrc||el.getAttribute('src')||'';
+ if(!source||source.startsWith('blob:')||source.startsWith('data:'))return;
+ el.dataset.oneworldMediaRetry='1';
+ const wasPlaying=el instanceof HTMLVideoElement&&!el.paused;
+ signedStorageUrl(source).then(fresh=>{
+  if(!fresh||fresh===source){el.classList.add('media-failed');el.parentElement?.classList.add('media-load-failed');return}
+  el.src=fresh;
+  if(el instanceof HTMLVideoElement){el.load();if(wasPlaying)el.play().catch(()=>{})}
+ }).catch(error=>{
+  console.warn('1WORLD media retry failed:',error);
+  el.classList.add('media-failed');el.parentElement?.classList.add('media-load-failed');
+ });
+},true);
 async function ensureAuthProfile(user,preferredName=''){
  const sb=authClient();if(!sb||!user)return null;
  const fields='id,username,display_name,bio,avatar_url,cover_url,website_url';
@@ -323,8 +356,8 @@ async function ensureAuthProfile(user,preferredName=''){
   myName=profile.display_name||user.user_metadata?.display_name||myName;
   myHandle=profile.username||myHandle;myBio=profile.bio||'';
   myWebsite=profile.website_url||'';
-  if(profile.avatar_url){avatarUrl=await signedStorageUrl(profile.avatar_url);profile.avatar_url=avatarUrl}
-  if(profile.cover_url){coverUrl=await signedStorageUrl(profile.cover_url);profile.cover_url=coverUrl;applyCoverPhoto(coverUrl)}
+  if(profile.avatar_url){try{avatarUrl=await signedStorageUrl(profile.avatar_url);profile.avatar_url=avatarUrl}catch(error){console.warn('1WORLD profile avatar load:',error);avatarUrl=profile.avatar_url}}
+  if(profile.cover_url){try{coverUrl=await signedStorageUrl(profile.cover_url);profile.cover_url=coverUrl;applyCoverPhoto(coverUrl)}catch(error){console.warn('1WORLD profile cover load:',error);coverUrl=profile.cover_url;applyCoverPhoto(coverUrl)}}
   saveProfileDetails();
   renderStories();renderProfile();
  }
@@ -380,8 +413,16 @@ async function loadCloudPosts(){
  if(error)throw error;
  const rows=Array.isArray(data)?data:[];
  await Promise.all(rows.map(async row=>{
-  if(row.media_url)row.media_url=await signedStorageUrl(row.media_url);
-  if(row.author?.avatar_url)row.author.avatar_url=await signedStorageUrl(row.author.avatar_url);
+  if(row.media_url){
+   const raw=row.media_url;
+   try{row.media_url=await signedStorageUrl(raw)}
+   catch(error){console.warn('1WORLD post media URL:',row.id,error);row.media_url=raw}
+  }
+  if(row.author?.avatar_url){
+   const rawAvatar=row.author.avatar_url;
+   try{row.author.avatar_url=await signedStorageUrl(rawAvatar)}
+   catch(error){console.warn('1WORLD author avatar URL:',row.id,error);row.author.avatar_url=rawAvatar}
+  }
  }));
  const remoteIds=new Set(rows.map(row=>String(row.id)));
  const remoteMine=[],remoteOthers=[];
@@ -959,7 +1000,7 @@ async function deleteUserContent(kind,id){
   }catch(error){console.error('1WORLD delete content:',error);if(button){button.disabled=false;button.textContent='Try again'}toast('Could not delete: '+String(error?.message||'Please try again').slice(0,100))}
  }
 function renderTopics(){$('#topics').innerHTML=[['01','#SlowLiving','12.8k posts'],['02','#CityAfterDark','8.4k posts'],['03','#CreativeMinds','6.2k posts'],['04','#WeekendWanders','4.9k posts']].map(t=>'<button class="trend-card" data-topic="'+t[1]+'"><small>TRENDING · '+t[0]+'</small><b>'+t[1]+'</b><span>'+t[2]+'</span></button>').join('')}
-async function loadCloudPeople(){const sb=authClient(),user=authUser;if(!sb||!user){discoverProfiles=[];following.clear();renderPeople();return}const [{data:profiles,error:profileError},{data:edges,error:followError}]=await Promise.all([sb.from('profiles').select('id,username,display_name,bio,avatar_url').neq('id',user.id).order('created_at',{ascending:false}).limit(60),sb.from('follows').select('following_id').eq('follower_id',user.id)]);if(profileError)throw profileError;if(followError)throw followError;discoverProfiles=Array.isArray(profiles)?profiles:[];await Promise.all(discoverProfiles.map(async p=>{if(p.avatar_url)p.avatar_url=await signedStorageUrl(p.avatar_url)}));following=new Set((Array.isArray(edges)?edges:[]).map(edge=>String(edge.following_id)));renderPeople()}
+async function loadCloudPeople(){const sb=authClient(),user=authUser;if(!sb||!user){discoverProfiles=[];following.clear();renderPeople();return}const [{data:profiles,error:profileError},{data:edges,error:followError}]=await Promise.all([sb.from('profiles').select('id,username,display_name,bio,avatar_url').neq('id',user.id).order('created_at',{ascending:false}).limit(60),sb.from('follows').select('following_id').eq('follower_id',user.id)]);if(profileError)throw profileError;if(followError)throw followError;discoverProfiles=Array.isArray(profiles)?profiles:[];await Promise.all(discoverProfiles.map(async p=>{if(p.avatar_url){const raw=p.avatar_url;try{p.avatar_url=await signedStorageUrl(raw)}catch(error){console.warn('1WORLD creator avatar URL:',p.id,error);p.avatar_url=raw}}}));following=new Set((Array.isArray(edges)?edges:[]).map(edge=>String(edge.following_id)));renderPeople()}
 function renderPeople(){const q=($('#discover-search').value||'').toLowerCase();const list=discoverProfiles.filter(p=>(p.display_name+' '+p.username+' '+(p.bio||'')).toLowerCase().includes(q));$('#people').innerHTML=list.map(p=>'<div class="creator-row">'+(p.avatar_url?'<img class="avatar" src="'+esc(p.avatar_url)+'" alt="">':avatar((p.display_name||p.username||'1').charAt(0).toUpperCase()))+'<div class="creator-info"><button type="button" class="member-profile-link" data-member-profile="'+esc(p.username)+'">'+esc(p.display_name||p.username)+'</button><button type="button" class="member-username-link" data-member-profile="'+esc(p.username)+'">@'+esc(p.username)+'</button>'+(p.bio?'<small>'+esc(p.bio)+'</small>':'')+'</div><button class="follow-button '+(following.has(String(p.id))?'following':'')+'" data-follow="'+esc(p.id)+'">'+(following.has(String(p.id))?'Following':'Follow')+'</button></div>').join('')||'<div class="empty-state">'+(authUser?'No other 1WORLD members found yet.':'Sign in to discover 1WORLD members.')+'</div>'}
 function renderDiscoverPosts(){$('#discover-posts').innerHTML=[...myPosts,...posts].filter(p=>p.image).map(p=>'<button class="discover-tile" data-open-post="'+p.id+'"><img src="'+esc(p.image)+'" loading="lazy" alt="Explore post"></button>').join('')}
 function reelItems(){const cloud=[...myPosts,...posts].filter(p=>String(p.mediaType||'').startsWith('video')&&p.image).map(p=>({...p,video:true,cloud:/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(p.id)),user:p.user||'@'+myHandle}));const merged=[...cloud,...userReels.filter(r=>!cloud.some(p=>String(p.id)===String(r.id))).map(r=>({...r,user:r.user||'@'+myHandle,authorName:r.authorName||myName}))];return merged.map(r=>({...r,...reelState(r.id)}))}
