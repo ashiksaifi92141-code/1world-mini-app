@@ -815,8 +815,12 @@ document.addEventListener('touchstart',e=>{
  homePullTracking=false;homePullClaimed=false;
  if(activeTab!=='home'||homeFeedRefreshing||$('#modal')?.classList.contains('open')||e.touches.length!==1)return;
  if(e.target.closest('input,textarea,select,button,a,.stories-rail,.horizontal-scroll,[data-tab]'))return;
- const shell=$('.app-shell'),root=document.scrollingElement;
- const atTop=(window.scrollY||window.pageYOffset||0)<=1&&(!root||root.scrollTop<=1)&&(!shell||shell.scrollTop<=1);
+ const shell=$('.app-shell'),main=$('.main-content'),root=document.scrollingElement;
+ /* The real scroll container is .main-content (not window or #app).
+    Never classify a normal in-feed swipe as pull-to-refresh. */
+ const atTop=(!main||main.scrollTop<=1)&&
+  (window.scrollY||window.pageYOffset||0)<=1&&
+  (!root||root.scrollTop<=1)&&(!shell||shell.scrollTop<=1);
  if(atTop){homePullStartY=e.touches[0].clientY;homePullTracking=true}
 },{passive:true});
 document.addEventListener('touchmove',e=>{
