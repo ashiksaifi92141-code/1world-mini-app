@@ -218,29 +218,47 @@ function startLiveNotificationRealtime(user){
  const sb=authClient();if(!sb||!user?.id)return;
  liveNotificationChannel=sb.channel('1world-live-notifications-'+user.id)
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'recipient_id=eq.'+user.id},payload=>{
-   const n=payload.new;if(n?.type!=='live_started')return;
+   const n=payload.new;if(!n)return;
    setNotificationBell(true);
-   toast((n.title||'A creator you follow is live')+' · Tap the bell to watch');
-   try{tg?.HapticFeedback?.notificationOccurred?.('success')}catch(_){}
+   if(n.type==='new_follower'){
+    const d=n.data||{},name=d.actor_display_name||d.actor_username||'Someone';
+    showActivityToast(name+' started following you',d.actor_avatar_url||'',d.actor_username||'',d.actor_id||n.actor_id||'');
+    haptic('success');
+   }else if(n.type==='live_started'){
+    toast((n.title||'A creator you follow is live')+' · Tap the bell to watch');
+    haptic('success');
+   }else return;
    const list=document.querySelector('#notification-live-list');
    if(list&&document.querySelector('#modal')?.classList.contains('open'))loadLiveNotifications();
-  }).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('1WORLD live notifications realtime:',status)});
+  }).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('1WORLD notifications realtime:',status)});
+}
+function showActivityToast(title,avatarUrl,username,userId){
+ const old=document.querySelector('.oneworld-activity-toast');old?.remove();
+ const el=document.createElement('button');el.type='button';el.className='oneworld-activity-toast';
+ const avatar=avatarUrl?'<img src="'+esc(avatarUrl)+'" alt="">':'<span>' + esc((username||title||'1').replace(/^@/,'').charAt(0).toUpperCase()) + '</span>';
+ el.innerHTML='<span class="oneworld-activity-avatar">'+avatar+'</span><span class="oneworld-activity-copy"><b>'+esc(title)+'</b><small>Tap to view profile</small></span><span class="oneworld-activity-arrow">›</span>';
+ el.addEventListener('click',()=>{el.remove();openReelCreatorProfile(username,userId)});
+ document.body.appendChild(el);
+ requestAnimationFrame(()=>el.classList.add('is-visible'));
+ clearTimeout(showActivityToast.timer);showActivityToast.timer=setTimeout(()=>{el.classList.remove('is-visible');setTimeout(()=>el.remove(),360)},5200);
 }
 async function loadLiveNotifications(){
  const user=authUser,sb=authClient(),list=document.querySelector('#notification-live-list');if(!list)return;
- if(!user||!sb){list.innerHTML='<div class="notification-empty"><b>Sign in to see live notifications</b><span>Live alerts from creators you follow will appear here.</span></div>';return}
- list.innerHTML='<div class="notification-loading">Loading your live alerts…</div>';
+ if(!user||!sb){list.innerHTML='<div class="notification-empty"><b>Sign in to see notifications</b><span>New followers and live activity will appear here.</span></div>';return}
+ list.innerHTML='<div class="notification-loading"><span class="notification-spinner"></span>Loading activity…</div>';
  try{
-  const result=await sb.from('notifications').select('id,actor_id,type,title,body,related_id,data,read_at,created_at').eq('recipient_id',user.id).eq('type','live_started').order('created_at',{ascending:false}).limit(50);
+  const result=await sb.from('notifications').select('id,actor_id,type,title,body,related_id,data,read_at,created_at').eq('recipient_id',user.id).in('type',['live_started','new_follower']).order('created_at',{ascending:false}).limit(60);
   if(result.error)throw result.error;
   const rows=result.data||[];
   setNotificationBell(rows.some(n=>!n.read_at));
-  if(!rows.length){list.innerHTML='<div class="notification-empty"><b>No live notifications yet</b><span>When someone you follow starts a live, their alert will appear here.</span></div>';return}
+  if(!rows.length){list.innerHTML='<div class="notification-empty"><b>You’re all caught up</b><span>New followers and live activity will appear here.</span></div>';return}
   list.innerHTML=rows.map(n=>{
-   const d=n.data||{},name=d.host_display_name||d.host_username||'A creator you follow',avatar=d.host_avatar_url?'<img src="'+esc(d.host_avatar_url)+'" alt="">':'<span>'+esc(name.charAt(0).toUpperCase())+'</span>';
-   return '<article class="notification-live-card '+(n.read_at?'is-read':'is-unread')+'"><div class="notification-live-avatar">'+avatar+'</div><div class="notification-live-copy"><b>'+esc(n.title||name+' is live')+'</b><span>'+esc(n.body||'Join their live now')+'</span><small><i></i> LIVE · '+esc(notificationTime(n.created_at))+'</small></div><button type="button" class="notification-join-button" data-notification-join="'+esc(n.related_id||'')+'" data-notification-id="'+esc(n.id)+'">Watch</button></article>';
+   const d=n.data||{},isFollow=n.type==='new_follower',name=isFollow?(d.actor_display_name||d.actor_username||'Someone'):(d.host_display_name||d.host_username||'A creator you follow'),username=isFollow?d.actor_username:d.host_username,actorId=isFollow?(d.actor_id||n.actor_id):d.host_id,photo=isFollow?d.actor_avatar_url:d.host_avatar_url,avatar=photo?'<img src="'+esc(photo)+'" alt="">':'<span>'+esc((name||'1').charAt(0).toUpperCase())+'</span>';
+   const title=n.title||(isFollow?name+' started following you':name+' is live');
+   const action=isFollow?'<button type="button" class="notification-join-button" data-notification-profile="'+esc(username||'')+'" data-notification-profile-id="'+esc(actorId||'')+'" data-notification-id="'+esc(n.id)+'">View</button>':'<button type="button" class="notification-join-button" data-notification-join="'+esc(n.related_id||'')+'" data-notification-id="'+esc(n.id)+'">Watch</button>';
+   return '<article class="notification-live-card '+(n.read_at?'is-read':'is-unread')+' '+(isFollow?'notification-follow-card':'')+'"><button type="button" class="notification-live-avatar notification-profile-open" data-notification-profile="'+esc(username||'')+'" data-notification-profile-id="'+esc(actorId||'')+'" data-notification-id="'+esc(n.id)+'" aria-label="Open '+esc(name)+' profile">'+avatar+'</button><button type="button" class="notification-live-copy notification-profile-open" data-notification-profile="'+esc(username||'')+'" data-notification-profile-id="'+esc(actorId||'')+'" data-notification-id="'+esc(n.id)+'"><b>'+esc(title)+'</b><span>'+esc(n.body|| (isFollow?'View their profile':'Join their live now'))+'</span><small><i></i> '+(isFollow?'NEW FOLLOWER':'LIVE')+' · '+esc(notificationTime(n.created_at))+'</small></button>'+action+'</article>';
   }).join('');
- }catch(error){console.error('1WORLD live notification load:',error);list.innerHTML='<div class="notification-empty"><b>Live notifications could not load</b><span>'+esc((error.message||'Please try again').slice(0,150))+'</span></div>'}
+ }catch(error){console.error('1WORLD notifications load:',error);list.innerHTML='<div class="notification-empty"><b>Notifications could not load</b><span>'+esc((error.message||'Please try again').slice(0,150))+'</span></div>'}
 }
 function authClient(){return window.ONEWORLD_SUPABASE||null}
 function openAccount(){
@@ -580,7 +598,7 @@ function startHomeHeadline(){
 }
 
 function avatar(initial,src){return '<span class="avatar">'+(src?'<img src="'+esc(src)+'" alt="">':esc(initial))+'</span>'}
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2200)}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2600)}
 let lastHapticAt=0;
 function haptic(kind='selection'){
  const now=Date.now();if(now-lastHapticAt<65)return;lastHapticAt=now;
@@ -1001,7 +1019,7 @@ async function deleteUserContent(kind,id){
  }
 function renderTopics(){$('#topics').innerHTML=[['01','#SlowLiving','12.8k posts'],['02','#CityAfterDark','8.4k posts'],['03','#CreativeMinds','6.2k posts'],['04','#WeekendWanders','4.9k posts']].map(t=>'<button class="trend-card" data-topic="'+t[1]+'"><small>TRENDING · '+t[0]+'</small><b>'+t[1]+'</b><span>'+t[2]+'</span></button>').join('')}
 async function loadCloudPeople(){const sb=authClient(),user=authUser;if(!sb||!user){discoverProfiles=[];following.clear();renderPeople();return}const [{data:profiles,error:profileError},{data:edges,error:followError}]=await Promise.all([sb.from('profiles').select('id,username,display_name,bio,avatar_url').neq('id',user.id).order('created_at',{ascending:false}).limit(60),sb.from('follows').select('following_id').eq('follower_id',user.id)]);if(profileError)throw profileError;if(followError)throw followError;discoverProfiles=Array.isArray(profiles)?profiles:[];await Promise.all(discoverProfiles.map(async p=>{if(p.avatar_url){const raw=p.avatar_url;try{p.avatar_url=await signedStorageUrl(raw)}catch(error){console.warn('1WORLD creator avatar URL:',p.id,error);p.avatar_url=raw}}}));following=new Set((Array.isArray(edges)?edges:[]).map(edge=>String(edge.following_id)));renderPeople()}
-function renderPeople(){const q=($('#discover-search').value||'').toLowerCase();const list=discoverProfiles.filter(p=>(p.display_name+' '+p.username+' '+(p.bio||'')).toLowerCase().includes(q));$('#people').innerHTML=list.map(p=>'<div class="creator-row">'+(p.avatar_url?'<img class="avatar" src="'+esc(p.avatar_url)+'" alt="">':avatar((p.display_name||p.username||'1').charAt(0).toUpperCase()))+'<div class="creator-info"><button type="button" class="member-profile-link" data-member-profile="'+esc(p.username)+'">'+esc(p.display_name||p.username)+'</button><button type="button" class="member-username-link" data-member-profile="'+esc(p.username)+'">@'+esc(p.username)+'</button>'+(p.bio?'<small>'+esc(p.bio)+'</small>':'')+'</div><button class="follow-button '+(following.has(String(p.id))?'following':'')+'" data-follow="'+esc(p.id)+'">'+(following.has(String(p.id))?'Following':'Follow')+'</button></div>').join('')||'<div class="empty-state">'+(authUser?'No other 1WORLD members found yet.':'Sign in to discover 1WORLD members.')+'</div>'}
+function renderPeople(){const q=($('#discover-search').value||'').toLowerCase();const list=discoverProfiles.filter(p=>(p.display_name+' '+p.username+' '+(p.bio||'')).toLowerCase().includes(q));$('#people').innerHTML=list.map(p=>'<div class="creator-row"><button type="button" class="creator-avatar-open" data-member-profile="'+esc(p.username)+'" data-member-profile-id="'+esc(p.id)+'" aria-label="Open '+esc(p.username)+' profile">'+(p.avatar_url?'<img class="avatar" src="'+esc(p.avatar_url)+'" alt="">':avatar((p.display_name||p.username||'1').charAt(0).toUpperCase()))+'</button><div class="creator-info"><button type="button" class="member-profile-link" data-member-profile="'+esc(p.username)+'" data-member-profile-id="'+esc(p.id)+'">'+esc(p.display_name||p.username)+'</button><button type="button" class="member-username-link" data-member-profile="'+esc(p.username)+'" data-member-profile-id="'+esc(p.id)+'">@'+esc(p.username)+'</button>'+(p.bio?'<small>'+esc(p.bio)+'</small>':'')+'</div><button class="follow-button '+(following.has(String(p.id))?'following':'')+'" data-follow="'+esc(p.id)+'">'+(following.has(String(p.id))?'Following':'Follow')+'</button></div>').join('')||'<div class="empty-state">'+(authUser?'No other 1WORLD members found yet.':'Sign in to discover 1WORLD members.')+'</div>'}
 function renderDiscoverPosts(){$('#discover-posts').innerHTML=[...myPosts,...posts].filter(p=>p.image).map(p=>'<button class="discover-tile" data-open-post="'+p.id+'"><img src="'+esc(p.image)+'" loading="lazy" alt="Explore post"></button>').join('')}
 function reelItems(){const cloud=[...myPosts,...posts].filter(p=>String(p.mediaType||'').startsWith('video')&&p.image).map(p=>({...p,video:true,cloud:/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(p.id)),user:p.user||'@'+myHandle}));const merged=[...cloud,...userReels.filter(r=>!cloud.some(p=>String(p.id)===String(r.id))).map(r=>({...r,user:r.user||'@'+myHandle,authorName:r.authorName||myName}))];return merged.map(r=>({...r,...reelState(r.id)}))}
 function reelAuthor(r){const own=!!authUser&&String(r.authorId||'')===String(authUser.id);if(own)return {name:r.authorName||r.name||myName,user:r.user||'@'+myHandle,initial:(r.authorName||r.name||myName||'A').charAt(0).toUpperCase(),photo:avatarUrl||r.photo||'',bio:myBio,own:true};const c=creators.find(x=>x.user===r.user);return c?{...c,photo:photo(c.photo),own:false}:{name:r.name||r.authorName||r.user||'1WORLD creator',user:r.user||'@creator',initial:r.initial||(r.name||'1').charAt(0).toUpperCase(),photo:r.photo||'',bio:'Creator on 1WORLD',own:false}}
@@ -1009,7 +1027,7 @@ async function openReelCreatorProfile(user,userId){
  if(authUser&&userId&&String(userId)===String(authUser.id)){closeModal();go('profile');return}
  if(user==='@'+myHandle){closeModal();go('profile');return}
  const username=String(user||'').replace(/^@/,'').trim();
- if(!username){toast('Profile is not available');return}
+ if(!username&&!userId){toast('Profile is not available');return}
  const sb=authClient();let c=null;
  if(sb){
   try{
@@ -1228,7 +1246,7 @@ document.addEventListener('click',async e=>{
  t=e.target.closest('button[data-like]');if(t){e.preventDefault();e.stopPropagation();const p=posts.find(x=>String(x.id)===t.dataset.like)||myPosts.find(x=>String(x.id)===t.dataset.like);if(!p)return;const previousLiked=!!p.liked;p.liked=!previousLiked;saveSocialState();t.classList.toggle('liked',p.liked);t.setAttribute('aria-pressed',String(p.liked));const n=t.querySelector('span');if(n)n.textContent=p.likes+(p.liked?1:0);const svg=t.querySelector('svg');if(svg){svg.classList.remove('heart-pop');void svg.getBoundingClientRect();if(p.liked)svg.classList.add('heart-pop')}persistPostLikeChange(p,t,previousLiked);haptic('light');return}
  t=e.target.closest('[data-save]');if(t){const p=posts.find(x=>x.id===+t.dataset.save)||myPosts.find(x=>x.id===+t.dataset.save);if(p)p.saved=!p.saved;renderFeed();renderProfile();toast(p?.saved?'Saved to collection':'Removed from saved');return}
  t=e.target.closest('button[data-comment]');if(t){e.preventDefault();e.stopPropagation();commentModal(+t.dataset.comment);return}
- t=e.target.closest('[data-follow]');if(t){const targetId=t.dataset.follow;if(!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(targetId)){toast('Demo creators cannot be followed yet');return}if(!authUser){toast('Sign in to follow members');return}const wasFollowing=following.has(targetId);t.disabled=true;try{const sb=authClient();if(!sb)throw new Error('Account service unavailable.');const result=wasFollowing?await sb.from('follows').delete().eq('follower_id',authUser.id).eq('following_id',targetId):await sb.from('follows').insert({follower_id:authUser.id,following_id:targetId});if(result.error)throw result.error;if(wasFollowing)following.delete(targetId);else following.add(targetId);t.classList.toggle('following',!wasFollowing);t.textContent=wasFollowing?'Follow':'Following';t.disabled=false;renderPeople();haptic();toast(wasFollowing?'Unfollowed':'Following')}catch(error){console.error('1WORLD follow sync:',error);toast('Follow update failed: '+(error?.message||'Please try again').slice(0,100));t.disabled=false}return}
+ t=e.target.closest('[data-follow]');if(t){const targetId=t.dataset.follow;if(!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(targetId)){toast('Demo creators cannot be followed yet');return}if(!authUser){toast('Sign in to follow members');return}const wasFollowing=following.has(targetId);t.disabled=true;try{const sb=authClient();if(!sb)throw new Error('Account service unavailable.');const result=wasFollowing?await sb.from('follows').delete().eq('follower_id',authUser.id).eq('following_id',targetId):await sb.from('follows').insert({follower_id:authUser.id,following_id:targetId});if(result.error)throw result.error;if(wasFollowing)following.delete(targetId);else following.add(targetId);qsa('[data-follow="'+targetId+'"]').forEach(button=>{button.classList.toggle('following',!wasFollowing);button.textContent=wasFollowing?'Follow':'Following';button.disabled=false});renderPeople();if(!wasFollowing){const count=$('.public-profile-stats [data-profile-followers]');if(count)count.textContent=String(Number(count.textContent||0)+1)}haptic('success');toast(wasFollowing?'Unfollowed':'Following');}catch(error){console.error('1WORLD follow sync:',error);toast('Follow update failed: '+(error?.message||'Please try again').slice(0,100));t.disabled=false}return}
  t=e.target.closest('[data-share]');if(t){shareModal(t.dataset.share);return}
  t=e.target.closest('[data-share-next]');if(t){const id=t.dataset.shareNext,selected=qsa('.share-person-check:checked').map(x=>x.value),url=location.href.split('#')[0]+'#post-'+encodeURIComponent(id),names=selected.map(user=>creators.find(c=>c.user===user)?.name).filter(Boolean);const shareData={title:'1WORLD post',text:names.length?'Shared with you on 1WORLD':'Check out this post on 1WORLD',url};if(navigator.share){navigator.share(shareData).then(()=>{closeModal();toast('Share sheet opened')}).catch(error=>{if(error?.name!=='AbortError')toast('Sharing was cancelled or unavailable')})}else{navigator.clipboard?.writeText(url).then(()=>{closeModal();toast('Post link copied')}).catch(()=>toast('Sharing is not available in this browser'))}return}
  t=e.target.closest('[data-request-accept]');if(t){const name=t.dataset.requestAccept,req=requests.find(x=>x.name===name);if(req){requests=requests.filter(x=>x.name!==name);chats.unshift({...req,last:req.last,time:'now',unread:false});messages[name]=messages[name]||[];renderInbox();toast('Message request accepted');}return}
@@ -1255,7 +1273,8 @@ document.addEventListener('click',async e=>{
  t=e.target.closest('[data-reel-comment]');if(t){reelCommentModal(t.dataset.reelComment);return}
  t=e.target.closest('[data-reel-share]');if(t){shareReel(t.dataset.reelShare);return}
  t=e.target.closest('[data-reel-caption-toggle]');if(t){const caption=t.closest('[data-reel-caption]'),content=caption?.querySelector('.reel-caption-content');if(caption&&content){const expanded=t.getAttribute('aria-expanded')!=='true';content.textContent=expanded?content.dataset.captionFull:content.dataset.captionPreview;caption.classList.toggle('is-expanded',expanded);t.textContent=expanded?'See less':'See more';t.setAttribute('aria-expanded',String(expanded));}return}
- t=e.target.closest('[data-member-profile]');if(t){openReelCreatorProfile(t.dataset.memberProfile);return}
+ t=e.target.closest('[data-member-profile]');if(t){openReelCreatorProfile(t.dataset.memberProfile,t.dataset.memberProfileId);return}
+ t=e.target.closest('[data-notification-profile]');if(t){const notificationId=t.dataset.notificationId;if(notificationId&&authClient()&&authUser)authClient().from('notifications').update({read_at:new Date().toISOString()}).eq('id',notificationId).eq('recipient_id',authUser.id).then(()=>setNotificationBell(false));closeModal();openReelCreatorProfile(t.dataset.notificationProfile,t.dataset.notificationProfileId);return}
  t=e.target.closest('[data-reel-author]');if(t){openReelCreatorProfile(t.dataset.reelAuthor,t.dataset.reelAuthorId);return}
  t=e.target.closest('[data-post-author]');if(t){openReelCreatorProfile(t.dataset.postAuthor,t.dataset.postAuthorId);return}
  t=e.target.closest('[data-reel]');if(t){openReelViewer(t.dataset.reel);return}
@@ -1418,7 +1437,7 @@ function notificationTime(value){
  return date.toLocaleString([],{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 }
 function openNotificationCenter(){
- const html='<div class="notification-center"><div class="notification-heading"><span class="notification-kicker">1WORLD · ACTIVITY</span><h2 id="modal-title">Notifications</h2><p>Live alerts from creators you follow.</p></div><section class="notification-section"><div class="notification-section-title"><span class="notification-section-icon live"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4-8.4a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14m14-14a10 10 0 0 1 0 14"/></svg></span><span><b>Live Notifications</b><small>When creators you follow go live</small></span><i class="notification-section-chevron">LIVE</i></div><div id="notification-live-list" class="notification-live-list"><div class="notification-loading">Loading your live alerts…</div></div></section><p class="notification-note">You’ll see new live alerts here as they happen.</p></div>';
+ const html='<div class="notification-center"><div class="notification-heading"><span class="notification-kicker">1WORLD · ACTIVITY</span><h2 id="modal-title">Notifications</h2><p>New followers and live activity, in real time.</p></div><section class="notification-section"><div class="notification-section-title"><span class="notification-section-icon live"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg></span><span><b>Recent activity</b><small>People connecting with your world</small></span><i class="notification-section-chevron">LIVE</i></div><div id="notification-live-list" class="notification-live-list"><div class="notification-loading"><span class="notification-spinner"></span>Loading activity…</div></div></section><p class="notification-note">Tap a follower to open their profile.</p></div>';
  openModal(html);loadLiveNotifications();
 }
 
