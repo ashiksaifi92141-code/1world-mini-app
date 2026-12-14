@@ -996,7 +996,7 @@ async function submitPostReport(id,button,kind='post'){
  const sb=authClient();if(!sb){toast('Report service is unavailable. Refresh and try again.');return}
  button.disabled=true;button.textContent='Submitting…';
  try{
-  const {error}=await sb.from('reports').insert({reporter_id:authUser.id,target_type:'post',target_id:id,reason:details?(reason+': '+details):reason});
+  const {error}=await sb.from('reports').insert({reporter_id:authUser.id,target_type:kind==='reel'?'reel':'post',target_id:id,reason:details?(reason+': '+details):reason});
   if(error)throw error;
   closeModal();toast('Report submitted. Thank you for helping keep 1WORLD safe.');haptic('success');
  }catch(error){
