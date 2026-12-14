@@ -5683,3 +5683,134 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
 @media(prefers-reduced-motion:no-preference){
  #page-discover .search-field{transition:border-color .2s ease,box-shadow .2s ease,background .2s ease!important}
 }
+
+
+/* 1WORLD public creator profile — true edge-to-edge Telegram layout.
+   The Telegram host owns its Close/Back and overflow controls; keep our
+   wordmark centered in that host toolbar's open middle slot. */
+@media (max-width:700px){
+  #modal.public-profile-mode.modal-backdrop{
+    position:fixed!important;
+    inset:0!important;
+    width:100vw!important;
+    height:100dvh!important;
+    min-height:100dvh!important;
+    padding:0!important;
+    margin:0!important;
+    align-items:stretch!important;
+    justify-content:stretch!important;
+    overflow:hidden!important;
+  }
+  #modal.public-profile-mode .modal-panel{
+    position:absolute!important;
+    inset:0!important;
+    width:100%!important;
+    max-width:none!important;
+    height:100dvh!important;
+    min-height:100dvh!important;
+    max-height:100dvh!important;
+    margin:0!important;
+    padding:0 0 calc(env(safe-area-inset-bottom,0px) + 12px)!important;
+    border:0!important;
+    border-radius:0!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    transform:none!important;
+    transition:none!important;
+    background:var(--app-bg,#101518)!important;
+  }
+  #modal.public-profile-mode #modal-content{
+    display:block!important;
+    width:100%!important;
+    min-height:100dvh!important;
+    height:auto!important;
+    flex:0 0 auto!important;
+    overflow:visible!important;
+  }
+  #modal.public-profile-mode .public-profile-screen{
+    width:100%!important;
+    min-height:100dvh!important;
+    height:auto!important;
+    margin:0!important;
+    padding:0 0 calc(env(safe-area-inset-bottom,0px) + 18px)!important;
+    border-radius:0!important;
+    overflow:visible!important;
+  }
+  /* This spacer places the cover immediately below Telegram's native toolbar,
+     rather than leaving the oversized blank band seen in the screenshot. */
+  #modal.public-profile-mode .public-profile-topbar{
+    display:flex!important;
+    width:100%!important;
+    height:58px!important;
+    min-height:58px!important;
+    margin:0!important;
+    padding:0!important;
+    position:relative!important;
+    z-index:3!important;
+  }
+  #modal.public-profile-mode .public-profile-brand{
+    position:fixed!important;
+    top:max(112px,calc(env(safe-area-inset-top,0px) + 70px))!important;
+    left:50%!important;
+    right:auto!important;
+    transform:translateX(-50%)!important;
+    z-index:30!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:max-content!important;
+    max-width:calc(100vw - 190px)!important;
+    min-height:42px!important;
+    margin:0!important;
+    padding:0!important;
+    white-space:nowrap!important;
+    pointer-events:none!important;
+    color:#f5f7fa!important;
+    text-shadow:0 1px 8px rgba(0,0,0,.25);
+  }
+  #modal.public-profile-mode .public-profile-brand i{
+    width:34px!important;
+    height:34px!important;
+    border-radius:10px!important;
+    display:grid!important;
+    place-items:center!important;
+    background:#438cf4!important;
+    color:#fff!important;
+    font-size:23px!important;
+    font-style:normal!important;
+    transform:rotate(-5deg)!important;
+  }
+  /* Telegram already provides the native Back/Close and menu controls. */
+  #modal.public-profile-mode .modal-close{display:none!important}
+  #modal.public-profile-mode .public-profile-cover{
+    width:100%!important;
+    height:clamp(170px,30vh,270px)!important;
+    margin:0!important;
+    border-radius:0!important;
+  }
+  #modal.public-profile-mode .public-profile-head{
+    padding-left:22px!important;
+    padding-right:22px!important;
+    padding-bottom:18px!important;
+  }
+  #modal.public-profile-mode .public-profile-avatar{
+    width:112px!important;
+    height:112px!important;
+    margin-top:-54px!important;
+  }
+  #modal.public-profile-mode .public-profile-identity{
+    margin-top:14px!important;
+    gap:12px!important;
+  }
+  #modal.public-profile-mode .public-profile-name h2{font-size:27px!important}
+  #modal.public-profile-mode .public-profile-stats{
+    margin:24px 0 18px!important;
+    gap:6px!important;
+  }
+  #modal.public-profile-mode .public-profile-stats b{font-size:22px!important}
+  #modal.public-profile-mode .public-profile-stats span{font-size:14px!important}
+  #modal.public-profile-mode .public-profile-tabs{height:60px!important}
+  #modal.public-profile-mode .public-profile-content{min-height:180px!important}
+}
