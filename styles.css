@@ -5273,3 +5273,100 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
     gap:18px!important;
   }
 }
+
+
+/* Reference-matched Telegram mini-app header.
+   The native Telegram bar remains untouched; this is the app's own blue bar below it. */
+@media(max-width:700px){
+  .app-shell{
+    padding-top:0!important;
+    padding-bottom:calc(112px + var(--oneworld-content-safe-bottom, env(safe-area-inset-bottom, 0px)))!important;
+  }
+  .app-shell .topbar{
+    position:relative!important;
+    inset:auto!important;
+    top:auto!important;
+    left:auto!important;
+    transform:none!important;
+    width:100%!important;
+    height:100px!important;
+    min-height:100px!important;
+    margin:0!important;
+    padding:0 22px!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-end!important;
+    overflow:visible!important;
+    background:#081426!important;
+    border-bottom:1px solid rgba(91,145,220,.18)!important;
+    z-index:15!important;
+  }
+  .app-shell .topbar>.brand{
+    position:absolute!important;
+    top:50%!important;
+    left:50%!important;
+    right:auto!important;
+    transform:translate(-50%,-50%)!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:9px!important;
+    width:max-content!important;
+    margin:0!important;
+    padding:0!important;
+    color:#f5f7fb!important;
+    font:800 20px Manrope,sans-serif!important;
+    white-space:nowrap!important;
+    z-index:2!important;
+    pointer-events:auto!important;
+  }
+  .app-shell .topbar>.brand .brand-mark{
+    width:38px!important;
+    height:38px!important;
+    border-radius:11px!important;
+    background:#438cf4!important;
+    color:#fff!important;
+    font:800 24px Manrope,sans-serif!important;
+  }
+  .app-shell .topbar-actions{
+    position:static!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-end!important;
+    gap:18px!important;
+    width:auto!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  .app-shell .topbar-actions>[data-action="search"]{
+    position:absolute!important;
+    left:22px!important;
+    top:50%!important;
+    transform:translateY(-50%)!important;
+    width:30px!important;
+    height:32px!important;
+    padding:2px!important;
+    color:#f4f7fb!important;
+  }
+  .app-shell .topbar-actions>.notification-button{
+    width:30px!important;
+    height:32px!important;
+    color:#f4f7fb!important;
+  }
+  .app-shell .topbar-actions>.mini-avatar{
+    width:48px!important;
+    height:48px!important;
+    border:3px solid #f2f5fa!important;
+    background:#073df2!important;
+    color:#fff!important;
+  }
+  .app-shell .topbar-actions>.mini-avatar img{
+    width:100%!important;
+    height:100%!important;
+    object-fit:cover!important;
+    border-radius:50%!important;
+  }
+  .app-shell .main-content{
+    padding-top:22px!important;
+  }
+}
