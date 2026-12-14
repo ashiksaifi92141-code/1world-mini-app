@@ -780,7 +780,7 @@ async function openCloudStory(authorId){
  openModal('<h2 id="modal-title">'+esc(name)+'’s story</h2>'+media+(story.caption?'<p>'+esc(story.caption)+'</p>':''));
 }
 function icon(name){const paths={heart:'<path d="M20.8 8.7c0 5.2-8.8 10-8.8 10s-8.8-4.8-8.8-10A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/>',comment:'<path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.8 8.8 0 0 1-4-.9L4 20l1.2-3.5A7.2 7.2 0 0 1 4 12c0-4.1 3.6-7.5 8-7.5s8 3.1 8 7Z"/>',send:'<path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7Z"/>',save:'<path d="M6 4h12v17l-6-4-6 4z"/>',repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',volume:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'};return '<svg viewBox="0 0 24 24">'+paths[name]+'</svg>'}
-let homeFeedRefreshing=false,homePullStartY=0,homePullTracking=false;
+let homeFeedRefreshing=false,homePullStartY=0,homePullTracking=false,homePullClaimed=false;
 function resetHomePullIndicator(){
  const indicator=$('#home-refresh-indicator');
  if(!indicator)return;
@@ -809,32 +809,38 @@ async function refreshHomeFeed(){
   window.setTimeout(()=>{homeFeedRefreshing=false;button?.classList.remove('is-refreshing');resetHomePullIndicator()},520);
  }
 }
+/* Only a deliberate downward pull from the top edge can refresh Home.
+   Normal vertical swipes remain native scrolling on Android and iOS. */
 document.addEventListener('touchstart',e=>{
+ homePullTracking=false;homePullClaimed=false;
  if(activeTab!=='home'||homeFeedRefreshing||$('#modal')?.classList.contains('open')||e.touches.length!==1)return;
- const shell=$('.app-shell');
- if((window.scrollY||window.pageYOffset||0)<=2&&(!shell||shell.scrollTop<=2)){
-  homePullStartY=e.touches[0].clientY;homePullTracking=true;
- }else homePullTracking=false;
+ if(e.target.closest('input,textarea,select,button,a,.stories-rail,.horizontal-scroll,[data-tab]'))return;
+ const shell=$('.app-shell'),root=document.scrollingElement;
+ const atTop=(window.scrollY||window.pageYOffset||0)<=1&&(!root||root.scrollTop<=1)&&(!shell||shell.scrollTop<=1);
+ if(atTop){homePullStartY=e.touches[0].clientY;homePullTracking=true}
 },{passive:true});
 document.addEventListener('touchmove',e=>{
  if(!homePullTracking||activeTab!=='home'||!e.touches.length||homeFeedRefreshing)return;
  const distance=e.touches[0].clientY-homePullStartY;
- if(distance<=0)return;
- e.preventDefault();
+ if(distance<0){homePullTracking=false;resetHomePullIndicator();return}
+ if(distance<14)return;
+ if(e.cancelable)e.preventDefault();
+ homePullClaimed=true;
  const indicator=$('#home-refresh-indicator');
  if(!indicator)return;
- const reveal=Math.min(64,Math.max(0,distance*.55));
+ const reveal=Math.min(64,Math.max(0,distance*.48));
  indicator.style.height=reveal+'px';
- indicator.classList.toggle('is-pulling',reveal>3);
+ indicator.classList.toggle('is-pulling',reveal>5);
 },{passive:false});
 document.addEventListener('touchend',e=>{
  if(!homePullTracking)return;
  homePullTracking=false;
  if(activeTab!=='home'||!e.changedTouches.length){resetHomePullIndicator();return}
  const distance=e.changedTouches[0].clientY-homePullStartY;
- if(distance>=88)refreshHomeFeed();else resetHomePullIndicator();
+ if(homePullClaimed&&distance>=110)refreshHomeFeed();else resetHomePullIndicator();
+ homePullClaimed=false;
 },{passive:true});
-document.addEventListener('touchcancel',()=>{homePullTracking=false;if(!homeFeedRefreshing)resetHomePullIndicator()},{passive:true});
+document.addEventListener('touchcancel',()=>{homePullTracking=false;homePullClaimed=false;if(!homeFeedRefreshing)resetHomePullIndicator()},{passive:true});
 function renderFeed(){const all=[...myPosts,...posts].filter(p=>!String(p.mediaType||'').startsWith('video')).sort((a,b)=>(Date.parse(b.createdAt||b.time||'')||0)-(Date.parse(a.createdAt||a.time||'')||0));const list=feedMode==='following'?all.filter(p=>p.user==='@'+myHandle||following.has(p.user)):all;$('#feed').innerHTML=list.length?list.map(p=>'<article class="post-card" data-post="'+p.id+'"><div class="post-head">'+avatar(p.initial,p.photo)+'<div class="post-author"><strong><button type="button" class="post-author-link" data-post-author="'+esc(p.user||'')+'" data-post-author-id="'+esc(p.authorId||'')+'">'+esc(p.name)+' <span class="verified">✓</span></button></strong><small>'+esc(p.place||'1WORLD')+' · '+esc(postTime(p.createdAt,p.time))+'</small></div><button class="more-button" data-post-menu="'+p.id+'" aria-label="Post options">···</button></div><p class="post-copy">'+esc(p.text)+'</p>'+(p.image?'<img class="post-media" src="'+esc(p.image)+'" alt="Post by '+esc(p.name)+'" loading="lazy">':'<div class="post-art"><span>'+esc(p.art||'A MOMENT TO REMEMBER')+'</span></div>')+'<div class="post-actions"><button class="post-action '+(p.liked?'liked':'')+'" data-like="'+p.id+'" aria-label="Like">'+icon('heart')+'<span>'+(p.likes+(p.liked?1:0))+'</span></button><button class="post-action" data-comment="'+p.id+'" aria-label="Comment">'+icon('comment')+'<span>'+p.comments.length+'</span></button><button class="post-action post-share" data-share="'+p.id+'" aria-label="Share">'+icon('send')+'</button></div></article>').join(''):'<div class="empty-state">Your Following feed is ready. Follow creators in Discover to see their posts here.</div>'}
 
 function findUserContent(kind,id){
