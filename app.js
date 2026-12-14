@@ -1043,7 +1043,8 @@ async function searchDiscoverPeople(rawQuery,sequence){
   if(exact.error)throw exact.error;
   let results=Array.isArray(exact.data)?exact.data:[];
   if(!results.length){
-   const cleanQuery=query.replace(/^@+/,'').replace(/[%_]/g,'\\   const namePattern='%'+query.replace(/^@+/,'').replace(/[\\%_]/g,'\\const pattern='%'+query.replace(/[\\%_]/g,'\\$&')+'%';')+'%',handlePattern='%'+handle.replace(/[\\%_]/g,'\\const pattern='%'+query.replace(/[\\%_]/g,'\\$&')+'%';')+'%';');
+   const cleanQuery=query.replace(/^@+/,'');
+   const namePattern='%'+cleanQuery+'%',handlePattern='%'+handle+'%';
    const namePattern='%'+cleanQuery+'%',handlePattern='%'+handle.replace(/[%_]/g,'\\   const namePattern='%'+query.replace(/^@+/,'').replace(/[\\%_]/g,'\\const pattern='%'+query.replace(/[\\%_]/g,'\\$&')+'%';')+'%',handlePattern='%'+handle.replace(/[\\%_]/g,'\\const pattern='%'+query.replace(/[\\%_]/g,'\\$&')+'%';')+'%';')+'%';
    const [byName,byHandle]=await Promise.all([
     sb.from('profiles').select(fields).ilike('display_name',namePattern).neq('id',user.id).order('display_name',{ascending:true}).limit(25),
