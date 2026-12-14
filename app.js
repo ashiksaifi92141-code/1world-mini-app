@@ -819,6 +819,21 @@ function storyGroups(){
  });
  return [...groups.entries()].map(([authorId,items])=>({authorId,items,author:items[0].author||{}}));
 }
+let storyPreviewObjectUrl=null;
+function openStoryComposer(){
+ if(storyPreviewObjectUrl){URL.revokeObjectURL(storyPreviewObjectUrl);storyPreviewObjectUrl=null}
+ openModal('<div class="story-composer-head"><span class="story-composer-kicker">1WORLD · STORIES</span><h2 id="modal-title">Create your story</h2><p>Choose a photo or video from your library. Your story stays up for 24 hours.</p></div><label class="story-upload-label" for="story-file">Photo or video</label><input type="file" id="story-file" accept="image/*,video/*" aria-label="Choose a story photo or video"><div id="story-preview-wrap" class="story-preview-wrap"><div class="story-preview-empty"><span>＋</span><b>Your moment starts here</b><small>Photos and videos are both supported</small></div></div><label class="story-upload-label" for="story-caption">Caption <span>Optional</span></label><textarea id="story-caption" maxlength="160" placeholder="Add a caption…"></textarea><button class="modal-primary story-publish-button" id="publish-story">Share story <span>→</span></button>');
+ const input=$('#story-file'),preview=$('#story-preview-wrap');
+ input?.addEventListener('change',()=>{
+  const file=input.files?.[0];if(!file)return;
+  if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){toast('Please choose a photo or video');input.value='';return}
+  if(file.size>50*1024*1024){toast('Story media must be smaller than 50 MB');input.value='';return}
+  if(storyPreviewObjectUrl)URL.revokeObjectURL(storyPreviewObjectUrl);
+  storyPreviewObjectUrl=URL.createObjectURL(file);
+  const isVideo=file.type.startsWith('video/');
+  preview.innerHTML=(isVideo?'<video class="story-media-preview" src="'+storyPreviewObjectUrl+'" controls muted playsinline webkit-playsinline preload="metadata"></video>':'<img class="story-media-preview" src="'+storyPreviewObjectUrl+'" alt="Story preview">')+'<div class="story-preview-meta"><b>'+(isVideo?'Video ready to share':'Photo ready to share')+'</b><small>'+esc(file.name)+' · '+(file.size/1024/1024).toFixed(1)+' MB</small></div>';
+ });
+}
 function renderStories(){
  const el=$('#stories');if(!el)return;
  const groups=storyGroups(),own=groups.find(group=>group.authorId===authUser?.id),others=groups.filter(group=>group.authorId!==authUser?.id);
@@ -1253,7 +1268,7 @@ document.addEventListener('click',async e=>{
  t=e.target.closest('[data-request-reject]');if(t){const name=t.dataset.requestReject;requests=requests.filter(x=>x.name!==name);renderInbox();toast('Request declined');return}
  t=e.target.closest('[data-chat-id]');if(t){chatModal(t.dataset.chatId);return}t=e.target.closest('[data-chat-user]');if(t){openDirectConversation(t.dataset.chatUser);return}
  t=e.target.closest('[data-story-user]');if(t){openCloudStory(t.dataset.storyUser);return}
- t=e.target.closest('[data-story]');if(t){openModal('<h2 id="modal-title">Your story</h2><p>Share a photo or video. Stories stay visible for 24 hours.</p><input type="file" id="story-file" accept="image/*,video/*"><textarea id="story-caption" maxlength="160" placeholder="Add a caption (optional)"></textarea><div id="story-preview-wrap"></div><button class="modal-primary" id="publish-story">Share story</button>');return}
+ t=e.target.closest('[data-story]');if(t){openStoryComposer();return}
  t=e.target.closest('[data-topic]');if(t){$('#discover-search').value=t.dataset.topic;renderPeople();return}
  t=e.target.closest('[data-post-menu]');if(t){openContentOptions('post',t.dataset.postMenu);return}
  t=e.target.closest('[data-reel-menu]');if(t){e.preventDefault();e.stopPropagation();openReelOptions(t.dataset.reelMenu);return}
@@ -1336,9 +1351,9 @@ document.addEventListener('click',async e=>{
   if(e.target.id==='submit-post-report'){submitPostReport(e.target.dataset.id,e.target);return}
  if(e.target.id==='save-cover'){const file=$('#cover-file').files[0];if(!file)return toast('Choose a photo first');const button=e.target;button.disabled=true;button.textContent='Saving…';(async()=>{try{const url=authUser?await uploadProfileMedia('cover',file):null;await storePhoto('cover',file);if(coverUrl&&coverUrl.startsWith('blob:'))URL.revokeObjectURL(coverUrl);coverUrl=url||URL.createObjectURL(file);applyCoverPhoto(coverUrl);closeModal();toast(url?'Cover image saved to your account':'Cover photo saved on this device')}catch(error){console.error('1WORLD cover upload:',error);button.disabled=false;button.textContent='Apply cover preview';toast(error.message||'Could not save cover image')}})();return}
  if(e.target.id==='save-avatar'){const file=$('#avatar-file').files[0];if(!file)return toast('Choose a photo first');const button=e.target;button.disabled=true;button.textContent='Saving…';(async()=>{try{const url=authUser?await uploadProfileMedia('avatar',file):null;await storePhoto('avatar',file);if(avatarUrl&&avatarUrl.startsWith('blob:'))URL.revokeObjectURL(avatarUrl);avatarUrl=url||URL.createObjectURL(file);closeModal();renderStories();renderProfile();toast(url?'Profile photo saved to your account':'Profile photo saved on this device')}catch(error){console.error('1WORLD avatar upload:',error);button.disabled=false;button.textContent='Save profile photo';toast(error.message||'Could not save profile photo')}})();return}
- if(e.target.id==='add-story'){closeModal();document.querySelector('[data-story="0"]')?.click();return}
+ if(e.target.id==='add-story'){closeModal();openStoryComposer();return}
  if(e.target.id==='publish-story'){
-  const file=$('#story-file').files[0],caption=$('#story-caption').value.trim(),button=e.target;
+  const file=$('#story-file')?.files?.[0],caption=$('#story-caption')?.value.trim()||'',button=e.target;
   if(!authUser)return toast('Sign in to share a story.');
   if(!file)return toast('Choose a photo or video for your story.');
   if(!file.type.startsWith('image/')&&!file.type.startsWith('video/'))return toast('Choose an image or video');
@@ -1353,7 +1368,7 @@ document.addEventListener('click',async e=>{
     if(error)throw error;
     data.media_url=await signedStorageUrl(data.media_url);if(data.author?.avatar_url)data.author.avatar_url=await signedStorageUrl(data.author.avatar_url);
     cloudStories.unshift(data);myStory={image:data.media_url,caption:data.caption||'',video:mediaType==='video',id:data.id};
-    closeModal();renderStories();toast('Story shared with everyone on 1WORLD');
+    if(storyPreviewObjectUrl){URL.revokeObjectURL(storyPreviewObjectUrl);storyPreviewObjectUrl=null}closeModal();renderStories();toast('Story shared with everyone on 1WORLD');
    }catch(error){
     if(uploaded?.path&&uploaded?.bucket){try{await uploaded.bucket.remove([uploaded.path])}catch{}}
     console.error('1WORLD story upload:',error);button.disabled=false;button.textContent='Share story';
