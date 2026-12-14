@@ -5224,3 +5224,10 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
     pointer-events:none!important;
   }
 }
+
+
+/* Fix Telegram iOS launch gap: keep the 1WORLD app header directly
+   beneath Telegram's native mini-app controls. */
+@media (max-width:700px){
+  .app-shell .topbar{margin-top:0!important;}
+}
