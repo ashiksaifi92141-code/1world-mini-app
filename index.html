@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js?v=1"></script><link rel="stylesheet" href="premium-ui.css?v=1"><link rel="stylesheet" href="interaction-polish.css?v=1"><link rel="stylesheet" href="live-camera-fix.css?v=10"><link rel="stylesheet" href="styles.css?v=178"><link rel="stylesheet" href="profile-cover-edge-fix.css?v=1"><link rel="stylesheet" href="notification-center.css?v=2"><link rel="stylesheet" href="fixed-home-header.css?v=1">
 <link rel="stylesheet" href="experience-polish.css?v=1">
-</head>
+<link rel="stylesheet" href="discover-category-slider.css?v=1"></head>
 <body>
 <div class="app-shell" id="app">
 <header class="topbar">
@@ -33,6 +33,7 @@
 <section class="page" id="page-discover">
  <div class="page-intro"><p class="eyebrow">EXPLORE WHAT YOU LOVE</p><h1>Discover</h1><p class="muted">Find people, ideas and moments worth following.</p></div>
  <label class="search-field"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="discover-search" type="search" placeholder="Search people, topics, places"><button data-action="clear-search" aria-label="Clear search">×</button></label>
+ <nav class="discover-category-slider" aria-label="Explore categories"><button class="discover-category active" type="button" data-discover-category="Explore" aria-current="page">Explore</button><button class="discover-category" type="button" data-discover-category="Trending">Trending</button><button class="discover-category" type="button" data-discover-category="News">News</button><button class="discover-category" type="button" data-discover-category="Sports">Sports</button><button class="discover-category" type="button" data-discover-category="Entertainment">Entertainment</button></nav>
  <div class="section-heading section-spaced"><h2>Creators to follow</h2><button class="subtle-link" data-action="refresh-people">Refresh</button></div><div id="people" class="creator-list"></div>
  <div class="section-heading section-spaced"><h2>Explore posts</h2></div><div id="discover-posts" class="discover-grid"></div>
 </section>
