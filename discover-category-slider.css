@@ -14,7 +14,7 @@
 #page-discover .discover-category.active{color:var(--ink)}
 #page-discover .discover-category.active::after{
  content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;
- border-radius:4px 4px 0 0;background:var(--lime);
+ border-radius:4px 4px 0 0;background:#397bff;
 }
 html[data-theme="dark"] #page-discover .discover-category-slider{border-color:#303638}
 html[data-theme="dark"] #page-discover .discover-category{color:#8e979b}
