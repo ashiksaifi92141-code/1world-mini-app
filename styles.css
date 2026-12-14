@@ -5484,3 +5484,23 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
     top:0!important;
   }
 }
+
+
+/* 1WORLD mobile: keep the app header pinned while the page/feed scrolls.
+   The app shell must not create an overflow clipping ancestor for position:sticky. */
+@media (max-width: 700px) {
+  html, body {
+    overflow-x: hidden !important;
+  }
+  .app-shell {
+    overflow: visible !important;
+  }
+  .app-shell > .topbar {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 100 !important;
+    flex: 0 0 64px !important;
+    isolation: isolate;
+  }
+}
