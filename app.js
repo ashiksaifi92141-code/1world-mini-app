@@ -18,12 +18,13 @@ function syncKeyboardNavigation(){const vv=window.visualViewport;const keyboardO
 if(window.visualViewport){window.visualViewport.addEventListener('resize',syncKeyboardNavigation,{passive:true});window.visualViewport.addEventListener('scroll',syncKeyboardNavigation,{passive:true})}window.addEventListener('resize',syncKeyboardNavigation,{passive:true});syncKeyboardNavigation();
 const tg=window.Telegram?.WebApp;let reelFullscreenRequested=false,appFullscreenAttempted=false;
 function lockTelegramVerticalCloseSwipe(){try{if(tg&&typeof tg.disableVerticalSwipes==='function')tg.disableVerticalSwipes()}catch{}}
-function syncTelegramViewport(){lockTelegramVerticalCloseSwipe();document.documentElement.classList.toggle('telegram-fullscreen',!!tg?.isFullscreen);const h=Number(tg?.viewportHeight||window.visualViewport?.height||window.innerHeight);if(h>0)document.documentElement.style.setProperty('--oneworld-viewport-height',h+'px');const safe=tg?.safeAreaInset||{},content=tg?.contentSafeAreaInset||{};const top=Math.max(Number(content.top)||0,Number(safe.top)||0);const bottom=Math.max(Number(content.bottom)||0,Number(safe.bottom)||0);document.documentElement.style.setProperty('--oneworld-content-safe-top',top+'px');document.documentElement.style.setProperty('--oneworld-content-safe-bottom',bottom+'px')}
+function ensureTelegramExpanded(){try{if(!tg)return;lockTelegramVerticalCloseSwipe();if(!tg.isExpanded)tg.expand?.()}catch(error){console.warn('1WORLD Telegram expand:',error)}}
+function syncTelegramViewport(){lockTelegramVerticalCloseSwipe();document.documentElement.classList.toggle('telegram-fullscreen',!!tg?.isFullscreen);const h=Number(tg?.viewportHeight||window.visualViewport?.height||window.innerHeight);if(h>0)document.documentElement.style.setProperty('--oneworld-viewport-height',h+'px');const safe=tg?.safeAreaInset||{},content=tg?.contentSafeAreaInset||{};const top=Math.max(Number(content.top)||0,Number(safe.top)||0);const bottom=Math.max(Number(content.bottom)||0,Number(safe.bottom)||0);document.documentElement.style.setProperty('--oneworld-content-safe-top',top+'px');document.documentElement.style.setProperty('--oneworld-content-safe-bottom',bottom+'px');if(!tg?.isFullscreen&&!tg?.isExpanded)ensureTelegramExpanded()}
 function requestAppFullscreen(){if(appFullscreenAttempted||!tg)return;appFullscreenAttempted=true;lockTelegramVerticalCloseSwipe();try{if(tg.isVersionAtLeast?.('8.0')&&typeof tg.requestFullscreen==='function'&&!tg.isFullscreen)tg.requestFullscreen();else tg.expand?.()}catch(error){try{tg.expand?.()}catch{}}}
 document.addEventListener('click',requestAppFullscreen,{capture:true,once:true});
 function enterReelFullscreen(){lockTelegramVerticalCloseSwipe();try{if(tg?.isVersionAtLeast?.('8.0')&&typeof tg.requestFullscreen==='function'&&!tg.isFullscreen){tg.requestFullscreen();reelFullscreenRequested=true}else tg?.expand?.()}catch{try{tg?.expand?.()}catch{}}}
 function exitReelFullscreen(){try{if(reelFullscreenRequested&&tg?.isFullscreen&&typeof tg.exitFullscreen==='function')tg.exitFullscreen()}catch{}reelFullscreenRequested=false}
-try{tg?.ready();lockTelegramVerticalCloseSwipe();tg?.expand();tg?.setHeaderColor?.('#ffffff');tg?.setBackgroundColor?.('#ffffff');syncTelegramViewport();tg?.onEvent?.('viewportChanged',syncTelegramViewport);tg?.onEvent?.('fullscreenChanged',syncTelegramViewport);tg?.onEvent?.('safeAreaChanged',syncTelegramViewport);tg?.onEvent?.('contentSafeAreaChanged',syncTelegramViewport);tg?.requestSafeArea?.();tg?.requestContentSafeArea?.()}catch{}
+try{tg?.ready();lockTelegramVerticalCloseSwipe();ensureTelegramExpanded();tg?.setHeaderColor?.('#ffffff');tg?.setBackgroundColor?.('#ffffff');syncTelegramViewport();tg?.onEvent?.('viewportChanged',syncTelegramViewport);tg?.onEvent?.('fullscreenChanged',syncTelegramViewport);tg?.onEvent?.('safeAreaChanged',syncTelegramViewport);tg?.onEvent?.('contentSafeAreaChanged',syncTelegramViewport);tg?.onEvent?.('activated',ensureTelegramExpanded);tg?.requestSafeArea?.();tg?.requestContentSafeArea?.();window.addEventListener('pageshow',ensureTelegramExpanded);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ensureTelegramExpanded()});requestAnimationFrame(ensureTelegramExpanded);setTimeout(ensureTelegramExpanded,250)}catch(error){console.warn('1WORLD Telegram startup:',error)}
 const photo=(id)=>'https://images.unsplash.com/'+id+'?auto=format&fit=crop&w=900&q=82';
 const creators=[{name:'Maya Kapoor',user:'@mayak',initial:'M',bio:'Design & slow living',photo:'photo-1534528741775-53994a69daeb'},{name:'Arjun Mehta',user:'@arjunm',initial:'A',bio:'Travel photographer',photo:'photo-1500648767791-00dcc994a43e'},{name:'Noor Ali',user:'@noor.a',initial:'N',bio:'Art, culture & stories',photo:'photo-1531123897727-8f129e1688ce'},{name:'Leo Martin',user:'@leom',initial:'L',bio:'Music maker',photo:'photo-1506794778202-cad84cf45f1d'},{name:'Kiara Shah',user:'@kiara.s',initial:'K',bio:'Style & everyday',photo:'photo-1524504388940-b1c1722653e1'}];
 let posts=[{id:1,name:'Maya Kapoor',user:'@mayak',initial:'M',photo:creators[0].photo,place:'Mumbai, India',time:'12 min ago',text:'A slower morning, a little sunlight and nowhere else to be. ☀️',image:photo('photo-1490750967868-88aa4486c946'),likes:248,comments:['This feels so peaceful ✨','Love this light.'],liked:false,saved:false},{id:2,name:'Arjun Mehta',user:'@arjunm',initial:'A',photo:creators[1].photo,place:'Jaipur, India',time:'1 hour ago',text:'Found a quiet corner of the city that feels like a different world. 🌿',image:photo('photo-1518005020951-eccb494ad742'),likes:132,comments:['Adding this to my list!'],liked:false,saved:false},{id:3,name:'Noor Ali',user:'@noor.a',initial:'N',photo:creators[2].photo,place:'New Delhi, India',time:'3 hours ago',text:'Somewhere between the clouds and the city. ✨',image:photo('photo-1470770841072-f978cf4d019e'),likes:391,comments:['Beautiful view.','Where is this?'],liked:false,saved:false}];
@@ -576,6 +577,7 @@ function go(tab,fromBack=false){
  if(!changed){
   qsa('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
   if(tab==='home'){scrollHomeToTop();refreshHomeFeed()}
+  syncTelegramBackButton();
   return;
  }
  if(!fromBack&&activeTab)tabHistory.push(activeTab);
@@ -584,6 +586,7 @@ function go(tab,fromBack=false){
  qsa('.page').forEach(x=>x.classList.toggle('active',x===p));
  qsa('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
  scrollHomeToTop();
+ syncTelegramBackButton();
  // Switching into Home from another tab must not refresh the feed.
  haptic('medium');
 }
@@ -591,7 +594,20 @@ function navigateBack(){
  if($('#modal')?.classList.contains('open')){closeModal();return}
  const previous=tabHistory.pop()||'home';
  if(previous!==activeTab)go(previous,true);
+ syncTelegramBackButton();
 }
+function syncTelegramBackButton(){
+ const button=tg?.BackButton;
+ if(!button)return;
+ const shouldShow=activeTab!=='home'||!!$('#modal')?.classList.contains('open');
+ try{if(shouldShow)button.show?.();else button.hide?.()}catch(error){console.warn('1WORLD Telegram BackButton:',error)}
+}
+try{tg?.BackButton?.onClick?.(navigateBack)}catch(error){console.warn('1WORLD Telegram BackButton binding:',error)}
+if($('#modal')&&typeof MutationObserver!=='undefined'){
+ const backButtonObserver=new MutationObserver(syncTelegramBackButton);
+ backButtonObserver.observe($('#modal'),{attributes:true,attributeFilter:['class']});
+}
+
 function syncModalViewport(){
  const modal=$('#modal');if(!modal)return;
  const edit=modal.classList.contains('edit-profile-mode'),composer=modal.classList.contains('composer-mode');
@@ -649,6 +665,7 @@ function openModal(content){
  if(isComments)void $('#modal-panel').offsetHeight;
  modal.classList.add('open');modal.setAttribute('aria-hidden','false');if(!isComments)document.body.classList.add('modal-open');else document.body.classList.remove('modal-open');
  $('#modal-panel')?.scrollTo?.(0,0);
+ syncTelegramBackButton();
  requestAnimationFrame(()=>{if(!keepKeyboardClosed)$('#modal-content input,#modal-content textarea')?.focus({preventScroll:true});});
 }
 let modalBackToSettings=false;
@@ -703,7 +720,8 @@ function closeModal(){
  $('#modal-content').innerHTML='';if(wasReel)exitReelFullscreen();
  if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null}
  const shell=$('.app-shell');window.scrollTo({top:restoreScrollY,left:0,behavior:'instant'});if(shell)shell.scrollTop=restoreShellY;
- requestAnimationFrame(()=>{window.scrollTo({top:restoreScrollY,left:0,behavior:'instant'});if(shell)shell.scrollTop=restoreShellY;if(returnToSettings)openSettings();});
+ requestAnimationFrame(()=>{window.scrollTo({top:restoreScrollY,left:0,behavior:'instant'});if(shell)shell.scrollTop=restoreShellY;if(returnToSettings)openSettings();syncTelegramBackButton();});
+ syncTelegramBackButton();
 }
 let cloudStories=[],seenStoryIds=new Set();
 async function loadCloudStories(){
