@@ -532,6 +532,8 @@ async function persistPostLikeChange(post,button,previousLiked){
 }
 restoreSocialState();
 
+const saveSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.8L6 21V4.5Z"/></svg>';
+
 async function persistSavedPost(post,button,previousSaved){
  try{
   if(authUser&&/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(post.id))){
@@ -546,6 +548,7 @@ async function persistSavedPost(post,button,previousSaved){
   if(button){button.classList.toggle('is-saved',post.saved);button.setAttribute('aria-pressed',String(post.saved));button.setAttribute('aria-label',post.saved?'Remove saved post':'Save post')}
   renderProfile();toast('Save could not sync: '+(error?.message||'Please try again').slice(0,100));return false;
  }
+ saveSocialState();
  return true;
 }
 
