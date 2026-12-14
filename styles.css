@@ -5567,3 +5567,58 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
 .story-preview-meta small{font-size:10px;color:#8f9caf;overflow-wrap:anywhere}
 .story-publish-button{display:flex;align-items:center;justify-content:center;gap:10px}
 .story-publish-button span{font-size:17px}
+
+
+/* iOS Safari final correction: the older high-specificity ring rule clips
+   the add badge. Keep the badge as a sibling outside the clipped avatar face. */
+#page-home .stories-section .stories-rail#stories .story{
+  overflow:visible!important;
+}
+#page-home .stories-section .stories-rail#stories .story > .story-ring,
+#page-home .stories-section .stories-rail#stories .story > .story-ring.unseen,
+#page-home .stories-section .stories-rail#stories .story > .story-ring.seen{
+  overflow:visible!important;
+  width:68px!important;height:68px!important;
+  min-width:68px!important;max-width:68px!important;
+  min-height:68px!important;max-height:68px!important;
+  flex:0 0 68px!important;
+  border-radius:50%!important;
+}
+#page-home .stories-section .stories-rail#stories .story > .story-ring > .story-face{
+  overflow:hidden!important;
+  inset:0!important;
+  width:68px!important;height:68px!important;
+  min-width:68px!important;max-width:68px!important;
+  min-height:68px!important;max-height:68px!important;
+  border-radius:50%!important;
+  -webkit-border-radius:50%!important;
+  clip-path:circle(50% at 50% 50%)!important;
+  -webkit-mask-image:-webkit-radial-gradient(white,black)!important;
+}
+#page-home .stories-section .stories-rail#stories .story > .story-ring > .story-face > img{
+  inset:3px!important;
+  width:calc(100% - 6px)!important;
+  height:calc(100% - 6px)!important;
+  border-radius:50%!important;
+  -webkit-border-radius:50%!important;
+  clip-path:circle(50% at 50% 50%)!important;
+}
+#page-home .stories-section .stories-rail#stories .story > .story-ring > .story-add{
+  position:absolute!important;
+  display:grid!important;
+  place-items:center!important;
+  box-sizing:border-box!important;
+  right:-2px!important;bottom:-2px!important;
+  width:25px!important;height:25px!important;
+  min-width:25px!important;max-width:25px!important;
+  min-height:25px!important;max-height:25px!important;
+  padding:0!important;margin:0!important;
+  border:2px solid #0b1423!important;
+  border-radius:50%!important;
+  -webkit-border-radius:50%!important;
+  background:#438dff!important;color:#fff!important;
+  font-size:17px!important;line-height:1!important;
+  overflow:hidden!important;
+  clip-path:circle(50% at 50% 50%)!important;
+  transform:none!important;
+}
