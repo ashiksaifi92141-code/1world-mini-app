@@ -1,0 +1,24 @@
+/* 1WORLD Explore horizontal category rail */
+#page-discover .discover-category-slider{
+ display:flex;align-items:stretch;gap:30px;width:calc(100% + 42px);
+ margin:22px -21px 24px;padding:0 21px;overflow-x:auto;overflow-y:hidden;
+ white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+ border-bottom:1px solid var(--line);overscroll-behavior-x:contain;
+}
+#page-discover .discover-category-slider::-webkit-scrollbar{display:none}
+#page-discover .discover-category{
+ position:relative;flex:0 0 auto;border:0;background:transparent;color:var(--muted);
+ padding:0 0 13px;font-size:16px;font-weight:700;letter-spacing:-.35px;
+ line-height:1.35;transition:color .2s ease;
+}
+#page-discover .discover-category.active{color:var(--ink)}
+#page-discover .discover-category.active::after{
+ content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;
+ border-radius:4px 4px 0 0;background:var(--lime);
+}
+html[data-theme="dark"] #page-discover .discover-category-slider{border-color:#303638}
+html[data-theme="dark"] #page-discover .discover-category{color:#8e979b}
+html[data-theme="dark"] #page-discover .discover-category.active{color:#f4f7f8}
+@media(min-width:521px){
+ #page-discover .discover-category-slider{width:calc(100% + 48px);margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}
+}
