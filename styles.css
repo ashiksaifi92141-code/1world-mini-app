@@ -5505,3 +5505,65 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
     isolation: isolate;
   }
 }
+
+
+/* iOS Safari story avatar: fixed square geometry + circular clipping */
+#page-home #stories .story{
+ display:flex!important;flex:0 0 76px!important;width:76px!important;min-width:76px!important;max-width:76px!important;
+ flex-direction:column!important;align-items:center!important;overflow:visible!important;
+}
+#page-home #stories .story>.story-ring,
+#page-home #stories .story>.story-ring.seen,
+#page-home #stories .story>.story-ring.unseen{
+ position:relative!important;display:block!important;box-sizing:border-box!important;
+ flex:0 0 68px!important;width:68px!important;height:68px!important;
+ min-width:68px!important;max-width:68px!important;min-height:68px!important;max-height:68px!important;
+ aspect-ratio:1/1!important;inline-size:68px!important;block-size:68px!important;
+ padding:0!important;margin:0 auto 8px!important;border:0!important;border-radius:50%!important;
+ overflow:visible!important;transform:translateZ(0)!important;background:transparent!important;
+}
+#page-home #stories .story>.story-ring>.story-face{
+ position:absolute!important;inset:0!important;display:block!important;
+ box-sizing:border-box!important;width:68px!important;height:68px!important;
+ min-width:68px!important;max-width:68px!important;min-height:68px!important;max-height:68px!important;
+ padding:3px!important;margin:0!important;border:3px solid #438dff!important;
+ border-radius:50%!important;overflow:hidden!important;background:#101b32!important;
+ -webkit-border-radius:50%!important;-webkit-mask-image:-webkit-radial-gradient(white,black)!important;
+ clip-path:circle(50% at 50% 50%)!important;
+}
+#page-home #stories .story>.story-ring.seen>.story-face{border-color:#667080!important}
+#page-home #stories .story>.story-ring>.story-face>img{
+ position:absolute!important;inset:3px!important;display:block!important;
+ width:calc(100% - 6px)!important;height:calc(100% - 6px)!important;
+ min-width:0!important;max-width:none!important;min-height:0!important;max-height:none!important;
+ object-fit:cover!important;border:0!important;border-radius:50%!important;
+ -webkit-border-radius:50%!important;clip-path:circle(50% at 50% 50%)!important;
+}
+#page-home #stories .story>.story-ring>.story-add{
+ position:absolute!important;right:-1px!important;bottom:-1px!important;z-index:5!important;
+ display:grid!important;place-items:center!important;box-sizing:border-box!important;
+ width:23px!important;height:23px!important;min-width:23px!important;
+ border:2px solid #0e1421!important;border-radius:50%!important;
+ background:#438dff!important;color:#fff!important;font-size:17px!important;line-height:1!important;
+}
+
+/* Clear, touch-friendly photo/video story picker and preview */
+.story-composer-head{margin:0 0 18px}
+.story-composer-kicker{font-size:9px;letter-spacing:1.6px;font-weight:800;color:#76aaff}
+.story-composer-head h2{margin-top:8px!important}
+.story-composer-head p{margin:6px 0 0!important}
+.story-upload-label{display:flex!important;justify-content:space-between;align-items:center;margin:15px 0 7px!important;font-size:11px!important;font-weight:800!important}
+.story-upload-label span{font-size:10px;font-weight:500;color:#8b96a8}
+#modal #story-file{width:100%;min-height:48px;padding:10px;border:1px solid rgba(105,151,214,.25);border-radius:13px;background:rgba(87,137,204,.07);font-size:12px}
+#modal #story-file::file-selector-button{margin-right:10px;padding:8px 12px;border:0;border-radius:9px;background:#438dff;color:white;font-weight:700}
+.story-preview-wrap{margin-top:12px;min-height:110px;border:1px dashed rgba(105,151,214,.3);border-radius:15px;padding:10px;background:rgba(87,137,204,.045)}
+.story-preview-empty{min-height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#8d9bb0;text-align:center}
+.story-preview-empty>span{font-size:25px;color:#6da7ff}
+.story-preview-empty b{font-size:11px;color:var(--ink,#f5f7fb)}
+.story-preview-empty small{font-size:10px}
+.story-media-preview{display:block;width:100%;max-height:280px;object-fit:contain;border-radius:11px;background:#080d17}
+.story-preview-meta{display:grid;gap:3px;padding:9px 2px 1px}
+.story-preview-meta b{font-size:11px;color:var(--ink,#f5f7fb)}
+.story-preview-meta small{font-size:10px;color:#8f9caf;overflow-wrap:anywhere}
+.story-publish-button{display:flex;align-items:center;justify-content:center;gap:10px}
+.story-publish-button span{font-size:17px}
