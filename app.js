@@ -390,16 +390,27 @@ async function uploadProfileMedia(kind,file){
  const ext=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'})[file.type];
  const path=user.id+'/'+kind+'-'+Date.now()+'.'+ext;
  const bucket=sb.storage.from('profile-media');
+ const column=kind==='avatar'?'avatar_url':'cover_url';
+ // Read the previous value so we can safely roll back if URL signing fails.
+ const {data:previousProfile,error:readError}=await sb.from('profiles').select(column).eq('id',user.id).single();
+ if(readError)throw readError;
  const {error:uploadError}=await bucket.upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
  if(uploadError)throw uploadError;
  const {data}=bucket.getPublicUrl(path);
  const storageUrl=data?.publicUrl;
- if(!storageUrl)throw new Error('Could not create the profile image URL.');
- let url;try{url=await signedStorageUrl(storageUrl)}catch(error){try{await bucket.remove([path])}catch{}throw error}
- const column=kind==='avatar'?'avatar_url':'cover_url';
+ if(!storageUrl){try{await bucket.remove([path])}catch{}throw new Error('Could not create the profile image URL.')}
+ // The bucket is private. Its SELECT policy permits signing only after the
+ // object path is referenced by this user's profile row, so update first.
  const {error:updateError}=await sb.from('profiles').update({[column]:storageUrl}).eq('id',user.id);
  if(updateError){try{await bucket.remove([path])}catch{}throw updateError}
- return url;
+ try{
+  return await signedStorageUrl(storageUrl);
+ }catch(error){
+  const {error:rollbackError}=await sb.from('profiles').update({[column]:previousProfile?.[column]??null}).eq('id',user.id);
+  if(rollbackError)console.error('1WORLD profile media rollback:',rollbackError);
+  try{await bucket.remove([path])}catch(cleanupError){console.warn('1WORLD profile media cleanup:',cleanupError)}
+  throw error;
+ }
 }
 async function uploadPostMedia(file){
  const sb=authClient(),user=authUser;
