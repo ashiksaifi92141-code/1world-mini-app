@@ -119,8 +119,9 @@ button:focus-visible{outline:2px solid #a9d800;outline-offset:3px}
 
 
 /* 1WORLD UI stability pass: remove stray story streaks, stop touch zoom, prevent overlays */
-html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-x:none}
-body{touch-action:pan-y;overscroll-behavior-x:none}
+html{touch-action:pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-x:none;overscroll-behavior-y:none}
+body{touch-action:pan-y;overscroll-behavior-x:none;overscroll-behavior-y:none}
+.app-shell{overscroll-behavior-y:none}
 button,a,[role="button"],input,textarea,select{touch-action:manipulation}
 .app-shell{overflow-x:clip}
 .page{min-width:0;animation:none}
