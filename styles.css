@@ -5465,3 +5465,22 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
     -webkit-transform-style:preserve-3d;
   }
 }
+
+
+/* Final Telegram fullscreen layout: request the real fullscreen mode at launch
+   and offset the app below both device and Telegram content-safe areas. */
+@media(max-width:700px){
+  .app-shell{
+    padding-top:var(--oneworld-content-safe-top, env(safe-area-inset-top, 0px))!important;
+    padding-bottom:calc(112px + var(--oneworld-content-safe-bottom, env(safe-area-inset-bottom, 0px)))!important;
+  }
+  .app-shell .topbar{
+    margin-top:0!important;
+    top:0!important;
+    scroll-margin-top:0!important;
+  }
+  html.telegram-expanded .app-shell .topbar{
+    margin-top:0!important;
+    top:0!important;
+  }
+}
