@@ -5203,3 +5203,24 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
     z-index: 20 !important;
   }
 }
+
+
+/* Public profile: pin the 1WORLD wordmark between Telegram's native Close and menu controls.
+   Keep the existing topbar spacer in document flow so profile content does not jump upward. */
+@media (max-width:700px){
+  #modal.public-profile-mode .public-profile-brand{
+    position:fixed!important;
+    top:calc(env(safe-area-inset-top, 0px) + 14px)!important;
+    left:50%!important;
+    transform:translateX(-50%)!important;
+    z-index:19!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:max-content!important;
+    max-width:calc(100vw - 220px)!important;
+    min-height:42px!important;
+    white-space:nowrap!important;
+    pointer-events:none!important;
+  }
+}
