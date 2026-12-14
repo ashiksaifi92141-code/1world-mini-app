@@ -5743,8 +5743,8 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
   #modal.public-profile-mode .public-profile-topbar{
     display:flex!important;
     width:100%!important;
-    height:58px!important;
-    min-height:58px!important;
+    height:max(184px,calc(env(safe-area-inset-top,0px) + 148px))!important;
+    min-height:max(184px,calc(env(safe-area-inset-top,0px) + 148px))!important;
     margin:0!important;
     padding:0!important;
     position:relative!important;
