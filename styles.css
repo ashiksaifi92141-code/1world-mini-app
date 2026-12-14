@@ -5446,3 +5446,22 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
   }
   .app-shell .main-content{padding-top:22px!important;}
 }
+
+
+/* Telegram iOS expanded viewport: reserve the live content-safe inset before
+   placing the app header so system status and floating Close/Menu controls
+   never overlap the 1WORLD brand or action icons. */
+@media(max-width:700px){
+  html.telegram-expanded .app-shell .topbar{
+    margin-top:max(52px, var(--oneworld-content-safe-top, env(safe-area-inset-top, 0px)))!important;
+    top:max(52px, var(--oneworld-content-safe-top, env(safe-area-inset-top, 0px)))!important;
+    scroll-margin-top:max(52px, var(--oneworld-content-safe-top, env(safe-area-inset-top, 0px)))!important;
+  }
+  html.telegram-expanded .app-shell .main-content{
+    padding-top:20px!important;
+  }
+  html.telegram-expanded .app-shell .topbar,
+  html.telegram-expanded .app-shell .topbar *{
+    -webkit-transform-style:preserve-3d;
+  }
+}
