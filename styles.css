@@ -5622,3 +5622,64 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
   clip-path:circle(50% at 50% 50%)!important;
   transform:none!important;
 }
+
+
+/* Discover search: remove the inner iOS/WebKit search focus rectangle.
+   Keep the rounded search-field shell as the only visible focus treatment. */
+#page-discover .search-field{
+  position:relative!important;
+  border:1px solid rgba(76,145,255,.48)!important;
+  border-radius:18px!important;
+  background:rgba(96,145,210,.075)!important;
+  box-shadow:0 0 0 3px rgba(59,130,246,.055)!important;
+  overflow:hidden!important;
+  -webkit-tap-highlight-color:transparent;
+}
+#page-discover .search-field:focus-within{
+  outline:none!important;
+  border-color:#438df7!important;
+  box-shadow:0 0 0 3px rgba(59,130,246,.12)!important;
+}
+#page-discover .search-field input,
+#page-discover .search-field input[type="search"],
+#page-discover .search-field input[type="search"]:focus,
+#page-discover .search-field input[type="search"]:focus-visible{
+  display:block!important;
+  box-sizing:border-box!important;
+  min-width:0!important;
+  width:100%!important;
+  height:100%!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  outline:0!important;
+  outline-offset:0!important;
+  box-shadow:none!important;
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  -webkit-border-radius:0!important;
+  background:transparent!important;
+  color:var(--ink,#f5f7fb)!important;
+  caret-color:#78b5ff!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#page-discover .search-field input::-webkit-search-decoration,
+#page-discover .search-field input::-webkit-search-cancel-button,
+#page-discover .search-field input::-webkit-search-results-button,
+#page-discover .search-field input::-webkit-search-results-decoration{
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  display:none!important;
+}
+#page-discover .search-field input:focus,
+#page-discover .search-field input:focus-visible{
+  outline:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#page-discover .search-field svg{flex:0 0 20px!important}
+#page-discover .search-field button{flex:0 0 30px!important}
+@media(prefers-reduced-motion:no-preference){
+ #page-discover .search-field{transition:border-color .2s ease,box-shadow .2s ease,background .2s ease!important}
+}
