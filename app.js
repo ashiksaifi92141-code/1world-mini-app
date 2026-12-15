@@ -264,6 +264,55 @@ async function loadLiveNotifications(){
  }catch(error){console.error('1WORLD notifications load:',error);list.innerHTML='<div class="notification-empty"><b>Notifications could not load</b><span>'+esc((error.message||'Please try again').slice(0,150))+'</span></div>'}
 }
 function authClient(){return window.ONEWORLD_SUPABASE||null}
+
+/* Keep profile relationship totals sourced from Supabase and refresh them live. */
+let profileSocialChannel=null,profileSocialRefreshTimer=null;
+async function refreshProfileRelationshipCounts(userId){
+ const sb=authClient();if(!sb||!userId)return null;
+ const [followers,following]=await Promise.all([
+  sb.from('follows').select('follower_id',{count:'exact',head:true}).eq('following_id',userId),
+  sb.from('follows').select('following_id',{count:'exact',head:true}).eq('follower_id',userId)
+ ]);
+ if(followers.error||following.error){
+  console.warn('1WORLD profile relationship counts:',followers.error||following.error);
+  return null;
+ }
+ return {followers:Number(followers.count)||0,following:Number(following.count)||0};
+}
+async function refreshOwnProfileStats(){
+ if(!authUser?.id)return;
+ const counts=await refreshProfileRelationshipCounts(authUser.id);if(!counts)return;
+ const followers=$('#page-profile .profile-stats [data-action="show-followers"] b');
+ const followingNode=$('#page-profile .profile-stats [data-action="show-following"] b');
+ if(followers)followers.textContent=counts.followers.toLocaleString();
+ if(followingNode)followingNode.textContent=counts.following.toLocaleString();
+}
+async function refreshVisiblePublicProfileStats(){
+ const screen=$('#modal.public-profile-mode .public-profile-screen');
+ const userId=screen?.dataset.profileUserId;if(!userId)return;
+ const counts=await refreshProfileRelationshipCounts(userId);if(!counts)return;
+ const followers=screen.querySelector('[data-profile-followers]');
+ const followingNode=screen.querySelector('[data-profile-following]');
+ if(followers)followers.textContent=counts.followers.toLocaleString();
+ if(followingNode)followingNode.textContent=counts.following.toLocaleString();
+}
+function stopProfileSocialRealtime(){
+ if(profileSocialChannel){authClient()?.removeChannel(profileSocialChannel);profileSocialChannel=null}
+ if(profileSocialRefreshTimer){clearTimeout(profileSocialRefreshTimer);profileSocialRefreshTimer=null}
+}
+function startProfileSocialRealtime(user){
+ stopProfileSocialRealtime();
+ const sb=authClient();if(!sb||!user?.id)return;
+ profileSocialChannel=sb.channel('1world-profile-social-'+user.id)
+  .on('postgres_changes',{event:'*',schema:'public',table:'follows'},()=>{
+   if(profileSocialRefreshTimer)clearTimeout(profileSocialRefreshTimer);
+   profileSocialRefreshTimer=setTimeout(()=>{
+    refreshOwnProfileStats();
+    refreshVisiblePublicProfileStats();
+   },180);
+  })
+  .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('1WORLD profile realtime:',status)});
+}
 function openAccount(){
  const email=authUser?.email||'';
  const verified=!!(authUser&&(authUser.email_confirmed_at||authUser.confirmed_at));
@@ -1162,7 +1211,7 @@ async function openReelCreatorProfile(user,userId){
  const avatarMarkup=avatarSrc?'<img class="public-profile-avatar" src="'+esc(avatarSrc)+'" alt="" draggable="false">':'<div class="public-profile-avatar public-profile-avatar-fallback">'+esc((c.display_name||c.username||'1').charAt(0).toUpperCase())+'</div>';
  const followMarkup='<button type="button" class="follow-button creator-profile-follow '+(isFollowing?'following':'')+'" data-follow="'+esc(c.id||'')+'">'+(isFollowing?'Following':'Follow')+'</button>';
  const membershipMarkup=c.is_creator?'<button type="button" class="follow-button creator-membership-open" data-open-creator-membership="'+esc(c.id)+'" data-creator-username="'+esc(c.username)+'" data-creator-name="'+esc(c.display_name||c.username)+'" data-creator-avatar="'+esc(avatarSrc||'')+'">Subscribe</button>':'';
- openModal('<div class="public-profile-screen" data-profile-scroll data-profile-username="'+esc(c.username)+'" data-profile-user-id="'+esc(c.id||'')+'"><div class="public-profile-refresh-indicator" aria-live="polite"><span class="profile-refresh-spinner"></span><span>Refreshing profile…</span></div><div class="public-profile-topbar"><div class="public-profile-brand" aria-label="1WORLD"><span class="public-profile-brand-mark">1</span><span>WORLD</span></div></div><div class="public-profile-head"><div class="public-profile-overview">'+avatarMarkup+'<div class="public-profile-identity"><div class="public-profile-name"><h2>'+esc(c.display_name||c.username)+'</h2><p>@'+esc(c.username)+'</p></div><div class="public-profile-actions">'+followMarkup+membershipMarkup+'<button type="button" class="public-profile-refresh-button" data-refresh-profile aria-label="Refresh profile" title="Refresh profile">'+icon('repeat')+'</button></div></div></div><div class="public-profile-stats"><div><b>'+postCount+'</b><span>Posts</span></div><div><b>'+followersCount+'</b><span>Followers</span></div><div><b>'+followingCount+'</b><span>Following</span></div></div>'+(c.bio?'<p class="public-profile-bio">'+esc(c.bio)+'</p>':'')+(c.website_url?'<a class="public-profile-website" href="'+esc(c.website_url)+'" target="_blank" rel="noopener">'+esc(c.website_url)+'</a>':'')+'</div><div class="public-profile-tabs"><button type="button" class="active" aria-label="Posts">'+icon('image')+'</button><button type="button" aria-label="Reels">'+icon('play')+'</button><button type="button" aria-label="Featured">'+icon('crown')+'</button></div><div class="public-profile-content">'+grid+'</div></div>');
+ openModal('<div class="public-profile-screen" data-profile-scroll data-profile-username="'+esc(c.username)+'" data-profile-user-id="'+esc(c.id||'')+'"><div class="public-profile-refresh-indicator" aria-live="polite"><span class="profile-refresh-spinner"></span><span>Refreshing profile…</span></div><div class="public-profile-topbar"><div class="public-profile-brand" aria-label="1WORLD"><span class="public-profile-brand-mark">1</span><span>WORLD</span></div></div><div class="public-profile-head"><div class="public-profile-overview">'+avatarMarkup+'<div class="public-profile-identity"><div class="public-profile-name"><h2>'+esc(c.display_name||c.username)+'</h2><p>@'+esc(c.username)+'</p></div><div class="public-profile-actions">'+followMarkup+membershipMarkup+'<button type="button" class="public-profile-refresh-button" data-refresh-profile aria-label="Refresh profile" title="Refresh profile">'+icon('repeat')+'</button></div></div></div><div class="public-profile-stats"><div><b>'+postCount+'</b><span>Posts</span></div><div><b data-profile-followers>'+followersCount+'</b><span>Followers</span></div><div><b data-profile-following>'+followingCount+'</b><span>Following</span></div></div>'+(c.bio?'<p class="public-profile-bio">'+esc(c.bio)+'</p>':'')+(c.website_url?'<a class="public-profile-website" href="'+esc(c.website_url)+'" target="_blank" rel="noopener">'+esc(c.website_url)+'</a>':'')+'</div><div class="public-profile-tabs"><button type="button" class="active" aria-label="Posts">'+icon('image')+'</button><button type="button" aria-label="Reels">'+icon('play')+'</button><button type="button" aria-label="Featured">'+icon('crown')+'</button></div><div class="public-profile-content">'+grid+'</div></div>');
  $('#modal').classList.add('public-profile-mode');
 }
 
@@ -1424,7 +1473,7 @@ document.addEventListener('click',async e=>{
  t=e.target.closest('button[data-like]');if(t){e.preventDefault();e.stopPropagation();const p=posts.find(x=>String(x.id)===t.dataset.like)||myPosts.find(x=>String(x.id)===t.dataset.like);if(!p)return;const previousLiked=!!p.liked;p.liked=!previousLiked;saveSocialState();t.classList.toggle('liked',p.liked);t.setAttribute('aria-pressed',String(p.liked));const n=t.querySelector('span');if(n)n.textContent=p.likes+(p.liked?1:0);const svg=t.querySelector('svg');if(svg){svg.classList.remove('heart-pop');void svg.getBoundingClientRect();if(p.liked)svg.classList.add('heart-pop')}persistPostLikeChange(p,t,previousLiked);haptic('light');return}
  t=e.target.closest('[data-save]');if(t){const p=posts.find(x=>String(x.id)===String(t.dataset.save))||myPosts.find(x=>String(x.id)===String(t.dataset.save));if(!p)return;const previous=!!p.saved;p.saved=!previous;t.classList.toggle('is-saved',p.saved);t.setAttribute('aria-pressed',String(p.saved));t.setAttribute('aria-label',p.saved?'Remove saved post':'Save post');persistSavedPost(p,t,previous).then(ok=>{if(ok){renderFeed();renderProfile();toast(p.saved?'Saved to collection':'Removed from saved')}});return}
  t=e.target.closest('button[data-comment]');if(t){e.preventDefault();e.stopPropagation();commentModal(t.dataset.comment);return}
- t=e.target.closest('[data-follow]');if(t){const targetId=t.dataset.follow;if(!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(targetId)){toast('Demo creators cannot be followed yet');return}if(!authUser){toast('Sign in to follow members');return}const wasFollowing=following.has(targetId);t.disabled=true;try{const sb=authClient();if(!sb)throw new Error('Account service unavailable.');const result=wasFollowing?await sb.from('follows').delete().eq('follower_id',authUser.id).eq('following_id',targetId):await sb.from('follows').insert({follower_id:authUser.id,following_id:targetId});if(result.error)throw result.error;if(wasFollowing)following.delete(targetId);else following.add(targetId);qsa('[data-follow="'+targetId+'"]').forEach(button=>{button.classList.toggle('following',!wasFollowing);button.textContent=wasFollowing?'Follow':'Following';button.disabled=false});renderPeople();if(!wasFollowing){const count=$('.public-profile-stats [data-profile-followers]');if(count)count.textContent=String(Number(count.textContent||0)+1)}haptic('success');toast(wasFollowing?'Unfollowed':'Following');}catch(error){console.error('1WORLD follow sync:',error);toast('Follow update failed: '+(error?.message||'Please try again').slice(0,100));t.disabled=false}return}
+ t=e.target.closest('[data-follow]');if(t){const targetId=t.dataset.follow;if(!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(targetId)){toast('Demo creators cannot be followed yet');return}if(!authUser){toast('Sign in to follow members');return}const wasFollowing=following.has(targetId);t.disabled=true;try{const sb=authClient();if(!sb)throw new Error('Account service unavailable.');const result=wasFollowing?await sb.from('follows').delete().eq('follower_id',authUser.id).eq('following_id',targetId):await sb.from('follows').insert({follower_id:authUser.id,following_id:targetId});if(result.error)throw result.error;if(wasFollowing)following.delete(targetId);else following.add(targetId);qsa('[data-follow="'+targetId+'"]').forEach(button=>{button.classList.toggle('following',!wasFollowing);button.textContent=wasFollowing?'Follow':'Following';button.disabled=false});renderPeople();refreshOwnProfileStats();refreshVisiblePublicProfileStats();haptic('success');toast(wasFollowing?'Unfollowed':'Following');}catch(error){console.error('1WORLD follow sync:',error);toast('Follow update failed: '+(error?.message||'Please try again').slice(0,100));t.disabled=false}return}
  t=e.target.closest('[data-share]');if(t){shareModal(t.dataset.share);return}
  t=e.target.closest('[data-share-next]');if(t){const id=t.dataset.shareNext,selected=qsa('.share-person-check:checked').map(x=>x.value),url=location.href.split('#')[0]+'#post-'+encodeURIComponent(id),names=selected.map(user=>creators.find(c=>c.user===user)?.name).filter(Boolean);const shareData={title:'1WORLD post',text:names.length?'Shared with you on 1WORLD':'Check out this post on 1WORLD',url};if(navigator.share){navigator.share(shareData).then(()=>{closeModal();toast('Share sheet opened')}).catch(error=>{if(error?.name!=='AbortError')toast('Sharing was cancelled or unavailable')})}else{navigator.clipboard?.writeText(url).then(()=>{closeModal();toast('Post link copied')}).catch(()=>toast('Sharing is not available in this browser'))}return}
  t=e.target.closest('[data-request-accept]');if(t){const name=t.dataset.requestAccept,req=requests.find(x=>x.name===name);if(req){requests=requests.filter(x=>x.name!==name);chats.unshift({...req,last:req.last,time:'now',unread:false});messages[name]=messages[name]||[];renderInbox();toast('Message request accepted');}return}
@@ -1576,8 +1625,8 @@ document.addEventListener('click',e=>{
 });
 const authSb=authClient();
 if(authSb){
- authSb.auth.getSession().then(async({data,error})=>{if(error)throw error;authUser=data.session?.user||null;if(authUser){try{await ensureAuthProfile(authUser);await Promise.all([loadCloudPosts(),loadCloudPeople(),loadCloudStories(),loadCloudConversations()])}catch(e){console.error('1WORLD account sync:',e);toast('Account sync error: '+(e?.message||'Unknown database error').slice(0,150))}}}).catch(e=>console.error('1WORLD session restore:',e));
- authSb.auth.onAuthStateChange((event,session)=>{authUser=session?.user||null;if(authUser)startLiveNotificationRealtime(authUser);else stopLiveNotificationRealtime();if(event==='SIGNED_OUT'){setNotificationBell(false);discoverProfiles=[];following.clear();cloudConversations=[];if(activeMessageChannel){authClient()?.removeChannel(activeMessageChannel);activeMessageChannel=null}renderAll()}else if(event==='SIGNED_IN'&&authUser){ensureAuthProfile(authUser).then(()=>Promise.all([loadCloudPosts(),loadCloudPeople(),loadCloudStories(),loadCloudConversations()])).catch(e=>{console.error('1WORLD account directory sync:',e);toast('Could not load 1WORLD content: '+(e?.message||'Try again').slice(0,100))})}});
+ authSb.auth.getSession().then(async({data,error})=>{if(error)throw error;authUser=data.session?.user||null;if(authUser){startProfileSocialRealtime(authUser);refreshOwnProfileStats();try{await ensureAuthProfile(authUser);await Promise.all([loadCloudPosts(),loadCloudPeople(),loadCloudStories(),loadCloudConversations()])}catch(e){console.error('1WORLD account sync:',e);toast('Account sync error: '+(e?.message||'Unknown database error').slice(0,150))}}}).catch(e=>console.error('1WORLD session restore:',e));
+ authSb.auth.onAuthStateChange((event,session)=>{authUser=session?.user||null;if(authUser){startLiveNotificationRealtime(authUser);startProfileSocialRealtime(authUser);refreshOwnProfileStats()}else{stopLiveNotificationRealtime();stopProfileSocialRealtime()}if(event==='SIGNED_OUT'){setNotificationBell(false);discoverProfiles=[];following.clear();cloudConversations=[];if(activeMessageChannel){authClient()?.removeChannel(activeMessageChannel);activeMessageChannel=null}renderAll()}else if(event==='SIGNED_IN'&&authUser){ensureAuthProfile(authUser).then(()=>Promise.all([loadCloudPosts(),loadCloudPeople(),loadCloudStories(),loadCloudConversations()])).catch(e=>{console.error('1WORLD account directory sync:',e);toast('Could not load 1WORLD content: '+(e?.message||'Try again').slice(0,100))})}});
 }
 $('#discover-search').addEventListener('input',handleDiscoverSearch);$('#message-search').addEventListener('input',renderInbox);document.addEventListener('input',e=>{if(e.target.id==='new-person')renderNewPeople()});
 $('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeModal()});
