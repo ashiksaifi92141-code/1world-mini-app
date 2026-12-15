@@ -1,0 +1,35 @@
+name: Subscription code checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'subscriptions.js'
+      - 'supabase/functions/creator-subscription-api/**'
+      - 'supabase/functions/telegram-stars-webhook/**'
+      - '.github/workflows/subscription-checks.yml'
+  push:
+    branches: [feature/creator-stars-subscriptions]
+    paths:
+      - 'subscriptions.js'
+      - 'supabase/functions/creator-subscription-api/**'
+      - 'supabase/functions/telegram-stars-webhook/**'
+      - '.github/workflows/subscription-checks.yml'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check browser subscription script syntax
+        run: node --check subscriptions.js
+      - name: Type-check creator subscription API
+        run: deno check supabase/functions/creator-subscription-api/index.ts
+      - name: Type-check Telegram Stars webhook
+        run: deno check supabase/functions/telegram-stars-webhook/index.ts
