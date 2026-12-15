@@ -1,3 +1,8 @@
+-- Telegram account binding is required by the Edge Functions; existing production
+-- profiles did not yet have this column when the migration was first drafted.
+alter table public.profiles
+  add column if not exists telegram_user_id bigint;
+
 -- Telegram Stars creator subscriptions: secure account linking and webhook-backed entitlements.
 -- Apply only after review; this migration is not applied to production automatically.
 create unique index if not exists profiles_telegram_user_id_uidx
