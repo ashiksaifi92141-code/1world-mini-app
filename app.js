@@ -1162,7 +1162,7 @@ async function openReelCreatorProfile(user,userId){
  const avatarMarkup=avatarSrc?'<img class="public-profile-avatar" src="'+esc(avatarSrc)+'" alt="" draggable="false">':'<div class="public-profile-avatar public-profile-avatar-fallback">'+esc((c.display_name||c.username||'1').charAt(0).toUpperCase())+'</div>';
  const followMarkup='<button type="button" class="follow-button creator-profile-follow '+(isFollowing?'following':'')+'" data-follow="'+esc(c.id||'')+'">'+(isFollowing?'Following':'Follow')+'</button>';
  const membershipMarkup=c.is_creator?'<button type="button" class="follow-button creator-membership-open" data-open-creator-membership="'+esc(c.id)+'" data-creator-username="'+esc(c.username)+'" data-creator-name="'+esc(c.display_name||c.username)+'" data-creator-avatar="'+esc(avatarSrc||'')+'">Subscribe</button>':'';
- openModal('<div class="public-profile-screen" data-profile-scroll><div class="public-profile-refresh-indicator" aria-live="polite"><span class="profile-refresh-spinner"></span><span>Refreshing profile…</span></div><div class="public-profile-topbar"><div class="public-profile-brand" aria-label="1WORLD"><span class="public-profile-brand-mark">1</span><span>WORLD</span></div><span class="public-profile-topbar-title">@'+esc(c.username)+'</span><button type="button" class="public-profile-refresh-button" data-refresh-profile aria-label="Refresh profile" title="Refresh profile">'+icon('repeat')+'</button></div><div class="public-profile-head"><div class="public-profile-overview">'+avatarMarkup+'<div class="public-profile-identity"><div class="public-profile-name"><h2>'+esc(c.display_name||c.username)+'</h2><p>@'+esc(c.username)+'</p></div><div class="public-profile-actions">'+followMarkup+membershipMarkup+'</div></div></div><div class="public-profile-stats"><div><b>'+postCount+'</b><span>Posts</span></div><div><b>'+followersCount+'</b><span>Followers</span></div><div><b>'+followingCount+'</b><span>Following</span></div></div>'+(c.bio?'<p class="public-profile-bio">'+esc(c.bio)+'</p>':'')+(c.website_url?'<a class="public-profile-website" href="'+esc(c.website_url)+'" target="_blank" rel="noopener">'+esc(c.website_url)+'</a>':'')+'</div><div class="public-profile-tabs"><button type="button" class="active" aria-label="Posts">'+icon('image')+'</button><button type="button" aria-label="Reels">'+icon('play')+'</button><button type="button" aria-label="Featured">'+icon('crown')+'</button></div><div class="public-profile-content">'+grid+'</div></div>');
+ openModal('<div class="public-profile-screen" data-profile-scroll data-profile-username="'+esc(c.username)+'" data-profile-user-id="'+esc(c.id||'')+'"><div class="public-profile-refresh-indicator" aria-live="polite"><span class="profile-refresh-spinner"></span><span>Refreshing profile…</span></div><div class="public-profile-topbar"><div class="public-profile-brand" aria-label="1WORLD"><span class="public-profile-brand-mark">1</span><span>WORLD</span></div></div><div class="public-profile-head"><div class="public-profile-overview">'+avatarMarkup+'<div class="public-profile-identity"><div class="public-profile-name"><h2>'+esc(c.display_name||c.username)+'</h2><p>@'+esc(c.username)+'</p></div><div class="public-profile-actions">'+followMarkup+membershipMarkup+'<button type="button" class="public-profile-refresh-button" data-refresh-profile aria-label="Refresh profile" title="Refresh profile">'+icon('repeat')+'</button></div></div></div><div class="public-profile-stats"><div><b>'+postCount+'</b><span>Posts</span></div><div><b>'+followersCount+'</b><span>Followers</span></div><div><b>'+followingCount+'</b><span>Following</span></div></div>'+(c.bio?'<p class="public-profile-bio">'+esc(c.bio)+'</p>':'')+(c.website_url?'<a class="public-profile-website" href="'+esc(c.website_url)+'" target="_blank" rel="noopener">'+esc(c.website_url)+'</a>':'')+'</div><div class="public-profile-tabs"><button type="button" class="active" aria-label="Posts">'+icon('image')+'</button><button type="button" aria-label="Reels">'+icon('play')+'</button><button type="button" aria-label="Featured">'+icon('crown')+'</button></div><div class="public-profile-content">'+grid+'</div></div>');
  $('#modal').classList.add('public-profile-mode');
 }
 
@@ -1176,56 +1176,71 @@ document.addEventListener('click',e=>{
  else toast('Creator memberships are loading. Please try again.');
 },true);
 
-let publicProfilePullStartY=0,publicProfilePullTracking=false,publicProfilePullClaimed=false,publicProfileRefreshing=false;
+let publicProfilePullStartY=0,publicProfilePullTracking=false,publicProfilePullClaimed=false,publicProfilePullScreen=null,publicProfileRefreshing=false;
 async function refreshPublicProfile(screen){
  if(publicProfileRefreshing||!screen)return;
- const name=screen.querySelector('.public-profile-topbar-title')?.textContent?.replace(/^@/,'')||'';
- const follow=screen.querySelector('[data-follow]'),userId=follow?.dataset.follow;
- if(!name&&!userId)return;
+ const username=screen.dataset.profileUsername||'';
+ const userId=screen.dataset.profileUserId||'';
+ if(!username&&!userId){toast('Could not identify this profile to refresh');return}
  publicProfileRefreshing=true;
  screen.classList.add('is-refreshing');
- try{await openReelCreatorProfile('@'+name,userId);haptic('light')}
- catch(error){console.warn('1WORLD public profile refresh:',error);toast('Could not refresh this profile. Try again.')}
- finally{window.setTimeout(()=>{publicProfileRefreshing=false;document.querySelector('#modal.public-profile-mode .public-profile-screen')?.classList.remove('is-refreshing')},450)}
+ const button=screen.querySelector('[data-refresh-profile]');
+ if(button){button.disabled=true;button.setAttribute('aria-busy','true')}
+ try{
+  await openReelCreatorProfile('@'+username,userId);
+  haptic('light');
+ }catch(error){
+  console.warn('1WORLD public profile refresh:',error);
+  toast('Could not refresh this profile. Try again.');
+ }finally{
+  publicProfileRefreshing=false;
+  const current=document.querySelector('#modal.public-profile-mode .public-profile-screen');
+  if(current){current.classList.remove('is-refreshing');current.style.removeProperty('--profile-pull-distance')}
+ }
 }
 document.addEventListener('click',e=>{
- const button=e.target.closest('[data-refresh-profile]');
+ const button=e.target instanceof Element?e.target.closest('[data-refresh-profile]'):null;
  if(!button)return;
  e.preventDefault();e.stopPropagation();
  refreshPublicProfile(button.closest('.public-profile-screen'));
 },true);
 document.addEventListener('touchstart',e=>{
- const screen=e.target.closest?.('#modal.public-profile-mode .public-profile-screen');
- publicProfilePullTracking=false;publicProfilePullClaimed=false;
+ const target=e.target instanceof Element?e.target:null;
+ const screen=target?.closest('#modal.public-profile-mode .public-profile-screen');
+ publicProfilePullTracking=false;publicProfilePullClaimed=false;publicProfilePullScreen=null;
  if(!screen||publicProfileRefreshing||e.touches.length!==1)return;
- if(e.target.closest('button,a,input,textarea,select'))return;
- if(screen.scrollTop<=1){publicProfilePullStartY=e.touches[0].clientY;publicProfilePullTracking=true}
+ if(target.closest('button,a,input,textarea,select,[data-no-profile-refresh]'))return;
+ if(screen.scrollTop<=1){
+  publicProfilePullStartY=e.touches[0].clientY;
+  publicProfilePullScreen=screen;
+  publicProfilePullTracking=true;
+ }
 },{passive:true});
 document.addEventListener('touchmove',e=>{
- if(!publicProfilePullTracking||!e.touches.length||publicProfileRefreshing)return;
- const screen=document.querySelector('#modal.public-profile-mode .public-profile-screen');
- if(!screen||screen.scrollTop>1){publicProfilePullTracking=false;return}
+ if(!publicProfilePullTracking||!publicProfilePullScreen||!e.touches.length||publicProfileRefreshing)return;
+ const screen=publicProfilePullScreen;
+ if(!screen.isConnected||screen.scrollTop>1){publicProfilePullTracking=false;publicProfilePullScreen=null;return}
  const distance=e.touches[0].clientY-publicProfilePullStartY;
- if(distance<0){publicProfilePullTracking=false;return}
- if(distance<12)return;
+ if(distance<=0){publicProfilePullTracking=false;screen.classList.remove('is-pulling');return}
+ if(distance<8)return;
  if(e.cancelable)e.preventDefault();
  publicProfilePullClaimed=true;
- screen.style.setProperty('--profile-pull-distance',Math.min(62,distance*.42)+'px');
+ screen.style.setProperty('--profile-pull-distance',Math.min(72,distance*.55)+'px');
  screen.classList.add('is-pulling');
 },{passive:false});
 document.addEventListener('touchend',e=>{
  if(!publicProfilePullTracking)return;
  publicProfilePullTracking=false;
- const screen=document.querySelector('#modal.public-profile-mode .public-profile-screen');
+ const screen=publicProfilePullScreen;
  const distance=e.changedTouches[0]?.clientY-publicProfilePullStartY||0;
  if(screen){screen.classList.remove('is-pulling');screen.style.removeProperty('--profile-pull-distance')}
- if(publicProfilePullClaimed&&distance>=95)refreshPublicProfile(screen);
- publicProfilePullClaimed=false;
+ if(publicProfilePullClaimed&&distance>=68)refreshPublicProfile(screen);
+ publicProfilePullClaimed=false;publicProfilePullScreen=null;
 },{passive:true});
 document.addEventListener('touchcancel',()=>{
  publicProfilePullTracking=false;publicProfilePullClaimed=false;
- const screen=document.querySelector('#modal.public-profile-mode .public-profile-screen');
- if(screen){screen.classList.remove('is-pulling');screen.style.removeProperty('--profile-pull-distance')}
+ if(publicProfilePullScreen){publicProfilePullScreen.classList.remove('is-pulling');publicProfilePullScreen.style.removeProperty('--profile-pull-distance')}
+ publicProfilePullScreen=null;
 },{passive:true});
 
 
