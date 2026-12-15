@@ -88,6 +88,13 @@ Deno.serve(async (req: Request) => {
         .eq("id", planId).eq("is_active", true).single();
       if (planError || !plan) return json({ error: "This creator plan is not available." }, 404);
       if (plan.creator_id === user.id) return json({ error: "You cannot subscribe to your own plan." }, 400);
+      const { data: existingSubscription } = await admin.from("creator_subscriptions")
+        .select("id,status,current_period_end")
+        .eq("creator_id", plan.creator_id).eq("subscriber_id", user.id)
+        .eq("status", "active").maybeSingle();
+      if (existingSubscription && (!existingSubscription.current_period_end || new Date(existingSubscription.current_period_end).getTime() > Date.now())) {
+        return json({ error: "You already have an active subscription to this creator." }, 409);
+      }
       const { data: intent, error: intentError } = await admin.from("subscription_payment_intents").insert({
         subscriber_id: user.id, creator_id: plan.creator_id, plan_id: plan.id,
         telegram_user_id: telegramId, amount_stars: plan.price_stars, status: "pending",
