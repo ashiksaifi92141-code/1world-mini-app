@@ -732,7 +732,7 @@ document.addEventListener('pointerdown',e=>{
  }
 },{capture:true,passive:true});
 function openModal(content){
- $('#modal').classList.remove('public-profile-mode');
+ $('#modal').classList.remove('public-profile-mode','creator-subscriptions-mode');
  const keepKeyboardClosed=content.includes('edit-profile-layout')||content.includes('composer-head')||content.includes('ig-comments-top')||content.includes('chat-head');
  const isComments=content.includes('ig-comments-top'),modal=$('#modal'),wasOpen=modal.classList.contains('open');
  if(modalCloseTimer){clearTimeout(modalCloseTimer);modalCloseTimer=null;}
@@ -764,7 +764,7 @@ function openModal(content){
  syncTelegramBackButton();
  requestAnimationFrame(()=>{if(!keepKeyboardClosed)$('#modal-content input,#modal-content textarea')?.focus({preventScroll:true});});
 }
-window.openCreatorSubscriptionsModal=function(){openModal('<section id="oneworld-subscriptions"><h3>Creator subscriptions</h3><p>Loading your creator and subscription settings…</p></section>')};
+window.openCreatorSubscriptionsModal=function(){openModal('<section id="oneworld-subscriptions"><h3>Creator subscriptions</h3><p>Loading your creator and subscription settings…</p></section>');$('#modal').classList.add('creator-subscriptions-mode')};
 let modalBackToSettings=false;
 function closeModal(){
  const modal=$('#modal');
