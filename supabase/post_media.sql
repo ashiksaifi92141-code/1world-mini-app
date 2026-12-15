@@ -6,7 +6,7 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values (
   'post-media',
   'post-media',
-  true,
+  false,
   52428800,
   array[
     'image/jpeg',
