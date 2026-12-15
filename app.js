@@ -1162,9 +1162,20 @@ async function openReelCreatorProfile(user,userId){
  const avatarMarkup=avatarSrc?'<img class="public-profile-avatar" src="'+esc(avatarSrc)+'" alt="">':'<div class="public-profile-avatar public-profile-avatar-fallback">'+esc((c.display_name||c.username||'1').charAt(0).toUpperCase())+'</div>';
  const coverMarkup=coverSrc?'<div class="public-profile-cover"><img src="'+esc(coverSrc)+'" alt="Cover photo"></div>':'';
  const followMarkup='<button type="button" class="follow-button creator-profile-follow '+(isFollowing?'following':'')+'" data-follow="'+esc(c.id||'')+'">'+(isFollowing?'Following':'Follow')+'</button>';
- openModal('<div class="public-profile-screen"><div class="public-profile-topbar"><span class="public-profile-brand"><i>1</i>WORLD</span></div>'+coverMarkup+'<div class="public-profile-head '+(!coverSrc?'no-cover':'')+'">'+avatarMarkup+'<div class="public-profile-identity"><div class="public-profile-name"><h2>'+esc(c.display_name||c.username)+'</h2><p>@'+esc(c.username)+'</p></div>'+followMarkup+'</div>'+(c.bio?'<p class="public-profile-bio">'+esc(c.bio)+'</p>':'')+(c.website_url?'<a class="public-profile-website" href="'+esc(c.website_url)+'" target="_blank" rel="noopener">'+esc(c.website_url)+'</a>':'')+'<div class="public-profile-stats"><div><b>'+postCount+'</b><span>Posts</span></div><div><b>0</b><span>Reels</span></div><div><b>'+followersCount+'</b><span>Followers</span></div><div><b>'+followingCount+'</b><span>Following</span></div></div><div class="public-profile-tabs"><span class="active">▦</span><span>▣</span><span>♛</span></div></div><div class="public-profile-content">'+grid+'</div></div>');
+ const membershipMarkup=c.is_creator?'<button type="button" class="follow-button creator-membership-open" data-open-creator-membership="'+esc(c.id)+'" data-creator-username="'+esc(c.username)+'" data-creator-name="'+esc(c.display_name||c.username)+'" data-creator-avatar="'+esc(avatarSrc||'')+'">Subscribe</button>':'';
+ openModal('<div class="public-profile-screen"><div class="public-profile-topbar"><span class="public-profile-brand"><i>1</i>WORLD</span></div>'+coverMarkup+'<div class="public-profile-head '+(!coverSrc?'no-cover':'')+'">'+avatarMarkup+'<div class="public-profile-identity"><div class="public-profile-name"><h2>'+esc(c.display_name||c.username)+'</h2><p>@'+esc(c.username)+'</p></div>'+followMarkup+membershipMarkup+'</div>'+(c.bio?'<p class="public-profile-bio">'+esc(c.bio)+'</p>':'')+(c.website_url?'<a class="public-profile-website" href="'+esc(c.website_url)+'" target="_blank" rel="noopener">'+esc(c.website_url)+'</a>':'')+'<div class="public-profile-stats"><div><b>'+postCount+'</b><span>Posts</span></div><div><b>0</b><span>Reels</span></div><div><b>'+followersCount+'</b><span>Followers</span></div><div><b>'+followingCount+'</b><span>Following</span></div></div><div class="public-profile-tabs"><span class="active">▦</span><span>▣</span><span>♛</span></div></div><div class="public-profile-content">'+grid+'</div></div>');
  $('#modal').classList.add('public-profile-mode');
 }
+
+
+document.addEventListener('click',e=>{
+ const target=e.target instanceof Element?e.target:e.target?.parentElement;
+ const button=target?.closest('[data-open-creator-membership]');
+ if(!button)return;
+ e.preventDefault();e.stopPropagation();
+ if(typeof window.openCreatorMembershipPlans==='function')window.openCreatorMembershipPlans(button.dataset.openCreatorMembership,button.dataset.creatorUsername,button.dataset.creatorName,button.dataset.creatorAvatar);
+ else toast('Creator memberships are loading. Please try again.');
+},true);
 
 function renderReels(){
  const items=reelItems();
