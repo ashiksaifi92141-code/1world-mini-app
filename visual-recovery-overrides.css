@@ -50,3 +50,77 @@ html,body,#app.app-shell,.main-content,.page,#page-profile{background:#090b0e!im
  #app #page-profile .profile-body{padding-top:24px!important}
  #modal.public-profile-mode .public-profile-head{padding-top:20px!important}
 }
+
+
+/* 1WORLD premium typography system — app-wide, including compact labels and metadata. */
+:root{
+ --one-font-body:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --one-font-display:"Manrope","DM Sans",-apple-system,BlinkMacSystemFont,sans-serif;
+}
+html,body,#app,#app *,.modal-backdrop,.modal-backdrop *{
+ font-family:var(--one-font-body)!important;
+ font-optical-sizing:auto;
+ -webkit-font-smoothing:antialiased;
+ text-rendering:optimizeLegibility;
+}
+h1,h2,h3,h4,h5,h6,
+.page-intro h1,.welcome-row h1,.section-heading h2,
+.profile-body h1,.public-profile-name h2,
+.modal-panel h1,.modal-panel h2,.modal-panel h3,
+.creator-info .member-profile-link{
+ font-family:var(--one-font-display)!important;
+ font-weight:800!important;
+ letter-spacing:-.035em!important;
+}
+body,#app,.page,.modal-panel,p,li,input,textarea,select{
+ font-weight:500;
+}
+small,small *,label,.eyebrow,.muted,.caption,.helper-text,
+.profile-handle,.profile-bio,.profile-stats span,
+.public-profile-name p,.public-profile-bio,
+.member-username-link,.creator-info .member-username-link,
+.nav-item small,.count-label,.timestamp,.post-time,
+.notification-time,.message-time,.section-subtitle,
+.form-hint,.settings-description,.settings-row small,
+.story-username,.reel-meta,.comment-meta{
+ font-size:12px!important;
+ font-weight:650!important;
+ letter-spacing:.005em;
+ line-height:1.45!important;
+}
+button,.button,.subtle-link,.feed-tab,.discover-category,
+.inbox-filter button,.profile-tabs button,.follow-button,
+input,textarea,select{
+ font-weight:650;
+}
+.profile-stats b,.public-profile-stats b,
+.post-count,.metric-value,.capital-value{
+ font-family:var(--one-font-display)!important;
+ font-weight:800!important;
+ letter-spacing:-.035em!important;
+}
+.eyebrow{
+ font-size:10px!important;
+ font-weight:800!important;
+ letter-spacing:.16em!important;
+ text-transform:uppercase;
+}
+.nav-item small{
+ font-size:11px!important;
+ font-weight:700!important;
+ letter-spacing:.015em!important;
+}
+.member-username-link,.profile-handle,.public-profile-name p{
+ color:#aeb5bf!important;
+ font-weight:650!important;
+}
+input::placeholder,textarea::placeholder{
+ font-weight:500!important;
+ opacity:.78;
+}
+@media(max-width:390px){
+ small,small *,label,.muted,.caption,.helper-text,.profile-handle,
+ .member-username-link,.nav-item small,.timestamp,.post-time{
+  font-size:11px!important;
+ }
+}
