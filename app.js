@@ -11,7 +11,8 @@ const uiIcon=(name)=>{const paths={
  notifications:'<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/>',
  report:'<path d="M5 21V4m0 1h13l-2.5 4L18 13H5"/>',
- delete:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>'
+ delete:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
+ crown:'<path d="m2.5 7 5.2 4 4.3-7 4.3 7 5.2-4-1.5 11H4L2.5 7Z"/><path d="M4 18h16"/>'
 };return '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(paths[name]||paths.info)+'</svg>'};
 /* Hide the fixed dock while the iOS keyboard shrinks the visual viewport. */
 function syncKeyboardNavigation(){const vv=window.visualViewport;const keyboardOpen=!!vv&&(window.innerHeight-vv.height)>120;document.documentElement.classList.toggle('keyboard-visible',keyboardOpen)}
