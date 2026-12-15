@@ -1,0 +1,26 @@
+
+
+/* 1WORLD creator membership UI */
+.creator-membership-launch{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:14px 0;padding:0 16px;border:1px solid rgba(91,151,255,.38);border-radius:14px;background:linear-gradient(110deg,rgba(42,112,238,.2),rgba(28,48,78,.7));color:#dceaff;font:700 13px inherit;cursor:pointer}
+.creator-membership-launch.primary{background:linear-gradient(110deg,#3478f6,#2462d7);color:#fff}
+.creator-membership-launch:disabled{opacity:.5}
+.creator-membership-sheet{color:var(--text,#f5f7fa);padding:6px 0 20px}
+.creator-membership-sheet h2{font-size:23px;margin:5px 0 7px}
+.creator-membership-sheet p{color:var(--muted,#98a2ad);font-size:13px;line-height:1.55}
+.creator-membership-kicker{font-size:10px;letter-spacing:1.4px;font-weight:800;color:#6da4ff}
+.creator-membership-plan{padding:15px;margin:12px 0;border:1px solid rgba(130,160,205,.22);border-radius:16px;background:rgba(120,145,180,.07)}
+.creator-membership-plan h3{font-size:16px;margin:0 0 5px}
+.creator-membership-plan .price{font-size:22px;font-weight:800;color:#75aaff}
+.creator-membership-plan ul{padding-left:18px;color:var(--muted,#98a2ad);font-size:12px;line-height:1.7}
+.creator-membership-form label{display:block;margin:12px 0 6px;color:var(--muted,#98a2ad);font-size:12px}
+.creator-membership-form input,.creator-membership-form textarea,.creator-membership-form select{width:100%;box-sizing:border-box;padding:12px;border:1px solid rgba(130,160,205,.25);border-radius:11px;background:rgba(8,14,24,.7);color:var(--text,#f5f7fa);font:inherit}
+.creator-membership-form textarea{min-height:70px;resize:vertical}
+.creator-membership-form button,.creator-membership-action{min-height:42px;padding:0 15px;border:0;border-radius:12px;background:#3478f6;color:#fff;font-weight:750;cursor:pointer}
+.creator-membership-form button{width:100%;margin-top:15px}
+.creator-membership-secondary{background:rgba(120,145,180,.12)!important;color:var(--text,#f5f7fa)!important;border:1px solid rgba(130,160,205,.2)!important}
+.creator-membership-note{font-size:11px!important;color:var(--muted,#98a2ad)!important}
+.creator-membership-list{display:grid;gap:8px;margin:12px 0}
+.creator-membership-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid rgba(130,160,205,.18);border-radius:12px}
+.creator-membership-row b{font-size:13px}.creator-membership-row small{display:block;color:var(--muted,#98a2ad);font-size:11px;margin-top:4px}
+.public-profile-subscribe{min-width:118px!important;background:linear-gradient(110deg,#3478f6,#2462d7)!important;color:#fff!important}
+.public-profile-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
