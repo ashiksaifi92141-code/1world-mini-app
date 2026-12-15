@@ -359,7 +359,7 @@ document.addEventListener('error',event=>{
 },true);
 async function ensureAuthProfile(user,preferredName=''){
  const sb=authClient();if(!sb||!user)return null;
- const fields='id,username,display_name,bio,avatar_url,cover_url,website_url';
+ const fields='id,username,display_name,bio,avatar_url,cover_url,website_url,is_creator';
  const {data:existing,error:readError}=await sb.from('profiles').select(fields).eq('id',user.id).maybeSingle();
  if(readError)throw readError;
  let profile=existing;
@@ -811,7 +811,7 @@ function closeModal(){
  if(window.reelViewerObserver){window.reelViewerObserver.disconnect();window.reelViewerObserver=null}
  activeReelViewerId=null;modal.classList.remove('keyboard-open');modal.style.height='';modal.style.top='';
  modalBackToSettings=false;const wasReel=modal.classList.contains('reels-viewer-mode');
- modal.classList.remove('public-profile-mode','open','composer-mode','comments-mode','edit-profile-mode','reels-viewer-mode','settings-mode','language-picker-mode','chat-fullscreen');
+ modal.classList.remove('public-profile-mode','creator-membership-mode','open','composer-mode','comments-mode','edit-profile-mode','reels-viewer-mode','settings-mode','language-picker-mode','chat-fullscreen');
  modal.setAttribute('aria-hidden','true');document.body.classList.remove('modal-open','comments-open');
  document.body.style.top='';document.body.style.left='';document.body.style.right='';
  $('#modal-content').innerHTML='';if(wasReel)exitReelFullscreen();
