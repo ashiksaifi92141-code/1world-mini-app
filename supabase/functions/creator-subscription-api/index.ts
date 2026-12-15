@@ -61,6 +61,11 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
     }
 
+    if (action === "enable_creator") {
+      const { error } = await admin.from("profiles").update({ is_creator: true }).eq("id", user.id);
+      if (error) throw error;
+      return json({ ok: true });
+    }
     if (action === "link") return json({ ok: true, telegram_user_id: telegramId });
     if (action === "create_invoice") {
       const planId = String(body.planId || "");
