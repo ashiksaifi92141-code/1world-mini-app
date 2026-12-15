@@ -96,7 +96,7 @@ const css=`
 @media(prefers-reduced-motion:reduce){#oneworld-subscriptions,#oneworld-subscriptions *{animation:none!important;transition:none!important}}
 `;
 
-const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
+const style=document.createElement('style');style.textContent=css+"\n#modal.creator-membership-mode .modal-panel{background:#090e16;color:#f4f7fb;border:1px solid #24344a;border-radius:24px;max-width:560px;width:min(94vw,560px);max-height:88dvh;overflow:auto;padding:26px 20px}\n#modal.creator-membership-mode #modal-content{padding:0}\n#oneworld-membership{color:#f4f7fb;font-family:'DM Sans',sans-serif}\n#oneworld-membership .membership-kicker{font-size:10px;letter-spacing:2px;color:#7eb5ff;font-weight:800}\n#oneworld-membership h2{font:800 28px/1.1 Manrope,sans-serif;letter-spacing:-1px;margin:10px 0 6px}\n#oneworld-membership .membership-sub{color:#aab8ca;font-size:13px;line-height:1.5;margin:0 0 18px}\n#oneworld-membership .membership-creator{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #26364b;background:#121c29;border-radius:16px;margin:14px 0 20px}\n#oneworld-membership .membership-avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#263c58;color:#dcecff;font-weight:800;font-size:18px;overflow:hidden}\n#oneworld-membership .membership-avatar img{width:100%;height:100%;object-fit:cover}\n#oneworld-membership .membership-creator b{display:block;font-size:14px}\n#oneworld-membership .membership-creator small{color:#91a3ba;font-size:11px}\n#oneworld-membership .membership-plan{padding:17px;border:1px solid #29394e;border-radius:17px;background:#121a25;margin:10px 0}\n#oneworld-membership .membership-plan.is-featured{border-color:#367de0;background:linear-gradient(145deg,#15253a,#111923)}\n#oneworld-membership .membership-plan h3{font:750 17px Manrope,sans-serif;margin:0 0 6px}\n#oneworld-membership .membership-plan p{font-size:12px;color:#aab8ca;line-height:1.5;margin:0 0 10px}\n#oneworld-membership .membership-price{font:800 27px Manrope,sans-serif;margin:12px 0}\n#oneworld-membership .membership-price small{font:500 11px 'DM Sans',sans-serif;color:#9baabe}\n#oneworld-membership .membership-plan button{width:100%;min-height:46px;border:0;border-radius:12px;background:linear-gradient(100deg,#2879ee,#2360d9);color:white;font:700 13px Manrope,sans-serif}\n#oneworld-membership .membership-plan button:disabled{opacity:.55}\n#oneworld-membership .membership-benefit{font-size:12px;color:#d1dbe8;padding:3px 0}\n#oneworld-membership .membership-empty{padding:18px;border:1px dashed #34465d;border-radius:15px;color:#aab8ca;font-size:13px;line-height:1.5}\n#oneworld-membership .membership-note{font-size:10px;color:#8292a7;text-align:center;margin-top:15px}\n";document.head.appendChild(style);
 function root(){return document.querySelector('#modal-content #oneworld-subscriptions')}
 function msg(s){const el=root();if(el){let n=el.querySelector('[data-sub-status]');if(!n){n=document.createElement('p');n.dataset.subStatus='1';el.appendChild(n)}n.textContent=s}}
 async function invoke(action,extra={}){const {data,error}=await sb.functions.invoke('creator-subscription-api',{body:{action,initData:initData(),...extra}});if(error)throw error;if(data?.error)throw new Error(data.error);return data}
@@ -133,9 +133,38 @@ async function loadCreatorDashboard(actions){
  stats.innerHTML='<p><b>'+total.toLocaleString()+' ⭐</b> earnings in the latest 30 payments · '+active+' active subscribers</p><p>Recent payments</p>'+(rows.length?rows.map(p=>'<div class="sub-row"><span>'+escapeHtml(p.subscriber?.display_name||p.subscriber?.username||'Subscriber')+'</span><b>'+Number(p.creator_earning_stars||0)+' ⭐</b></div>').join(''):'<p>No payments received yet.</p>');
 }
 async function loadOwnPlans(actions){const box=actions.querySelector('[data-own-plans]');const {data:{session}}=await sb.auth.getSession();const {data,error}=await sb.from('creator_subscription_plans').select('id,name,description,price_stars,is_active').eq('creator_id',session.user.id).order('created_at',{ascending:false});if(error){box.textContent=error.message;return}box.innerHTML=data?.length?data.map(p=>'<div class="sub-row"><div><b>'+escapeHtml(p.name)+'</b><p>'+Number(p.price_stars)+' ⭐ / 30 days · '+(p.is_active?'Active':'Paused')+'</p></div></div>').join(''):'<p>No plans yet.</p>'}
+
+async function openCreatorMembershipPlans(creatorId,username,displayName,avatarUrl){
+ const modal=document.getElementById('modal'),content=document.getElementById('modal-content');
+ if(!modal||!content)return;
+ modal.classList.remove('creator-subscriptions-mode','public-profile-mode');
+ modal.classList.add('creator-membership-mode');
+ if(typeof window.openCreatorSubscriptionsModal==='function'){
+   // Reuse the app's modal lifecycle without exposing creator controls.
+   const panel=document.getElementById('modal-panel');
+   if(panel){document.body.classList.add('modal-open');modal.classList.add('open');modal.setAttribute('aria-hidden','false');}
+ }
+ content.innerHTML='<section id="oneworld-membership"><div class="membership-kicker">1WORLD · CREATOR MEMBERSHIP</div><h2>Become a member</h2><p class="membership-sub">Get exclusive access and support this creator.</p><div class="membership-creator"><div class="membership-avatar">'+(avatarUrl?'<img src="'+escapeHtml(avatarUrl)+'" alt="">':escapeHtml((displayName||username||'1').charAt(0).toUpperCase()))+'</div><div><b>'+escapeHtml(displayName||username||'Creator')+'</b><small>@'+escapeHtml(username||'creator')+'</small></div></div><div data-membership-plans><div class="membership-empty">Loading available memberships…</div></div><p class="membership-note">Secure recurring payments are processed by Telegram Stars. Your membership activates after payment verification.</p></section>';
+ const root=document.getElementById('oneworld-membership'),box=root.querySelector('[data-membership-plans]');
+ try{
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){box.innerHTML='<div class="membership-empty">Sign in to 1WORLD to purchase a creator membership.</div>';return}
+  if(!tg?.initData){box.innerHTML='<div class="membership-empty">Open 1WORLD inside Telegram to purchase with Stars.</div>';return}
+  await syncTelegram();
+  const {data:plans,error}=await sb.from('creator_subscription_plans').select('id,name,description,price_stars,benefits').eq('creator_id',creatorId).eq('is_active',true).order('price_stars',{ascending:true});
+  if(error)throw error;
+  if(!plans?.length){box.innerHTML='<div class="membership-empty">This creator has not published any membership plans yet.</div>';return}
+  box.innerHTML=plans.map((p,i)=>'<article class="membership-plan '+(i===1?'is-featured':'')+'"><h3>'+escapeHtml(p.name)+'</h3><p>'+escapeHtml(p.description||'Exclusive creator content and community access.')+'</p><div class="membership-price">'+Number(p.price_stars).toLocaleString()+' ⭐ <small>/ 30 days</small></div>'+((p.benefits||[]).map(v=>'<div class="membership-benefit">✓ '+escapeHtml(v)+'</div>').join(''))+'<button type="button" data-membership-buy="'+p.id+'">Subscribe with Stars</button></article>').join('');
+ }catch(error){box.innerHTML='<div class="membership-empty">'+escapeHtml(error.message||'Membership plans could not be loaded. Please try again.')+'</div>'}
+}
+window.openCreatorMembershipPlans=openCreatorMembershipPlans;
+
 document.addEventListener('click',async e=>{
 const target=e.target instanceof Element?e.target:e.target?.parentElement;
-if(!target||!target.closest('#oneworld-subscriptions'))return;
+if(!target)return;
+const membershipBuy=target.closest('[data-membership-buy]');
+if(membershipBuy){membershipBuy.disabled=true;try{const data=await invoke('create_invoice',{planId:membershipBuy.dataset.membershipBuy});if(!tg?.openInvoice)throw new Error('Open 1WORLD inside Telegram to pay with Stars.');tg.openInvoice(data.invoiceUrl,status=>{if(status==='paid'){const box=document.querySelector('#oneworld-membership [data-membership-plans]');if(box)box.innerHTML='<div class="membership-empty">Payment received. Your membership will unlock after Telegram verifies the payment. Refresh your profile in a moment to see your access.</div>';}else if(status==='cancelled'){membershipBuy.disabled=false;msg('Payment cancelled. No membership was activated.')}else if(status==='failed'){membershipBuy.disabled=false;msg('Payment failed. Please try again.')}})}catch(err){msg(err.message);membershipBuy.disabled=false}return}
+if(!target.closest('#oneworld-subscriptions'))return;
 const cancel=target.closest('[data-cancel-sub]');if(cancel){cancel.disabled=true;try{await invoke('cancel_subscription',{subscriptionId:cancel.dataset.cancelSub});msg('Auto-renewal cancelled. Your access remains until the paid period ends.');await render()}catch(err){msg(err.message);cancel.disabled=false}return}
 const setup=target.closest('[data-setup-webhook]');if(setup){setup.disabled=true;try{await invoke('setup_webhook');msg('Telegram payment webhook configured securely.')}catch(err){msg(err.message);setup.disabled=false}return}
 const enable=target.closest('[data-enable-creator]');if(enable){enable.disabled=true;try{await invoke('enable_creator');msg('Creator mode enabled.');await render()}catch(err){msg(err.message)}return}
