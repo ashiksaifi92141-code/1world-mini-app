@@ -75,6 +75,30 @@ Deno.serve(async (req: Request) => {
       if (!response.ok || !result.ok) throw new Error(result.description || "Telegram webhook setup failed.");
       return json({ ok: true, webhookConfigured: true });
     }
+    if (action === "cancel_subscription") {
+      const subscriptionId = String(body.subscriptionId || "");
+      const { data: subscription, error: subscriptionError } = await admin.from("creator_subscriptions")
+        .select("id,creator_id,subscriber_id,status,current_period_end,provider")
+        .eq("id", subscriptionId).eq("subscriber_id", user.id).eq("provider", "telegram_stars").single();
+      if (subscriptionError || !subscription) return json({ error: "Subscription not found." }, 404);
+      if (subscription.status !== "active") return json({ error: "This subscription is not active." }, 409);
+      const { data: firstPayment, error: paymentLookupError } = await admin.from("creator_subscription_payments")
+        .select("telegram_payment_charge_id")
+        .eq("creator_subscription_id", subscription.id)
+        .order("created_at", { ascending: true }).limit(1).maybeSingle();
+      if (paymentLookupError || !firstPayment?.telegram_payment_charge_id) throw paymentLookupError || new Error("Original Telegram payment reference is missing.");
+      const tgResponse = await fetch("https://api.telegram.org/bot" + botToken + "/editUserStarSubscription", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: telegramId, telegram_payment_charge_id: firstPayment.telegram_payment_charge_id, is_canceled: true }),
+      });
+      const tgResult = await tgResponse.json();
+      if (!tgResponse.ok || !tgResult.ok || tgResult.result !== true) throw new Error(tgResult.description || "Telegram could not cancel auto-renewal.");
+      const { error: updateError } = await admin.from("creator_subscriptions").update({
+        cancel_at_period_end: true, updated_at: new Date().toISOString(),
+      }).eq("id", subscription.id).eq("subscriber_id", user.id);
+      if (updateError) throw updateError;
+      return json({ ok: true, cancelAtPeriodEnd: true, currentPeriodEnd: subscription.current_period_end });
+    }
     if (action === "enable_creator") {
       const { error } = await admin.from("profiles").update({ is_creator: true }).eq("id", user.id);
       if (error) throw error;
