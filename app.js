@@ -764,6 +764,7 @@ function openModal(content){
  syncTelegramBackButton();
  requestAnimationFrame(()=>{if(!keepKeyboardClosed)$('#modal-content input,#modal-content textarea')?.focus({preventScroll:true});});
 }
+window.openCreatorSubscriptionsModal=function(){openModal('<section id="oneworld-subscriptions"><h3>Creator subscriptions</h3><p>Loading your creator and subscription settings…</p></section>')};
 let modalBackToSettings=false;
 function closeModal(){
  const modal=$('#modal');
