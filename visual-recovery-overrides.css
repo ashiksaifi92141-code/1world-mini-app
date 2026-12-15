@@ -1,0 +1,52 @@
+/* 1WORLD visual recovery — loaded last to neutralize stale page-specific overrides. */
+:root{--one-bg:#090b0e;--one-panel:#111419;--one-border:rgba(225,231,240,.13);--one-text:#f4f5f7;--one-muted:#9da4ae}
+html,body,#app.app-shell,.main-content,.page,#page-profile{background:#090b0e!important;color:var(--one-text)!important}
+#app>.topbar,.app-shell>.topbar,.topbar,.app-header,.header-bar,#app-header,#topbar{
+ background:#090b0e!important;background-image:none!important;color:#f4f5f7!important;
+ border-bottom:1px solid #252a31!important;box-shadow:none!important;
+}
+#app>.topbar .brand,#app>.topbar .brand span{color:#f4f5f7!important}
+#app>.topbar .brand-mark{background:#d7dbe2!important;color:#111419!important;box-shadow:none!important}
+#app>.topbar .icon-button,#app>.topbar .icon-button svg{color:#b9c0ca!important;stroke:currentColor!important}
+#app>.topbar .mini-avatar{border:1px solid rgba(235,239,245,.35)!important}
+#page-profile{margin:0!important;padding:0 0 calc(112px + env(safe-area-inset-bottom))!important;min-height:100%!important;background:#090b0e!important}
+#app #page-profile>.profile-cover{display:none!important}
+#app #page-profile .profile-body{padding:26px 20px 0!important;text-align:center!important}
+#app #page-profile .profile-identity{display:flex!important;position:relative!important;align-items:center!important;justify-content:center!important;min-height:92px!important;margin:0 auto 12px!important}
+#app #page-profile .profile-avatar{display:grid!important;place-items:center!important;flex:0 0 88px!important;width:88px!important;min-width:88px!important;max-width:88px!important;height:88px!important;min-height:88px!important;max-height:88px!important;aspect-ratio:1!important;padding:2px!important;overflow:hidden!important;border:2px solid #aebbd0!important;border-radius:50%!important;background:#171b21!important;color:#f4f5f7!important}
+#app #page-profile .profile-avatar img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+#app #page-profile .profile-settings-button{position:absolute!important;right:0!important;top:50%!important;transform:translateY(-50%)!important;width:42px!important;height:42px!important;border-radius:50%!important;background:#171b21!important;border:1px solid #343a43!important;color:#e5e8ed!important}
+#app #page-profile .profile-body h1{margin:10px 0 4px!important;color:#f4f5f7!important;font:750 24px/1.2 Manrope,"DM Sans",sans-serif!important;text-align:center!important}
+#app #page-profile .profile-handle{display:block!important;visibility:visible!important;opacity:1!important;margin:0!important;color:#aeb5bf!important;font-size:14px!important;line-height:1.5!important;text-align:center!important}
+#app #page-profile .profile-bio{display:block!important;color:#d5d9df!important}
+#app #page-profile .profile-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:24px 0 18px!important}
+#app #page-profile .profile-stats>*:nth-child(2){display:none!important}
+#app #page-profile .profile-tabs{background:#0c0f13!important;border-color:#282e36!important}
+#app #page-profile .profile-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2px!important}
+#app #page-profile .profile-tile{min-width:0!important;aspect-ratio:1!important;border-radius:0!important;overflow:hidden!important}
+#app #page-profile .profile-tile img,#app #page-profile .profile-tile video{width:100%!important;height:100%!important;object-fit:cover!important}
+#modal.public-profile-mode .modal-panel{padding:0!important;background:#090b0e!important;border:0!important;border-radius:0!important}
+#modal.public-profile-mode #modal-content,.public-profile-screen{background:#090b0e!important;color:#f4f5f7!important}
+#modal.public-profile-mode .public-profile-head{display:flex!important;flex-direction:column!important;align-items:center!important;padding:22px 18px 0!important;text-align:center!important}
+#modal.public-profile-mode .public-profile-avatar{display:block!important;flex:0 0 88px!important;width:88px!important;min-width:88px!important;max-width:88px!important;height:88px!important;min-height:88px!important;max-height:88px!important;aspect-ratio:1!important;margin:0 auto 12px!important;padding:2px!important;object-fit:cover!important;border:2px solid #aebbd0!important;border-radius:50%!important}
+#modal.public-profile-mode .public-profile-avatar-fallback{display:grid!important;place-items:center!important;background:#e9e6dc!important;color:#77736a!important;font-size:32px!important}
+#modal.public-profile-mode .public-profile-identity{display:flex!important;flex-direction:column!important;align-items:center!important;gap:12px!important;width:100%!important}
+#modal.public-profile-mode .public-profile-name h2{color:#f4f5f7!important;font:750 24px/1.2 Manrope,"DM Sans",sans-serif!important}
+#modal.public-profile-mode .public-profile-name p{display:block!important;visibility:visible!important;opacity:1!important;color:#aeb5bf!important;font-size:14px!important}
+#modal.public-profile-mode .public-profile-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important}
+#modal.public-profile-mode .public-profile-stats>div:nth-child(2){display:none!important}
+#modal.public-profile-mode .public-profile-tabs{background:#0c0f13!important;border-color:#282e36!important}
+#modal.public-profile-mode .public-profile-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2px!important}
+#modal.public-profile-mode .public-profile-grid .profile-tile{min-width:0!important;aspect-ratio:1!important;border-radius:0!important}
+#modal.public-profile-mode .public-profile-grid .profile-tile img{width:100%!important;height:100%!important;object-fit:cover!important}
+#app #page-discover .creator-row{display:flex!important;align-items:center!important;gap:12px!important;min-height:76px!important;padding:10px 14px!important;background:#111419!important;border-bottom:1px solid #292e36!important}
+#app #page-discover .creator-info{display:flex!important;flex:1 1 auto!important;min-width:0!important;flex-direction:column!important;gap:3px!important}
+#app #page-discover .creator-info .member-profile-link{display:block!important;width:100%!important;overflow:hidden!important;text-align:left!important;white-space:nowrap!important;text-overflow:ellipsis!important;color:#f4f5f7!important;font-size:15px!important;font-weight:700!important}
+#app #page-discover .creator-info .member-username-link{display:block!important;width:100%!important;overflow:hidden!important;text-align:left!important;white-space:nowrap!important;text-overflow:ellipsis!important;color:#aeb5bf!important;font-size:12px!important;font-weight:500!important}
+#app #page-discover .creator-row .follow-button{display:flex!important;flex:0 0 104px!important;align-items:center!important;justify-content:center!important;min-width:104px!important;min-height:42px!important;padding:0 12px!important;border:1px solid #d2d6dd!important;border-radius:13px!important;background:#d8dbe0!important;color:#111419!important;-webkit-text-fill-color:#111419!important;font-size:13px!important;font-weight:750!important;line-height:1!important;visibility:visible!important;opacity:1!important}
+#app #page-discover .creator-row .follow-button.following{background:#242a32!important;color:#f4f5f7!important;-webkit-text-fill-color:#f4f5f7!important;border-color:#414852!important}
+@media(max-width:699px){
+ #app>.topbar{background:#090b0e!important}
+ #app #page-profile .profile-body{padding-top:24px!important}
+ #modal.public-profile-mode .public-profile-head{padding-top:20px!important}
+}
