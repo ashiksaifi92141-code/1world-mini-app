@@ -1,0 +1,32 @@
+/* 1WORLD — native iPhone-style system typography */
+:root {
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-kerning: normal;
+}
+html, body, #app, .app-shell {
+  font-family: var(--font-ui) !important;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+.app-shell *:not(svg):not(path):not(i):not([class*="icon"]):not([class*="Icon"]):not([class*="fa-"]):not(.material-symbols-outlined) {
+  font-family: var(--font-ui) !important;
+  font-synthesis: none;
+}
+button, input, textarea, select {
+  font-family: var(--font-ui) !important;
+  letter-spacing: -0.01em;
+}
+h1, h2, h3, h4, .page-intro h1, .welcome-row h1 {
+  font-family: var(--font-ui) !important;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+}
+p, label, small, .muted, .eyebrow {
+  font-family: var(--font-ui) !important;
+}
