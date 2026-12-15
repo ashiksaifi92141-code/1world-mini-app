@@ -5814,3 +5814,5 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
   #modal.public-profile-mode .public-profile-tabs{height:60px!important}
   #modal.public-profile-mode .public-profile-content{min-height:180px!important}
 }
+
+.public-profile-actions{display:flex;gap:9px;margin:15px 0 12px}.public-profile-actions button{flex:1;min-height:40px;border:1px solid var(--line,rgba(140,160,190,.25));border-radius:12px;background:rgba(100,140,200,.1);color:var(--ink,#f5f7fb);font-weight:650}.public-profile-tabs button{flex:1;border:0;background:transparent;color:inherit;font-size:20px;padding:12px}.public-profile-tabs button.active{color:#438cf4;border-bottom:2px solid #438cf4}.public-profile-tabs button[hidden]{display:none!important}
