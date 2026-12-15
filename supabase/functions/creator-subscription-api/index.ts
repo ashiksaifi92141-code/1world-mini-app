@@ -69,7 +69,7 @@ Deno.serve(async (req: Request) => {
       const webhookUrl = supabaseUrl.replace(/\/$/, "") + "/functions/v1/telegram-stars-webhook";
       const response = await fetch("https://api.telegram.org/bot" + botToken + "/setWebhook", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: webhookUrl, secret_token: webhookSecret, allowed_updates: ["message", "pre_checkout_query"] }),
+        body: JSON.stringify({ url: webhookUrl, secret_token: webhookSecret, allowed_updates: ["message", "pre_checkout_query", "subscription"] }),
       });
       const result = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.description || "Telegram webhook setup failed.");
