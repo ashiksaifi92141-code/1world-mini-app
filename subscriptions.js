@@ -16,7 +16,7 @@ html[data-theme="dark"] #oneworld-subscriptions{background:linear-gradient(145de
 html[data-theme="dark"] #oneworld-subscriptions input{background:rgba(8,15,28,.7);color:#fff}
 `;
 const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
-function root(){let el=document.querySelector('#modal #oneworld-subscriptions');if(el)return el;el=document.getElementById('oneworld-subscriptions');if(el)return el;const page=document.getElementById('page-profile');if(!page)return null;el=document.createElement('section');el.id='oneworld-subscriptions';page.appendChild(el);return el}
+function root(){return document.querySelector('#modal-content #oneworld-subscriptions')}
 function msg(s){const el=root();if(el){let n=el.querySelector('[data-sub-status]');if(!n){n=document.createElement('p');n.dataset.subStatus='1';el.appendChild(n)}n.textContent=s}}
 async function invoke(action,extra={}){const {data,error}=await sb.functions.invoke('creator-subscription-api',{body:{action,initData:initData(),...extra}});if(error)throw error;if(data?.error)throw new Error(data.error);return data}
 async function syncTelegram(){if(linked||loading)return;const {data:{session}}=await sb.auth.getSession();if(!session)return;if(!initData()){msg('Open 1WORLD inside Telegram to activate secure Stars subscriptions.');return}loading=true;try{await invoke('link');linked=true;msg('Telegram account securely linked.')}catch(e){msg(e.message||'Telegram account linking failed.')}finally{loading=false}}
@@ -61,5 +61,5 @@ const find=e.target.closest('[data-find-plans]');if(find){find.disabled=true;try
 const buy=e.target.closest('[data-buy-plan]');if(buy){buy.disabled=true;try{const data=await invoke('create_invoice',{planId:buy.dataset.buyPlan});if(!tg?.openInvoice)throw new Error('Open 1WORLD inside Telegram to pay with Stars.');tg.openInvoice(data.invoiceUrl,async status=>{if(status==='paid'){msg('Payment received. Confirming your subscription…');setTimeout(()=>render(),1800)}else if(status==='cancelled')msg('Payment cancelled. No subscription was activated.');else if(status==='failed')msg('Payment failed. Please try again.')})}catch(err){msg(err.message);buy.disabled=false}return}
 });
 sb.auth.onAuthStateChange(()=>{linked=false;setTimeout(()=>render(),0)});
-window.openCreatorSubscriptionsSettings=function(){document.getElementById('oneworld-subscriptions')?.remove();openModal('<section id="oneworld-subscriptions"></section>');render()};
+window.openCreatorSubscriptionsSettings=function(){document.querySelectorAll('#page-profile #oneworld-subscriptions, #modal-content #oneworld-subscriptions').forEach(el=>el.remove());openModal('<section id="oneworld-subscriptions"></section>');render()};
 })();
