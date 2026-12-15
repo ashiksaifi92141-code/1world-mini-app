@@ -52,6 +52,21 @@ Deno.serve(async (req: Request) => {
       return reply({ ok: true });
     }
 
+    const subscriptionUpdate = update.subscription;
+    if (subscriptionUpdate) {
+      const payload = String(subscriptionUpdate.invoice_payload || "");
+      const state = String(subscriptionUpdate.state || "");
+      const { data: intent } = await admin.from("subscription_payment_intents")
+        .select("creator_id,subscriber_id").eq("id", payload).maybeSingle();
+      if (intent && (state === "canceled" || state === "active")) {
+        const { error } = await admin.from("creator_subscriptions").update({
+          cancel_at_period_end: state === "canceled", updated_at: new Date().toISOString(),
+        }).eq("creator_id", intent.creator_id).eq("subscriber_id", intent.subscriber_id).eq("provider", "telegram_stars");
+        if (error) throw error;
+      }
+      return reply({ ok: true });
+    }
+
     const message = update.message;
     const payment = message?.successful_payment;
     if (payment) {
