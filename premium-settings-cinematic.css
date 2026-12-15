@@ -325,3 +325,89 @@ html[data-theme="dark"] .settings-v2-card{
 @media(prefers-reduced-motion:reduce){
  #modal.edit-profile-mode *{transition:none!important;animation:none!important}
 }
+
+
+/* Edit Profile refinement: return to clean underline fields, tighter vertical rhythm */
+#modal.edit-profile-mode .edit-profile-layout{
+  justify-content:flex-start!important;
+  flex:0 0 auto!important;
+  gap:0!important;
+}
+#modal.edit-profile-mode .edit-profile-heading{margin-bottom:18px!important}
+#modal.edit-profile-mode .edit-profile-form{gap:0!important}
+#modal.edit-profile-mode .edit-profile-fields label{
+  margin:13px 0 4px!important;
+  font-size:13px!important;
+}
+#modal.edit-profile-mode .edit-profile-fields input,
+#modal.edit-profile-mode .edit-profile-fields textarea{
+  min-height:44px!important;
+  height:auto!important;
+  padding:9px 2px 10px!important;
+  border:0!important;
+  border-bottom:1px solid rgba(164,178,197,.30)!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  font-size:16px!important;
+  font-weight:550!important;
+}
+#modal.edit-profile-mode .edit-profile-fields textarea{
+  min-height:76px!important;
+  height:76px!important;
+  padding-top:10px!important;
+  resize:vertical!important;
+}
+#modal.edit-profile-mode .edit-profile-fields input:focus,
+#modal.edit-profile-mode .edit-profile-fields textarea:focus{
+  border:0!important;
+  border-bottom:1px solid #83b6ff!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:0 1px 0 #83b6ff!important;
+}
+#modal.edit-profile-mode .edit-website-field{
+  min-height:45px!important;
+  padding:0 2px!important;
+  gap:8px!important;
+  border:0!important;
+  border-bottom:1px solid rgba(164,178,197,.30)!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#modal.edit-profile-mode .edit-website-field:focus-within{
+  border:0!important;
+  border-bottom:1px solid #83b6ff!important;
+  border-radius:0!important;
+  box-shadow:0 1px 0 #83b6ff!important;
+}
+#modal.edit-profile-mode .edit-website-field input{
+  min-height:43px!important;
+  padding:8px 0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#modal.edit-profile-mode .edit-website-field input:focus{
+  border:0!important;box-shadow:none!important;background:transparent!important
+}
+#modal.edit-profile-mode .edit-website-field button{
+  width:27px!important;height:27px!important;flex-basis:27px!important;
+  border:0!important;border-radius:5px!important;background:transparent!important;
+  color:#9eabba!important;font-size:19px!important
+}
+#modal.edit-profile-mode .edit-website-tools{margin:7px 2px 0!important}
+#modal.edit-profile-mode .edit-profile-actions{
+  position:relative!important;bottom:auto!important;
+  margin:22px auto 0!important;padding:14px 0 calc(10px + env(safe-area-inset-bottom))!important;
+}
+#modal.edit-profile-mode .edit-profile-actions .modal-primary{
+  min-height:56px!important;border-radius:9px!important;
+}
+@media(max-width:520px){
+ #modal.edit-profile-mode .edit-profile-heading{margin-bottom:14px!important}
+ #modal.edit-profile-mode .edit-profile-fields label{margin-top:11px!important}
+ #modal.edit-profile-mode .edit-profile-actions{margin-top:18px!important}
+}
