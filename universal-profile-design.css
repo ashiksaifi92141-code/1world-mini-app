@@ -46,7 +46,7 @@
 #modal.public-profile-mode .public-profile-website{margin-top:8px!important;color:var(--up-blue)!important;font-size:11px!important}
 #modal.public-profile-mode .public-profile-stats{width:100%!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:22px 0 18px!important}
 #modal.public-profile-mode .public-profile-stats>div{display:flex!important;flex-direction:column!important;align-items:center!important;gap:5px!important}
-#modal.public-profile-mode .public-profile-stats>div:nth-child(2){display:none!important}
+/* Public profile has Posts, Followers and Following; keep all three visible. */
 #modal.public-profile-mode .public-profile-stats b{font:750 16px Manrope,sans-serif!important;color:#f6f8fc!important}
 #modal.public-profile-mode .public-profile-stats span{font-size:10px!important;color:var(--up-muted)!important}
 #modal.public-profile-mode .public-profile-tabs{height:48px!important;display:grid!important;grid-template-columns:repeat(3,1fr)!important;align-items:center!important;background:rgba(5,7,11,.94)!important;backdrop-filter:blur(18px);border-top:1px solid var(--up-line)!important;border-bottom:1px solid var(--up-line)!important;color:var(--up-muted)!important;font-size:20px!important}
@@ -63,3 +63,12 @@
  @keyframes up-profile-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 }
 @media(prefers-reduced-motion:reduce){#page-profile .profile-avatar,#page-profile .profile-tile{transition:none!important}#modal.public-profile-mode .public-profile-screen{animation:none!important}}
+
+
+/* Match public-profile actions and stat rhythm to the signed-in profile. */
+#modal.public-profile-mode .public-profile-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#modal.public-profile-mode .public-profile-stats>div:nth-child(2){display:flex!important}
+#modal.public-profile-mode .public-profile-actions{display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;flex-wrap:wrap!important}
+#modal.public-profile-mode .public-profile-actions .creator-profile-follow,
+#modal.public-profile-mode .public-profile-actions .creator-membership-open{min-width:116px!important}
+#modal.public-profile-mode .public-profile-actions .public-profile-refresh-button{width:42px!important;height:42px!important;flex:0 0 42px!important;border-radius:50%!important}
