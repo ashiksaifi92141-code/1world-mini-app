@@ -5814,3 +5814,53 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
   #modal.public-profile-mode .public-profile-tabs{height:60px!important}
   #modal.public-profile-mode .public-profile-content{min-height:180px!important}
 }
+
+
+/* Inbox search: remove the inner rectangular focus ring on iOS/WebKit.
+   Keep the existing rounded search-field shell and all search behavior. */
+#page-inbox .inbox-search{
+  position:relative!important;
+  overflow:hidden!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#page-inbox .inbox-search input,
+#page-inbox .inbox-search input[type="search"],
+#page-inbox .inbox-search input[type="search"]:focus,
+#page-inbox .inbox-search input[type="search"]:focus-visible{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  height:100%!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  outline:none!important;
+  outline-offset:0!important;
+  box-shadow:none!important;
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  background:transparent!important;
+  color:var(--ink,#f5f7fb)!important;
+  caret-color:currentColor!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#page-inbox .inbox-search:focus-within{
+  outline:none!important;
+  box-shadow:none!important;
+}
+#page-inbox .inbox-search input:focus,
+#page-inbox .inbox-search input:focus-visible{
+  border:0!important;
+  outline:none!important;
+  box-shadow:none!important;
+}
+#page-inbox .inbox-search input::-webkit-search-decoration,
+#page-inbox .inbox-search input::-webkit-search-cancel-button,
+#page-inbox .inbox-search input::-webkit-search-results-button,
+#page-inbox .inbox-search input::-webkit-search-results-decoration{
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  display:none!important;
+}
