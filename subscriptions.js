@@ -4,17 +4,80 @@ if(!sb)return;
 const initData=()=>tg?.initData||'';
 let linked=false,loading=false;
 const css=`
-#oneworld-subscriptions{margin:22px 16px 120px;padding:18px;border:1px solid rgba(100,130,170,.2);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(232,240,250,.62));box-shadow:0 12px 36px rgba(20,40,70,.08);color:var(--text,#172235)}
-#oneworld-subscriptions h3{font-size:18px;margin:0 0 6px;font-weight:800}#oneworld-subscriptions p{font-size:13px;opacity:.72;margin:4px 0 12px}
-#oneworld-subscriptions input{width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid rgba(100,130,170,.25);border-radius:13px;background:rgba(255,255,255,.7);color:inherit;margin:6px 0}
-#oneworld-subscriptions button{border:0;border-radius:13px;padding:12px 15px;background:#2563eb;color:white;font-weight:700;margin:5px 5px 5px 0}
-#oneworld-subscriptions button.secondary{background:rgba(37,99,235,.1);color:#2563eb}
-#oneworld-subscriptions button:disabled{opacity:.5}
-#oneworld-subscriptions .sub-plan{padding:13px;margin:10px 0;border:1px solid rgba(100,130,170,.2);border-radius:15px;background:rgba(255,255,255,.45)}
-#oneworld-subscriptions .sub-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-html[data-theme="dark"] #oneworld-subscriptions{background:linear-gradient(145deg,rgba(25,35,52,.96),rgba(15,25,42,.92));color:#e8eef9;border-color:rgba(140,170,220,.18)}
-html[data-theme="dark"] #oneworld-subscriptions input{background:rgba(8,15,28,.7);color:#fff}
+/* Full-screen Creator Subscriptions experience */
+#modal.creator-subscriptions-mode.modal-backdrop{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ min-height:100vh!important;min-height:100dvh!important;padding:0!important;margin:0!important;
+ display:flex!important;align-items:stretch!important;justify-content:stretch!important;
+ overflow:hidden!important;background:#071225!important;z-index:9999!important;
+}
+#modal.creator-subscriptions-mode .modal-panel{
+ position:absolute!important;inset:0!important;width:100%!important;max-width:none!important;
+ height:100vh!important;height:100dvh!important;min-height:100vh!important;min-height:100dvh!important;
+ max-height:none!important;margin:0!important;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 calc(env(safe-area-inset-bottom,0px) + 18px)!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:radial-gradient(ellipse at 85% 0%,rgba(37,99,235,.22),transparent 42%),linear-gradient(155deg,#101d35 0%,#081326 60%,#071225 100%)!important;
+ color:#f3f7ff!important;overflow-x:hidden!important;overflow-y:auto!important;
+ overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+}
+#modal.creator-subscriptions-mode .modal-close{position:sticky!important;top:4px!important;float:right!important;z-index:30!important;margin:0 16px -42px 0!important;background:rgba(148,163,184,.13)!important;color:#dce8ff!important;border:1px solid rgba(148,180,230,.18)!important}
+#modal.creator-subscriptions-mode #modal-content{display:block!important;width:100%!important;min-height:100%!important;height:auto!important;overflow:visible!important;padding:0!important}
+#oneworld-subscriptions{
+ box-sizing:border-box!important;width:100%!important;max-width:760px!important;min-height:100vh;min-height:100dvh;
+ margin:0 auto!important;padding:clamp(72px,10vh,112px) clamp(20px,5vw,34px) calc(env(safe-area-inset-bottom,0px) + 30px)!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ color:#f3f7ff!important;font-family:Manrope,'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif!important;
+ display:flex!important;flex-direction:column!important;gap:16px!important;
+}
+#oneworld-subscriptions h3{font-family:Manrope,'DM Sans',sans-serif!important;font-size:clamp(19px,5vw,24px)!important;line-height:1.25!important;letter-spacing:-.55px!important;font-weight:800!important;color:#f4f7ff!important;margin:0 0 7px!important}
+#oneworld-subscriptions>h3{font-size:clamp(27px,7vw,36px)!important;letter-spacing:-1.1px!important;margin:0!important}
+#oneworld-subscriptions>p{font-size:15px!important;line-height:1.65!important;color:#9eacc8!important;margin:0 0 4px!important}
+#oneworld-subscriptions p{font-size:14px!important;line-height:1.6!important;color:#aab8d2!important;margin:6px 0 12px!important}
+#oneworld-subscriptions [data-sub-status]{padding:13px 15px!important;border:1px solid rgba(90,151,255,.22)!important;border-radius:15px!important;background:rgba(22,43,77,.68)!important;color:#a9c8ff!important;font-size:13px!important;line-height:1.5!important;overflow-wrap:anywhere!important}
+#oneworld-subscriptions [data-sub-actions]{display:flex!important;flex-direction:column!important;gap:15px!important}
+#oneworld-subscriptions button{
+ box-sizing:border-box!important;width:100%!important;min-height:54px!important;padding:15px 18px!important;margin:0!important;
+ border:1px solid rgba(255,255,255,.12)!important;border-radius:17px!important;
+ background:linear-gradient(135deg,#347eff,#1552d7)!important;color:#fff!important;
+ font:800 16px/1.3 Manrope,'DM Sans',sans-serif!important;letter-spacing:-.2px!important;
+ box-shadow:0 9px 25px rgba(20,91,231,.24),inset 0 1px 0 rgba(255,255,255,.18)!important;
+ transition:transform .22s cubic-bezier(.2,.8,.2,1),filter .22s ease,box-shadow .22s ease!important;
+ -webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important;
+}
+#oneworld-subscriptions button:active{transform:scale(.975)!important;filter:brightness(1.12)!important}
+#oneworld-subscriptions button.secondary{background:rgba(28,54,96,.72)!important;color:#8db8ff!important;border:1px solid rgba(91,151,255,.25)!important;box-shadow:none!important}
+#oneworld-subscriptions button:disabled{opacity:.55!important;transform:none!important}
+#oneworld-subscriptions input{
+ box-sizing:border-box!important;width:100%!important;min-height:54px!important;padding:15px 17px!important;margin:6px 0!important;
+ border:1px solid rgba(112,151,211,.3)!important;border-radius:15px!important;outline:none!important;
+ background:rgba(7,17,34,.8)!important;color:#f4f7ff!important;font:500 15px/1.4 'DM Sans',sans-serif!important;
+ box-shadow:inset 0 1px 5px rgba(0,0,0,.16)!important;
+}
+#oneworld-subscriptions input::placeholder{color:#8292af!important;opacity:1!important}
+#oneworld-subscriptions input:focus{border-color:#4d91ff!important;box-shadow:0 0 0 3px rgba(59,130,246,.16)!important}
+#oneworld-subscriptions .sub-plan{
+ box-sizing:border-box!important;width:100%!important;padding:20px!important;margin:0!important;
+ border:1px solid rgba(111,157,224,.22)!important;border-radius:23px!important;
+ background:linear-gradient(145deg,rgba(25,46,79,.88),rgba(13,27,49,.94))!important;
+ box-shadow:0 15px 38px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.045)!important;
+}
+#oneworld-subscriptions .sub-plan h3{margin-bottom:8px!important}
+#oneworld-subscriptions .sub-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(130,160,205,.12)}
+#oneworld-subscriptions .sub-row:last-child{border-bottom:0}
+#oneworld-subscriptions .sub-row button{width:auto!important;min-height:42px!important;padding:10px 14px!important;font-size:13px!important}
+#oneworld-subscriptions [data-sub-actions]>p{margin:0!important}
+@media(min-width:700px){#oneworld-subscriptions{padding-top:84px!important}}
+@media(prefers-reduced-motion:no-preference){
+ #oneworld-subscriptions{animation:oneSubEnter .48s cubic-bezier(.2,.75,.25,1) both}
+ #oneworld-subscriptions .sub-plan,#oneworld-subscriptions [data-sub-status]{animation:oneSubCard .42s cubic-bezier(.2,.75,.25,1) both}
+ #oneworld-subscriptions .sub-plan:nth-child(2){animation-delay:50ms}
+ #oneworld-subscriptions .sub-plan:nth-child(3){animation-delay:90ms}
+ @keyframes oneSubEnter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+ @keyframes oneSubCard{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+}
+@media(prefers-reduced-motion:reduce){#oneworld-subscriptions,#oneworld-subscriptions *{animation:none!important;transition:none!important}}
 `;
+
 const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
 function root(){return document.querySelector('#modal-content #oneworld-subscriptions')}
 function msg(s){const el=root();if(el){let n=el.querySelector('[data-sub-status]');if(!n){n=document.createElement('p');n.dataset.subStatus='1';el.appendChild(n)}n.textContent=s}}
@@ -22,7 +85,7 @@ async function invoke(action,extra={}){const {data,error}=await sb.functions.inv
 async function syncTelegram(){if(linked||loading)return;const {data:{session}}=await sb.auth.getSession();if(!session)return;if(!initData()){msg('Open 1WORLD inside Telegram to activate secure Stars subscriptions.');return}loading=true;try{await invoke('link');linked=true;msg('Telegram account securely linked.')}catch(e){msg(e.message||'Telegram account linking failed.')}finally{loading=false}}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function render(){const el=root();if(!el)return;const {data:{session}}=await sb.auth.getSession();if(!session){el.innerHTML='<h3>Creator subscriptions</h3><p>Sign in to manage creator plans and subscriptions.</p>';return}
-el.innerHTML='<h3>Creator subscriptions</h3><p>Monthly memberships powered by Telegram Stars.</p><div data-sub-status>Checking Telegram account…</div><div data-sub-actions></div>';
+el.innerHTML='<h3>Creator subscriptions</h3><p>Monthly memberships powered by Telegram Stars.</p><div data-sub-status>Checking Telegram account…</div><div data-sub-actions></div>'; 
 await syncTelegram();
 const {data:profile}=await sb.from('profiles').select('is_creator,username').eq('id',session.user.id).maybeSingle();
 const actions=el.querySelector('[data-sub-actions]');
