@@ -1,0 +1,87 @@
+/* 1WORLD global premium monochrome theme — black, graphite and cinematic white. */
+:root{
+ --ink:#f4f5f7!important;--muted:#9ba1aa!important;--line:#292d33!important;
+ --soft:#171a1f!important;--paper:#0b0d10!important;
+ --lime:#c9cdd4!important;--lime-dark:#aeb4bd!important;
+ --shadow:0 12px 36px rgba(0,0,0,.32)!important;
+ --one-bg:#090b0e;--one-surface:#111419;--one-surface-2:#181c22;
+ --one-border:rgba(225,231,240,.12);--one-text:#f5f6f8;--one-muted:#a0a6b0;
+ --one-accent:#d7dbe2;
+}
+html,body{background:#080a0d!important;color:var(--one-text)!important}
+body{font-family:"DM Sans",sans-serif!important;-webkit-font-smoothing:antialiased!important}
+.app-shell{background:#0b0d10!important;color:var(--one-text)!important}
+.main-content{background:transparent!important;color:var(--one-text)!important}
+.topbar{
+ background:rgba(11,13,16,.94)!important;color:var(--one-text)!important;
+ border-bottom:1px solid var(--one-border)!important;
+ backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important;
+}
+.brand,.brand span,.welcome-row h1,.page-intro h1,.section-heading h2,
+.post-card h1,.post-card h2,.post-card h3,.conversation strong,
+.creator-row strong,.modal-panel h1,.modal-panel h2,.modal-panel h3{
+ color:var(--one-text)!important;
+ font-family:"Manrope","DM Sans",sans-serif!important;
+ letter-spacing:-.035em;
+}
+.brand-mark,.round-create,.lime-dot,.notification-button i{
+ background:#c9cdd4!important;color:#101216!important;
+}
+.lime-dot{background:none!important;color:#e5e7eb!important}
+.icon-button,.icon-button svg,.topbar-actions,.subtle-link,.muted,.eyebrow,
+.profile-handle,.profile-stats span{color:var(--one-muted)!important}
+.icon-button{background:transparent!important}
+button,input,textarea,select{font-family:"DM Sans",sans-serif}
+input,textarea,select,.search-field,.search-input,.comment-input,
+.message-input,.composer-input{
+ background:#15191f!important;color:#f5f6f8!important;
+ border-color:var(--one-border)!important;
+}
+input::placeholder,textarea::placeholder{color:#858c97!important}
+.card,.post-card,.creator-row,.conversation,.settings-card,.setting-row,
+.stat-card,.dashboard-card,.modal-panel,.sheet,.sheet-content,
+.search-result,.notification-item,.chat-bubble,.message-bubble,
+.live-card,.subscription-card,.plan-card,.creator-card{
+ background:#111419!important;color:var(--one-text)!important;
+ border-color:var(--one-border)!important;
+ box-shadow:0 10px 30px rgba(0,0,0,.22)!important;
+}
+.bottom-nav{
+ background:rgba(15,18,23,.94)!important;
+ border:1px solid rgba(225,231,240,.15)!important;
+ color:#c5cad2!important;
+ box-shadow:0 12px 38px rgba(0,0,0,.42)!important;
+ backdrop-filter:blur(24px)!important;-webkit-backdrop-filter:blur(24px)!important;
+}
+.bottom-nav .nav-item,.bottom-nav .nav-item svg{color:#aeb4bd!important}
+.bottom-nav .nav-item.active,.bottom-nav .nav-item.active svg{color:#fff!important}
+button.primary,.btn-primary,.follow-button,.action-primary,
+button[data-variant="primary"],.round-create{
+ background:linear-gradient(180deg,#f0f1f3,#c9cdd4)!important;
+ color:#111318!important;border:1px solid rgba(255,255,255,.5)!important;
+}
+button.secondary,.btn-secondary,.message-button,.action-secondary{
+ background:#20242b!important;color:#edf0f4!important;
+ border:1px solid var(--one-border)!important;
+}
+.profile-tabs,.feed-filter,.tab-bar,.settings-tabs{
+ background:rgba(12,15,19,.94)!important;color:#aeb4bd!important;
+ border-color:var(--one-border)!important;
+}
+.profile-tabs button.active,.tab-bar .active,.settings-tabs .active{
+ color:#fff!important;border-color:#d7dbe2!important;
+}
+.modal-backdrop{background:rgba(0,0,0,.72)!important}
+.modal-panel{background:#101318!important;color:#f5f6f8!important;border:1px solid var(--one-border)!important}
+hr,.divider,.section-divider{border-color:var(--one-border)!important;background:var(--one-border)!important}
+.badge,.chip,.tag,.filter-chip{
+ background:#20242b!important;color:#e5e8ed!important;border-color:var(--one-border)!important;
+}
+a{color:#e2e5ea}
+::-webkit-scrollbar-thumb{background:#3a4049!important}
+@media(prefers-reduced-motion:no-preference){
+ button,.card,.post-card,.creator-row,.conversation,.settings-card,.nav-item{
+  transition:background-color 240ms ease,border-color 240ms ease,color 240ms ease,
+  transform 260ms cubic-bezier(.22,.72,.18,1),box-shadow 260ms ease!important;
+ }
+}
