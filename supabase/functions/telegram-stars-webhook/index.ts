@@ -36,9 +36,9 @@ Deno.serve(async (req: Request) => {
       let ok = !!intent && Number(intent.telegram_user_id) === telegramId
         && q.currency === "XTR" && Number(q.total_amount) === intent.amount_stars;
       let errorMessage = "This subscription invoice is invalid or expired.";
-      if (ok && intent.status === "pending" && new Date(intent.expires_at).getTime() > Date.now()) {
+      if (ok && intent && intent.status === "pending" && new Date(intent.expires_at).getTime() > Date.now()) {
         // First payment: approve only while the intent is valid.
-      } else if (ok && intent.status === "paid") {
+      } else if (ok && intent && intent.status === "paid") {
         const { data: active } = await admin.from("creator_subscriptions").select("id,status")
           .eq("creator_id", intent.creator_id).eq("subscriber_id", intent.subscriber_id)
           .eq("status", "active").maybeSingle();
