@@ -61,6 +61,20 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
     }
 
+    if (action === "setup_webhook") {
+      const { data: adminRow } = await admin.from("admin_users").select("user_id").eq("user_id", user.id).maybeSingle();
+      if (!adminRow) return json({ error: "Only a 1WORLD admin can configure the Telegram payment webhook." }, 403);
+      const webhookSecret = Deno.env.get("TELEGRAM_WEBHOOK_SECRET");
+      if (!webhookSecret || webhookSecret.length < 32) return json({ error: "Save TELEGRAM_WEBHOOK_SECRET (at least 32 characters) in Supabase Edge Function Secrets first." }, 503);
+      const webhookUrl = supabaseUrl.replace(/\/$/, "") + "/functions/v1/telegram-stars-webhook";
+      const response = await fetch("https://api.telegram.org/bot" + botToken + "/setWebhook", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: webhookUrl, secret_token: webhookSecret, allowed_updates: ["message", "pre_checkout_query"] }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.description || "Telegram webhook setup failed.");
+      return json({ ok: true, webhookConfigured: true });
+    }
     if (action === "enable_creator") {
       const { error } = await admin.from("profiles").update({ is_creator: true }).eq("id", user.id);
       if (error) throw error;
