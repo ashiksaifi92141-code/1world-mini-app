@@ -29,7 +29,7 @@ const actions=el.querySelector('[data-sub-actions]');
 if(!profile?.is_creator){actions.innerHTML='<p>Start offering exclusive content to your community.</p><button data-enable-creator>Enable Creator mode</button>'}
 else{actions.innerHTML='<div class="sub-plan"><h3>Create a monthly plan</h3><input id="sub-plan-name" maxlength="40" placeholder="Plan name"><input id="sub-plan-description" maxlength="240" placeholder="What subscribers get"><input id="sub-plan-price" type="number" min="1" max="10000" placeholder="Price in Stars"><button data-create-plan>Create plan</button></div><div class="sub-plan"><h3>Your plans</h3><div data-own-plans>Loading…</div></div>'}
 actions.insertAdjacentHTML('beforeend','<button class="secondary" data-setup-webhook>Configure Stars payment webhook (admin)</button><div class="sub-plan"><h3>Discover a creator plan</h3><p>Enter a creator username to view available memberships.</p><input id="sub-creator-handle" placeholder="Creator username (without @)"><button class="secondary" data-find-plans>Find plans</button><div data-found-plans></div></div>');
-if(profile?.is_creator)loadOwnPlans(actions);
+if(profile?.is_creator){loadOwnPlans(actions);loadCreatorDashboard(actions);}
 loadMySubscriptions(actions);
 }
 async function loadMySubscriptions(actions){
@@ -38,6 +38,18 @@ async function loadMySubscriptions(actions){
  const {data,error}=await sb.from('creator_subscriptions').select('id,status,current_period_end,cancel_at_period_end,creator:profiles!creator_subscriptions_creator_id_fkey(username,display_name)').eq('subscriber_id',session.user.id).order('created_at',{ascending:false});
  if(error){list.textContent=error.message;return}
  list.innerHTML=data?.length?data.map(x=>'<div class="sub-row"><div><b>'+escapeHtml(x.creator?.display_name||x.creator?.username||'Creator')+'</b><p>'+escapeHtml(x.status)+' · renews until '+(x.current_period_end?new Date(x.current_period_end).toLocaleDateString():'—')+(x.cancel_at_period_end?' · auto-renew off':'')+'</p></div>'+(x.status==='active'&&!x.cancel_at_period_end?'<button class="secondary" data-cancel-sub="'+x.id+'">Cancel renewal</button>':'')+'</div>').join(''):'<p>You have no subscriptions yet.</p>';
+}
+async function loadCreatorDashboard(actions){
+ const box=document.createElement('div');box.className='sub-plan';box.innerHTML='<h3>Creator dashboard</h3><div data-creator-stats>Loading earnings and subscribers…</div>';actions.appendChild(box);
+ const stats=box.querySelector('[data-creator-stats]');const {data:{session}}=await sb.auth.getSession();
+ const [payments,subs]=await Promise.all([
+  sb.from('creator_subscription_payments').select('amount_stars,creator_earning_stars,created_at,subscriber:profiles!creator_subscription_payments_subscriber_id_fkey(username,display_name)').eq('creator_id',session.user.id).order('created_at',{ascending:false}).limit(30),
+  sb.from('creator_subscriptions').select('id,status,current_period_end,cancel_at_period_end,subscriber:profiles!creator_subscriptions_subscriber_id_fkey(username,display_name)').eq('creator_id',session.user.id).order('created_at',{ascending:false}).limit(50)
+ ]);
+ if(payments.error){stats.textContent=payments.error.message;return}
+ if(subs.error){stats.textContent=subs.error.message;return}
+ const rows=payments.data||[],members=subs.data||[],total=rows.reduce((n,p)=>n+Number(p.creator_earning_stars||0),0),active=members.filter(x=>x.status==='active'&&(!x.current_period_end||new Date(x.current_period_end)>new Date())).length;
+ stats.innerHTML='<p><b>'+total.toLocaleString()+' ⭐</b> total recorded creator earnings · '+active+' active subscribers</p><p>Recent payments</p>'+(rows.length?rows.map(p=>'<div class="sub-row"><span>'+escapeHtml(p.subscriber?.display_name||p.subscriber?.username||'Subscriber')+'</span><b>'+Number(p.creator_earning_stars||0)+' ⭐</b></div>').join(''):'<p>No payments received yet.</p>');
 }
 async function loadOwnPlans(actions){const box=actions.querySelector('[data-own-plans]');const {data:{session}}=await sb.auth.getSession();const {data,error}=await sb.from('creator_subscription_plans').select('id,name,description,price_stars,is_active').eq('creator_id',session.user.id).order('created_at',{ascending:false});if(error){box.textContent=error.message;return}box.innerHTML=data?.length?data.map(p=>'<div class="sub-row"><div><b>'+escapeHtml(p.name)+'</b><p>'+Number(p.price_stars)+' ⭐ / 30 days · '+(p.is_active?'Active':'Paused')+'</p></div></div>').join(''):'<p>No plans yet.</p>'}
 document.addEventListener('click',async e=>{
