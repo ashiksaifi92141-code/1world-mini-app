@@ -1387,7 +1387,7 @@ document.addEventListener('click',async e=>{
     try{
      const sb=authClient();if(!sb)throw new Error('Account service is unavailable. Refresh and try again.');
      uploaded=await uploadPostMedia(file);
-     const row={author_id:authUser.id,body:caption,media_url:uploaded.storageUrl,media_type:'video',visibility:'public'};
+     const row={author_id:authUser.id,body:caption,media_url:uploaded.storageUrl,media_type:'video',visibility:($('#post-visibility')?.value||'public')};
      const {error}=await sb.from('posts').insert(row);if(error)throw error;
      if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null}
      await loadCloudPosts();
@@ -1407,7 +1407,7 @@ document.addEventListener('click',async e=>{
     if(authUser){
      const sb=authClient();if(!sb)throw new Error('Account service is unavailable. Refresh and try again.');
      if(file){uploaded=await uploadPostMedia(file);image=uploaded.url}
-     const row={author_id:authUser.id,body:caption,media_url:uploaded?.storageUrl||null,media_type:file?'image':'none',visibility:'public'};
+     const row={author_id:authUser.id,body:caption,media_url:uploaded?.storageUrl||null,media_type:file?'image':'none',visibility:($('#post-visibility')?.value||'public')};
      const {data:created,error}=await sb.from('posts').insert(row).select('id,created_at').single();if(error)throw error;
      const obj={id:created.id,name:myName,user:'@'+myHandle,initial:myName[0]||'A',place:'Your profile',time:'Just now',createdAt:created.created_at||new Date().toISOString(),text:caption,image,mediaType:file?file.type:'',mediaKey:'',art:file?file.name:'A NEW MOMENT',likes:0,comments:[],liked:false,saved:false};
      myPosts.unshift(obj);
