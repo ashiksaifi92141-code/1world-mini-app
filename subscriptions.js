@@ -61,7 +61,7 @@ const find=e.target.closest('[data-find-plans]');if(find){find.disabled=true;try
 const buy=e.target.closest('[data-buy-plan]');if(buy){buy.disabled=true;try{const data=await invoke('create_invoice',{planId:buy.dataset.buyPlan});if(!tg?.openInvoice)throw new Error('Open 1WORLD inside Telegram to pay with Stars.');tg.openInvoice(data.invoiceUrl,async status=>{if(status==='paid'){msg('Payment received. Confirming your subscription…');setTimeout(()=>render(),1800)}else if(status==='cancelled')msg('Payment cancelled. No subscription was activated.');else if(status==='failed')msg('Payment failed. Please try again.')})}catch(err){msg(err.message);buy.disabled=false}return}
 });
 sb.auth.onAuthStateChange(()=>{linked=false;setTimeout(()=>render(),0)});
-window.openCreatorSubscriptionsSettings=function(){openModal('<section id="oneworld-subscriptions"></section>');render()};
+window.openCreatorSubscriptionsSettings=function(){document.getElementById('oneworld-subscriptions')?.remove();openModal('<section id="oneworld-subscriptions"></section>');render()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
 window.addEventListener('pageshow',()=>{linked=false;render()});
 })();
