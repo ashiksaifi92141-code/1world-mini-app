@@ -547,3 +547,12 @@ html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .o
   }
   #page-live .one-live-heading{margin-top:0!important}
 }
+
+
+/* Premium revolving light around the Live hero 1 — appended to the already-loaded Live stylesheet */
+#page-live .one-live-orbit{position:relative!important;isolation:isolate;overflow:visible!important;}
+#page-live .one-live-orbit::before{content:"";position:absolute;inset:-8px;z-index:2;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,transparent 235deg,rgba(190,210,238,.10) 270deg,rgba(235,244,255,1) 315deg,rgba(150,185,225,.48) 338deg,transparent 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 1.2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 1.2px));filter:drop-shadow(0 0 5px rgba(190,215,250,.72));animation:one-live-orbit-revolve-v2 5.5s linear infinite;pointer-events:none;}
+#page-live .one-live-orbit::after{content:"";position:absolute;inset:-2px;z-index:1;border-radius:50%;border:1px solid rgba(215,228,248,.2);box-shadow:0 0 18px rgba(165,195,235,.12),inset 0 0 14px rgba(165,195,235,.05);pointer-events:none;}
+#page-live .one-live-orbit span{position:relative;z-index:3;}
+@keyframes one-live-orbit-revolve-v2{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#page-live .one-live-orbit::before{animation:none;opacity:.8;transform:none}}
