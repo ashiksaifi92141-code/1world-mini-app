@@ -500,3 +500,50 @@ html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .o
   #page-live .one-live-orbit{top:34%!important;right:18px!important}
   #page-live .one-live-heading{margin:0!important;padding:20px 24px 0!important}
 }
+
+
+/* Live hero polish: erase section seams and keep orbit numeral clear of copy */
+#page-live .page-intro{
+  border:0!important;border-bottom:0!important;outline:0!important;
+  box-shadow:none!important;
+  background:linear-gradient(180deg,#090a0d 0%,#0a0b0e 100%)!important;
+  margin-bottom:0!important;
+}
+#page-live .one-live-home{
+  margin-top:-1px!important;
+  border:0!important;outline:0!important;box-shadow:none!important;
+  background:#090a0d!important;
+}
+#page-live .one-live-hero{
+  position:relative!important;isolation:isolate!important;
+  border:0!important;outline:0!important;border-radius:0!important;
+  box-shadow:none!important;
+  background:
+    radial-gradient(ellipse at 86% 34%,rgba(255,255,255,.065),transparent 38%),
+    linear-gradient(180deg,#0b0d11 0%,#0c0e12 78%,#090a0d 100%)!important;
+}
+#page-live .one-live-hero::before,
+#page-live .one-live-hero::after{content:none!important;display:none!important}
+@media(max-width:600px){
+  #page-live .page-intro{padding-bottom:6px!important}
+  #page-live .one-live-hero{
+    padding:24px 24px 30px!important;
+    margin-top:-1px!important;margin-bottom:-1px!important;
+    background:linear-gradient(180deg,#0b0d11 0%,#0c0e12 72%,#090a0d 100%)!important;
+  }
+  #page-live .one-live-hero-copy{position:relative!important;z-index:2!important}
+  #page-live .one-live-orbit{
+    position:absolute!important;z-index:1!important;
+    top:118px!important;right:18px!important;
+    width:clamp(104px,29vw,142px)!important;
+    height:clamp(104px,29vw,142px)!important;
+    opacity:.72!important;pointer-events:none!important;
+  }
+  #page-live .one-live-orbit span{position:relative!important;z-index:1!important}
+  #page-live .one-live-hero p{
+    position:relative!important;z-index:2!important;
+    max-width:calc(100% - 142px)!important;
+    width:calc(100% - 142px)!important;
+  }
+  #page-live .one-live-heading{margin-top:0!important}
+}
