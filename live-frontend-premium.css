@@ -411,3 +411,33 @@ html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .o
 html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .one-live-setup .one-live-start span svg{
   width:20px!important;height:20px!important;stroke:#15191f!important;stroke-width:1.9!important;
 }
+
+
+/* Live landing hero: edge-to-edge full-screen canvas, not an inset card */
+#page-live .one-live-home{padding-top:0!important}
+#page-live .one-live-hero{
+  position:relative!important;
+  width:100vw!important;max-width:none!important;
+  margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;
+  min-height:calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+  min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+  box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;
+  padding:calc(env(safe-area-inset-top) + 48px) clamp(24px,6vw,72px) calc(env(safe-area-inset-bottom) + 48px)!important;
+  border:0!important;border-radius:0!important;outline:0!important;
+  box-shadow:none!important;
+  background:radial-gradient(ellipse at 86% 34%,rgba(255,255,255,.075),transparent 34%),linear-gradient(145deg,#14181e 0%,#090b0f 68%,#070809 100%)!important;
+}
+#page-live .one-live-hero-copy{width:min(100%,760px)!important;max-width:760px!important}
+#page-live .one-live-hero h2{font-size:clamp(42px,8vw,76px)!important;line-height:.99!important;letter-spacing:-.065em!important}
+#page-live .one-live-hero p{font-size:clamp(15px,2vw,21px)!important;line-height:1.55!important;max-width: min(620px,72vw)!important}
+#page-live .one-live-hero .one-live-kicker{font-size:clamp(10px,1.3vw,14px)!important;letter-spacing:.2em!important}
+#page-live .one-live-hero .one-live-start{min-height:58px!important;padding:0 30px!important;font-size:16px!important}
+#page-live .one-live-orbit{width:clamp(112px,20vw,220px)!important;height:clamp(112px,20vw,220px)!important;flex-basis:clamp(112px,20vw,220px)!important}
+#page-live .one-live-orbit span{font-size:clamp(48px,8vw,86px)!important}
+@media(max-width:600px){
+  #page-live .one-live-hero{align-items:center!important;padding:calc(env(safe-area-inset-top) + 38px) 24px calc(env(safe-area-inset-bottom) + 38px)!important}
+  #page-live .one-live-hero-copy{max-width:100%!important}
+  #page-live .one-live-hero p{max-width:100%!important}
+  #page-live .one-live-orbit{position:absolute!important;right:30px!important;top:38%!important;opacity:.62!important}
+}
