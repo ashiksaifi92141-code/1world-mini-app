@@ -636,3 +636,15 @@ html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .o
     text-align:center!important;
   }
 }
+
+
+/* Live headline: use the available mobile width more confidently */
+@media(max-width:600px){
+  #page-live .one-live-hero h2{
+    width:100%!important;max-width:100%!important;
+    font-size:clamp(48px,13.5vw,58px)!important;
+    line-height:1.0!important;
+    letter-spacing:-.06em!important;
+    overflow-wrap:normal!important;
+  }
+}
