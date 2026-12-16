@@ -32,7 +32,7 @@ function initOneWorldParticleTagline(section){
  const canvas=orbit.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:true});
  if(!ctx)return;
  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const phrases=['CONNECT. CREATE. LIVE.','BE PRESENT. BE CONNECTED.'];
+ const phrases=['CONNECT. CREATE. LIVE.','BE PRESENT. BE CONNECTED.','YOUR WORLD. YOUR PEOPLE.','MAKE MOMENTS MATTER.','ONE WORLD. ENDLESS POSSIBILITIES.'];
  const count=1500, golden=Math.PI*(3-Math.sqrt(5));
  const seeds=Array.from({length:count},(_,i)=>{
   const y=1-(i/(count-1))*2,r=Math.sqrt(1-y*y),a=golden*i;
@@ -67,27 +67,40 @@ function initOneWorldParticleTagline(section){
   return Array.from({length:count},(_,i)=>pts[Math.floor(i*pts.length/count)]||pts[i%pts.length]);
  }
  let targets=[];
+ function clamp01(v){return Math.max(0,Math.min(1,v))}
  function frame(now){
   if(!alive||!document.documentElement.contains(orbit)){alive=false;return}
-  const elapsed=(now-started)/1000,phaseLen=8.2,slot=Math.floor(elapsed/phaseLen)%phrases.length;
-  const t=(elapsed%phaseLen),morphIn=Math.max(0,Math.min(1,(t-2.65)/1.35));
-  const hold=Math.max(0,Math.min(1,(t-4)/1.9));
-  const morphOut=Math.max(0,Math.min(1,(t-5.9)/1.35));
-  let textMix=morphIn*(1-morphOut);
-  if(reduced){textMix=1}
+  const elapsed=(now-started)/1000,phaseLen=9.2,slot=Math.floor(elapsed/phaseLen)%phrases.length;
+  const t=elapsed%phaseLen;
+  const target=targets[slot]||targets[0];
+  const intro=clamp01(t/2.35);
+  const gather=1-Math.exp(-7*intro)*Math.cos(11*intro);
+  const form=clamp01((t-5.15)/1.85);
+  const sphereHold=clamp01((t-7)/2.2);
   ctx.clearRect(0,0,w,h);
   const rot=elapsed*.34,cr=Math.cos(rot),sr=Math.sin(rot),scale=Math.min(w,h)*.355;
-  const target=targets[slot];
   for(let i=0;i<count;i++){
    const p=seeds[i],rx=p.x*cr-p.z*sr,rz=p.x*sr+p.z*cr;
    const perspective=1/(1.15-rz*.28),sx=rx*scale*perspective,sy=p.y*scale*perspective;
    const tx=target[i].x,ty=target[i].y;
-   const x=sx+(tx-sx)*textMix,y=sy+(ty-sy)*textMix;
+   const angle=(i*2.399963229728653)+(slot*1.137);
+   const edge=Math.max(w,h)*(.58+(i%7)*.075);
+   const fromX=Math.cos(angle)*edge;
+   const fromY=Math.sin(angle)*edge;
+   const bounce=Math.max(0,Math.min(1,gather));
+   const inX=fromX+(tx-fromX)*bounce;
+   const inY=fromY+(ty-fromY)*bounce;
+   const x=inX+(sx-inX)*form;
+   const y=inY+(sy-inY)*form;
    const depth=.48+((rz+1)/2)*.52;
-   const radius=textMix>.55?.72+depth*.28:.62+depth*.42;
-   const alpha=textMix>.55?.88+depth*.12:.68+depth*.3;
-   ctx.beginPath();ctx.fillStyle='rgba(235,242,252,'+alpha+')';ctx.shadowColor='rgba(190,215,250,'+(depth*.48)+')';ctx.shadowBlur=textMix>.55?0.6:1.4;
-   ctx.arc(w/2+x,h/2+y,radius,0,Math.PI*2);ctx.fill();
+   const radius=(.62+depth*.42);
+   const alpha=.78+depth*.22;
+   ctx.beginPath();
+   ctx.fillStyle='rgba(242,246,255,'+alpha+')';
+   ctx.shadowColor='rgba(205,225,255,'+(depth*.36)+')';
+   ctx.shadowBlur=1.1;
+   ctx.arc(w/2+x,h/2+y,radius,0,Math.PI*2);
+   ctx.fill();
   }
   ctx.shadowBlur=0;
   if(!reduced)raf=requestAnimationFrame(frame);
