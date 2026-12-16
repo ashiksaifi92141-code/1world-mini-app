@@ -128,3 +128,19 @@ html[data-theme="dark"] .settings-v2 .settings-segment button.active{
   transform 260ms cubic-bezier(.22,.72,.18,1),box-shadow 260ms ease!important;
  }
 }
+
+
+/* Native iPhone system typography for Live category chips */
+#page-live .one-live-categories button{
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",sans-serif!important;
+ font-size:clamp(15px,4vw,16px)!important;
+ font-weight:600!important;
+ letter-spacing:-.025em!important;
+ line-height:1.15!important;
+ font-synthesis:none!important;
+ font-kerning:normal!important;
+ text-rendering:optimizeLegibility!important;
+ -webkit-font-smoothing:antialiased!important;
+ -moz-osx-font-smoothing:grayscale!important;
+}
+#page-live .one-live-categories button[aria-selected=true]{font-weight:650!important;letter-spacing:-.03em!important}
