@@ -381,3 +381,33 @@ html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .o
   width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;
   stroke-width:2.2!important;stroke-linecap:round!important;stroke-linejoin:round!important;
 }
+
+
+/* Refined compact category popover: premium list, no oversized native-looking panel */
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .one-live-category-menu{
+  top:calc(100% + 8px)!important;left:0!important;right:0!important;
+  max-height:228px!important;overflow-y:auto!important;
+  padding:5px!important;border-radius:15px!important;
+  background:rgba(22,25,30,.985)!important;
+  border:1px solid rgba(255,255,255,.10)!important;
+  box-shadow:0 14px 34px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.045)!important;
+}
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .one-live-category-menu [role="option"]{
+  min-height:42px!important;height:42px!important;padding:0 12px!important;
+  border-radius:9px!important;font-size:15px!important;font-weight:500!important;
+}
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .one-live-category-menu [role="option"][aria-selected="true"]{
+  background:linear-gradient(180deg,rgba(255,255,255,.105),rgba(255,255,255,.055))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .one-live-setup .one-live-start span{
+  width:40px!important;height:40px!important;flex-basis:40px!important;
+  border-radius:50%!important;
+  background:linear-gradient(145deg,#f4f5f7 0%,#c5c9d0 58%,#aeb4bd 100%)!important;
+  border:1px solid rgba(20,24,30,.30)!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -2px 3px rgba(25,30,38,.18),0 2px 4px rgba(0,0,0,.14)!important;
+  color:#15191f!important;
+}
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .one-live-setup .one-live-start span svg{
+  width:20px!important;height:20px!important;stroke:#15191f!important;stroke-width:1.9!important;
+}
