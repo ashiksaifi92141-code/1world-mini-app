@@ -260,3 +260,25 @@
   #page-live .one-live-home .one-live-hero .one-live-orbit::before,
   #page-live .one-live-home .one-live-hero .one-live-orbit > span {animation:none!important}
 }
+
+/* Particle sphere-to-tagline morph — canvas is clipped to the Live square */
+#page-live .one-live-orbit{
+ position:relative!important;overflow:hidden!important;isolation:isolate!important;
+ display:block!important;aspect-ratio:1/1!important;
+}
+#page-live .one-live-orbit .one-live-particle-canvas{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ display:block!important;z-index:4!important;pointer-events:none!important;
+}
+#page-live .one-live-orbit::before{
+ z-index:2!important;inset:0!important;overflow:hidden!important;
+ animation:one-live-edge-sweep 7s linear infinite!important;
+}
+#page-live .one-live-orbit::after{z-index:1!important}
+@media(max-width:600px){
+ #page-live .one-live-home .one-live-hero .one-live-orbit{
+  width:calc(100% + 48px)!important;max-width:none!important;
+  margin-left:-24px!important;margin-right:-24px!important;
+  overflow:hidden!important;
+ }
+}
