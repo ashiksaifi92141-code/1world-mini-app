@@ -187,3 +187,57 @@
 @media(prefers-reduced-motion:reduce){
  #modal.live-stream-mode.live-host-mode *,#modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) *{animation:none!important;transition:none!important}
 }
+
+
+/* LIVE SETUP: true edge-to-edge full-screen surface (including iOS WebView) */
+#modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode){
+  position:fixed!important;inset:0!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;
+  min-height:100vh!important;min-height:100dvh!important;
+  max-width:none!important;margin:0!important;padding:0!important;
+  display:flex!important;align-items:stretch!important;justify-content:stretch!important;
+  overflow:hidden!important;border:0!important;border-radius:0!important;
+  background:#080a0d!important;isolation:isolate!important;
+}
+#modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .modal-panel,
+#modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) #modal-panel{
+  position:absolute!important;inset:0!important;
+  width:100vw!important;max-width:none!important;
+  height:100vh!important;height:100dvh!important;
+  min-height:100vh!important;min-height:100dvh!important;
+  max-height:none!important;margin:0!important;
+  padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 28px)!important;
+  border:0!important;border-radius:0!important;outline:0!important;
+  box-shadow:none!important;transform:none!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+  background:#080a0d!important;color:#f4f5f7!important;
+}
+#modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) #modal-content{
+  width:100%!important;max-width:none!important;min-height:100%!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:#080a0d!important;
+}
+#modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .modal-close{display:none!important}
+#modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .one-live-setup{
+  width:100%!important;max-width:none!important;min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 52px)!important;
+  margin:0!important;padding:clamp(28px,6vh,58px) 0 28px!important;
+  box-sizing:border-box!important;
+}
+/* Use the full viewport width while retaining comfortable iPhone side gutters */
+@media(min-width:600px){
+ #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .modal-panel{padding-left:clamp(28px,6vw,72px)!important;padding-right:clamp(28px,6vw,72px)!important}
+}
+/* Native select arrow was being combined with a repeating inherited arrow texture */
+#modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .one-live-setup select,
+#modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) #one-live-room-category{
+  -webkit-appearance:none!important;appearance:none!important;
+  background-color:#15191f!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23c5cad2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:right 18px center!important;background-size:18px 18px!important;
+  padding-right:48px!important;
+}
+@supports(height:100dvh){
+ #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode),
+ #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .modal-panel{height:100dvh!important;min-height:100dvh!important}
+}
