@@ -72,3 +72,21 @@
 @media(prefers-reduced-motion:reduce){
   #page-live .one-live-orbit::before{animation:none!important;opacity:.7;transform:none}
 }
+
+
+/* Expand the rounded-square 1 frame to use the full available hero width */
+#page-live .one-live-orbit{
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  aspect-ratio:1 / 1!important;
+  flex:0 0 auto!important;
+  margin-inline:auto!important;
+  box-sizing:border-box!important;
+}
+#page-live .one-live-orbit::before{
+  inset:-7px!important;
+}
+#page-live .one-live-orbit::after{
+  inset:-1px!important;
+}
