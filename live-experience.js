@@ -42,7 +42,9 @@ function initOneWorldParticleTagline(section){
  function resize(){
   const rect=orbit.getBoundingClientRect();w=Math.max(1,rect.width);h=Math.max(1,rect.height);
   dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-  canvas.style.width='100%';canvas.style.height='100%';ctx.setTransform(dpr,0,0,dpr,0,0);
+  canvas.style.cssText+=';position:absolute;inset:0;width:100%;height:100%;display:block;opacity:1;visibility:visible;z-index:20;pointer-events:none';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  targets=phrases.map(textTargets);
  }
  function textTargets(label){
   const off=document.createElement('canvas'),o=off.getContext('2d');
@@ -64,7 +66,7 @@ function initOneWorldParticleTagline(section){
   if(!pts.length)return seeds.map(()=>({x:0,y:0}));
   return Array.from({length:count},(_,i)=>pts[Math.floor(i*pts.length/count)]||pts[i%pts.length]);
  }
- let targets=phrases.map(textTargets);
+ let targets=[];
  function frame(now){
   if(!alive||!document.documentElement.contains(orbit)){alive=false;return}
   const elapsed=(now-started)/1000,phaseLen=8.2,slot=Math.floor(elapsed/phaseLen)%phrases.length;
