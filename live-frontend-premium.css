@@ -441,3 +441,23 @@ html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .o
   #page-live .one-live-hero p{max-width:100%!important}
   #page-live .one-live-orbit{position:absolute!important;right:30px!important;top:38%!important;opacity:.62!important}
 }
+
+
+/* Tighten Live hero-to-directory spacing on mobile; avoid a full extra viewport of blank space */
+@media(max-width:600px){
+  #page-live .one-live-hero{
+    min-height:0!important;height:auto!important;
+    align-items:flex-start!important;
+    padding:calc(env(safe-area-inset-top) + 250px) 24px 34px!important;
+    margin-bottom:0!important;
+  }
+  #page-live .one-live-hero-copy{position:relative!important;z-index:1!important}
+  #page-live .one-live-hero h2{margin-top:22px!important;margin-bottom:18px!important}
+  #page-live .one-live-hero p{margin-bottom:24px!important}
+  #page-live .one-live-hero .one-live-start{margin-bottom:0!important}
+  #page-live .one-live-orbit{top:calc(env(safe-area-inset-top) + 280px)!important;right:24px!important}
+  #page-live .one-live-heading{margin-top:0!important;padding-top:30px!important}
+}
+@media(min-width:601px){
+  #page-live .one-live-hero{min-height:560px!important;height:auto!important}
+}
