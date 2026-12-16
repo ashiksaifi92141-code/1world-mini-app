@@ -700,3 +700,8 @@ html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .o
 #page-live .one-live-join:active{transform:translateY(1px) scale(.97)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 4px rgba(0,0,0,.35)!important}
 #page-live .one-live-join:disabled{opacity:.55!important;filter:saturate(.65)!important}
 @media(max-width:390px){#page-live .one-live-join{min-width:86px!important;min-height:40px!important;padding:0 8px!important;gap:6px!important;font-size:10px!important}#page-live .one-live-join i{width:20px!important;height:20px!important}}
+
+/* Live room cover host identity: use the creator avatar instead of the generic 1 mark. */
+#page-live .one-live-cover-host{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:clamp(54px,18vw,76px);height:clamp(54px,18vw,76px);padding:3px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.48);box-shadow:0 8px 26px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.24);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#f4f5f7!important;font-size:23px;font-weight:750;z-index:2;cursor:pointer;pointer-events:auto}
+#page-live .one-live-cover-host img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+#page-live .one-live-cover-host:focus-visible{outline:2px solid rgba(255,255,255,.9);outline-offset:3px}
