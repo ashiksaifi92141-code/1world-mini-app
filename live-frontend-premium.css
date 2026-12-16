@@ -461,3 +461,42 @@ html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .o
 @media(min-width:601px){
   #page-live .one-live-hero{min-height:560px!important;height:auto!important}
 }
+
+
+/* Final mobile Live layout: compact page intro, seamless hero transition */
+#page-live .page-intro{
+  margin:0!important;
+  padding:12px 24px 8px!important;
+  border:0!important;
+  border-bottom:0!important;
+  box-shadow:none!important;
+  background:linear-gradient(180deg,#090a0d 0%,#0b0d11 100%)!important;
+}
+#page-live .one-live-home{
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  box-shadow:none!important;
+  background:linear-gradient(180deg,#0b0d11 0%,#090a0d 100%)!important;
+}
+#page-live .one-live-hero{
+  margin:0!important;
+  border:0!important;
+  border-top:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+@media(max-width:600px){
+  #page-live .page-intro{padding:10px 24px 6px!important}
+  #page-live .one-live-hero{
+    min-height:0!important;
+    height:auto!important;
+    padding:24px 24px 30px!important;
+    align-items:flex-start!important;
+  }
+  #page-live .one-live-hero-copy{width:100%!important;max-width:100%!important}
+  #page-live .one-live-hero h2{margin:18px 0 12px!important}
+  #page-live .one-live-hero p{margin:0 0 22px!important;max-width:100%!important}
+  #page-live .one-live-orbit{top:34%!important;right:18px!important}
+  #page-live .one-live-heading{margin:0!important;padding:20px 24px 0!important}
+}
