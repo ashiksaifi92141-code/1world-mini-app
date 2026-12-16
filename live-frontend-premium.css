@@ -556,3 +556,27 @@ html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .o
 #page-live .one-live-orbit span{position:relative;z-index:3;}
 @keyframes one-live-orbit-revolve-v2{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#page-live .one-live-orbit::before{animation:none;opacity:.8;transform:none}}
+
+
+/* Live hero mobile balance: let the supporting copy use the full line width and center the orbit */
+@media(max-width:600px){
+  #page-live .one-live-hero{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    gap:0!important;padding:26px 24px 30px!important;
+  }
+  #page-live .one-live-hero-copy{display:contents!important}
+  #page-live .one-live-hero .one-live-kicker{order:1!important;position:relative!important}
+  #page-live .one-live-hero h2{order:2!important;width:100%!important;max-width:100%!important}
+  #page-live .one-live-hero p{
+    order:3!important;position:relative!important;z-index:2!important;
+    width:100%!important;max-width:100%!important;margin:8px 0 18px!important;
+    line-height:1.55!important;text-wrap:pretty;
+  }
+  #page-live .one-live-hero .one-live-orbit{
+    order:4!important;position:relative!important;top:auto!important;right:auto!important;
+    align-self:center!important;flex:none!important;
+    width:clamp(112px,31vw,132px)!important;height:clamp(112px,31vw,132px)!important;
+    margin:4px auto 22px!important;opacity:1!important;
+  }
+  #page-live .one-live-hero .one-live-start{order:5!important;align-self:flex-start!important;margin-top:0!important}
+}
