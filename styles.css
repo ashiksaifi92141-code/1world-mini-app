@@ -5901,3 +5901,18 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
 @media(prefers-reduced-motion:reduce){
   .one-live-home .one-live-card-info .one-live-join{transition:none!important}
 }
+
+/* Live directory creator identity: real profile photo and tappable identity */
+.one-live-card-info .one-live-avatar{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  overflow:hidden!important;flex:0 0 46px!important;width:46px!important;height:46px!important;
+  padding:0!important;border-radius:50%!important;cursor:pointer!important;
+  border:1px solid rgba(220,230,245,.28)!important;
+  background:linear-gradient(145deg,rgba(180,195,220,.24),rgba(45,52,66,.62))!important;
+  color:#f5f6fa!important;font:700 17px -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif!important;
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.16),0 4px 12px rgba(0,0,0,.22)!important;
+}
+.one-live-card-info .one-live-avatar img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:inherit!important}
+.one-live-card-info .one-live-host-identity{min-width:0!important;flex:1 1 auto!important;cursor:pointer!important}
+.one-live-card-info .one-live-host-identity b,.one-live-card-info .one-live-host-identity small{display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.one-live-card-info .one-live-host-identity:focus-visible,.one-live-card-info .one-live-avatar:focus-visible{outline:2px solid rgba(220,230,245,.8)!important;outline-offset:3px!important}
