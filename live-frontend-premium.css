@@ -648,3 +648,26 @@ html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .o
     overflow-wrap:normal!important;
   }
 }
+
+
+/* Subtle animated side accents around the Live 1 orbit to balance the empty space */
+@media(max-width:600px){
+  #page-live .one-live-hero .one-live-orbit{overflow:visible!important;}
+  #page-live .one-live-hero .one-live-orbit span::before,
+  #page-live .one-live-hero .one-live-orbit span::after{
+    content:"";position:absolute;top:50%;width:7px;height:7px;border-radius:50%;
+    background:radial-gradient(circle,rgba(245,249,255,.98) 0%,rgba(175,205,245,.62) 35%,rgba(125,165,220,0) 100%);
+    box-shadow:0 0 10px rgba(180,210,250,.55),0 0 22px rgba(145,180,230,.22);
+    pointer-events:none;animation:one-live-side-glow 3.2s ease-in-out infinite alternate;
+  }
+  #page-live .one-live-hero .one-live-orbit span::before{left:-27px;}
+  #page-live .one-live-hero .one-live-orbit span::after{right:-27px;animation-delay:1.6s;}
+}
+@keyframes one-live-side-glow{
+  from{opacity:.28;transform:translateY(-50%) scale(.72);}
+  to{opacity:.95;transform:translateY(-50%) scale(1.18);}
+}
+@media(prefers-reduced-motion:reduce){
+  #page-live .one-live-hero .one-live-orbit span::before,
+  #page-live .one-live-hero .one-live-orbit span::after{animation:none;opacity:.65;}
+}
