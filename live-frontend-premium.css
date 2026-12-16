@@ -731,3 +731,105 @@ html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .o
 #modal.live-stream-mode.live-host-mode .one-live-host-top,#modal.live-stream-mode.live-host-mode .one-live-host-title,#modal.live-stream-mode.live-host-mode .one-live-host-status,#modal.live-stream-mode.live-host-mode .one-live-host-chat-wrap,#modal.live-stream-mode.live-host-mode .one-live-host-compose,#modal.live-stream-mode.live-host-mode .one-live-host-controls{transition:opacity .24s ease,transform .24s ease,visibility .24s ease}
 @media(max-width:390px){#modal.live-stream-mode.live-host-mode .one-live-creator-glass{left:10px;right:10px;top:calc(68px + env(safe-area-inset-top));gap:7px}#modal.live-stream-mode.live-host-mode .one-live-earnings-glass{padding:10px 11px;gap:8px}}
 @media(prefers-reduced-motion:reduce){#modal.live-stream-mode.live-host-mode .one-live-creator-glass,#modal.live-stream-mode.live-host-mode .one-live-host-top,#modal.live-stream-mode.live-host-mode .one-live-host-title,#modal.live-stream-mode.live-host-mode .one-live-host-status,#modal.live-stream-mode.live-host-mode .one-live-host-chat-wrap,#modal.live-stream-mode.live-host-mode .one-live-host-compose,#modal.live-stream-mode.live-host-mode .one-live-host-controls{transition:none}}
+
+
+/* 1WORLD LIVE HOST — spacing, safe-area and premium iOS typography pass */
+#modal.live-stream-mode.live-host-mode .one-live-host-shell,
+#modal.live-stream-mode.live-host-mode .one-live-host-shell *{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",sans-serif!important;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+#modal.live-stream-mode.live-host-mode .one-live-host-shell{
+  font-feature-settings:"kern" 1,"liga" 1;
+  letter-spacing:-.018em;
+}
+#modal.live-stream-mode.live-host-mode .one-live-creator-glass{
+  top:calc(142px + env(safe-area-inset-top))!important;
+  left:14px!important;right:14px!important;
+  gap:8px!important;
+  z-index:7!important;
+}
+#modal.live-stream-mode.live-host-mode .one-live-earnings-glass{
+  grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important;
+  gap:14px!important;padding:12px 14px!important;border-radius:20px!important;
+}
+#modal.live-stream-mode.live-host-mode .one-live-earnings-glass small,
+#modal.live-stream-mode.live-host-mode .one-live-gift-alert small,
+#modal.live-stream-mode.live-host-mode .one-live-supporters-panel small,
+#modal.live-stream-mode.live-host-mode .one-live-paid-panel small{
+  font-size:10px!important;letter-spacing:.075em!important;line-height:1.35!important;
+}
+#modal.live-stream-mode.live-host-mode .one-live-earnings-glass>div:first-child b{
+  font-size:25px!important;font-weight:720!important;letter-spacing:-.055em!important;
+}
+#modal.live-stream-mode.live-host-mode .one-live-goal-copy>b{
+  font-size:15px!important;font-weight:650!important;letter-spacing:-.035em!important;
+}
+#modal.live-stream-mode.live-host-mode .one-live-gift-alert{
+  min-height:66px!important;padding:11px 14px!important;border-radius:19px!important;
+}
+#modal.live-stream-mode.live-host-mode .one-live-gift-alert>span:last-child b{
+  font-size:15px!important;font-weight:680!important;letter-spacing:-.025em!important;
+}
+#modal.live-stream-mode.live-host-mode .one-live-gift-alert>span:last-child small{
+  font-size:12px!important;letter-spacing:.005em!important;
+}
+#modal.live-stream-mode.live-host-mode .one-live-creator-tools{
+  gap:8px!important;padding:8px!important;border-radius:19px!important;
+}
+#modal.live-stream-mode.live-host-mode .one-live-creator-tools button{
+  min-height:50px!important;border-radius:15px!important;
+  font-size:15px!important;font-weight:650!important;letter-spacing:-.025em!important;
+}
+#modal.live-stream-mode.live-host-mode .ow-host-moderation-hint{
+  left:14px!important;right:14px!important;
+  bottom:calc(205px + env(safe-area-inset-bottom))!important;
+  width:max-content!important;max-width:calc(100% - 28px)!important;
+  flex-wrap:nowrap!important;gap:7px!important;padding:7px 9px!important;
+  border-radius:17px!important;z-index:8!important;
+}
+#modal.live-stream-mode.live-host-mode .ow-host-moderation-hint span{
+  font-size:9px!important;letter-spacing:.075em!important;white-space:nowrap!important;
+}
+#modal.live-stream-mode.live-host-mode .ow-host-moderation-hint button{
+  min-height:36px!important;padding:7px 12px!important;border-radius:12px!important;
+  font-size:12px!important;font-weight:650!important;white-space:nowrap!important;
+}
+#modal.live-stream-mode.live-host-mode .one-live-host-chat-wrap,
+#modal.live-stream-mode.live-host-mode .one-live-host-compose,
+#modal.live-stream-mode.live-host-mode .one-live-host-controls{
+  z-index:9!important;
+}
+#modal.live-stream-mode.live-host-mode .one-live-host-chat-label b,
+#modal.live-stream-mode.live-host-mode .one-live-host-title b{
+  font-weight:680!important;letter-spacing:-.035em!important;
+}
+#modal.live-stream-mode.live-host-mode .one-live-host-controls{
+  border-radius:26px!important;padding:9px!important;
+}
+#modal.live-stream-mode.live-host-mode .one-live-host-control span,
+#modal.live-stream-mode.live-host-mode .one-live-host-end span{
+  font-size:12px!important;font-weight:650!important;letter-spacing:-.01em!important;
+}
+#modal.live-stream-mode.live-host-mode .one-live-host-compose input{
+  font-size:15px!important;letter-spacing:-.02em!important;
+}
+@media(max-width:430px){
+  #modal.live-stream-mode.live-host-mode .one-live-creator-glass{
+    top:calc(136px + env(safe-area-inset-top))!important;left:12px!important;right:12px!important;
+  }
+  #modal.live-stream-mode.live-host-mode .one-live-earnings-glass{gap:10px!important;padding:11px 12px!important}
+  #modal.live-stream-mode.live-host-mode .one-live-creator-tools button{min-height:46px!important;font-size:14px!important}
+  #modal.live-stream-mode.live-host-mode .ow-host-moderation-hint{
+    bottom:calc(198px + env(safe-area-inset-bottom))!important;
+  }
+}
+@media(max-height:760px){
+  #modal.live-stream-mode.live-host-mode .one-live-creator-glass{
+    top:calc(124px + env(safe-area-inset-top))!important;gap:6px!important;
+  }
+  #modal.live-stream-mode.live-host-mode .one-live-earnings-glass{padding:9px 11px!important}
+  #modal.live-stream-mode.live-host-mode .one-live-gift-alert{min-height:56px!important}
+  #modal.live-stream-mode.live-host-mode .one-live-creator-tools button{min-height:42px!important}
+}
