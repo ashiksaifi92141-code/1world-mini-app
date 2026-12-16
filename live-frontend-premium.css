@@ -280,3 +280,19 @@ html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) #o
 }
 html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) select::-ms-expand{display:none!important}
 html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .one-live-setup select::after{content:none!important}
+
+
+/* Edge-to-edge form fields: remove the visible left/right inset in the Live setup */
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .one-live-setup{
+  padding-left:0!important;padding-right:0!important;
+  width:100%!important;max-width:none!important;
+}
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .one-live-setup input#one-live-room-title,
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .one-live-setup select#one-live-room-category{
+  display:block!important;width:100%!important;max-width:none!important;min-width:0!important;
+  margin-left:0!important;margin-right:0!important;
+  box-sizing:border-box!important;border-radius:0!important;
+}
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .one-live-setup label{
+  padding-left:0!important;margin-left:0!important;
+}
