@@ -90,3 +90,74 @@
 #page-live .one-live-orbit::after{
   inset:-1px!important;
 }
+
+
+/* 1WORLD Live: contain every animation inside the full-width rounded square */
+#page-live .one-live-orbit{
+  position:relative!important;
+  overflow:hidden!important;
+  isolation:isolate!important;
+  border-radius:28px!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  aspect-ratio:1 / 1!important;
+  box-sizing:border-box!important;
+  clip-path:inset(0 round 28px);
+}
+#page-live .one-live-orbit::before{
+  inset:0!important;
+  z-index:1!important;
+  border-radius:28px!important;
+  padding:2px!important;
+  background:conic-gradient(from 0deg,rgba(155,185,225,.12),transparent 18%,transparent 52%,rgba(190,210,238,.24) 68%,rgba(240,247,255,.98) 78%,rgba(150,185,225,.5) 88%,rgba(155,185,225,.12))!important;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0)!important;
+  -webkit-mask-composite:xor!important;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0)!important;
+  mask-composite:exclude!important;
+  filter:drop-shadow(0 0 5px rgba(190,215,250,.34))!important;
+  animation:one-live-square-sweep 6.5s linear infinite!important;
+}
+#page-live .one-live-orbit::after{
+  inset:1px!important;
+  z-index:0!important;
+  border-radius:27px!important;
+  border:1px solid rgba(215,228,248,.16)!important;
+  box-shadow:inset 0 0 26px rgba(165,195,235,.045)!important;
+}
+#page-live .one-live-orbit span{
+  position:relative!important;
+  z-index:2!important;
+  display:inline-block!important;
+  font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif!important;
+  font-size:clamp(76px,22vw,112px)!important;
+  font-weight:850!important;
+  letter-spacing:-.09em!important;
+  line-height:1!important;
+  color:#f0f3f8!important;
+  text-shadow:0 2px 1px rgba(255,255,255,.16),0 8px 28px rgba(180,205,240,.18)!important;
+  transform-origin:50% 50%;
+  animation:one-live-number-refine 4.8s cubic-bezier(.4,0,.2,1) infinite!important;
+}
+/* Corner-origin glint and restrained numeral typography motion */
+#page-live .one-live-orbit span::before,
+#page-live .one-live-orbit span::after{display:none!important;content:none!important}
+@keyframes one-live-square-sweep{to{transform:rotate(360deg)}}
+@keyframes one-live-number-refine{
+  0%,100%{transform:scale(1) translateY(0);filter:brightness(1);letter-spacing:-.09em}
+  42%{transform:scale(1.045) translateY(-2px);filter:brightness(1.16);letter-spacing:-.075em}
+  58%{transform:scale(1.015) translateY(0);filter:brightness(1.05);letter-spacing:-.085em}
+}
+@media(max-width:600px){
+  #page-live .one-live-hero .one-live-orbit{
+    width:100%!important;
+    max-width:100%!important;
+    align-self:stretch!important;
+    margin:0 0 14px!important;
+    border-radius:28px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #page-live .one-live-orbit::before,
+  #page-live .one-live-orbit span{animation:none!important;transform:none!important}
+}
