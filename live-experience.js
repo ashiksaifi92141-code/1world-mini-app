@@ -70,13 +70,13 @@ function initOneWorldParticleTagline(section){
  function clamp01(v){return Math.max(0,Math.min(1,v))}
  function frame(now){
   if(!alive||!document.documentElement.contains(orbit)){alive=false;return}
-  const elapsed=(now-started)/1000,phaseLen=9.2,slot=Math.floor(elapsed/phaseLen)%phrases.length;
+  const elapsed=(now-started)/1000,phaseLen=17,slot=Math.floor(elapsed/phaseLen)%phrases.length;
   const t=elapsed%phaseLen;
   const target=targets[slot]||targets[0];
-  const intro=clamp01(t/2.35);
-  const gather=1-Math.exp(-7*intro)*Math.cos(11*intro);
-  const form=clamp01((t-5.15)/1.85);
-  const sphereHold=clamp01((t-7)/2.2);
+  const smoothStep=v=>{v=clamp01(v);return v*v*(3-2*v)};
+  const particleDelay=((i)=>((i*37)%101)/101*.95);
+  const gatherFor=i=>smoothStep((t-particleDelay(i))/4.8);
+  const returnFor=i=>smoothStep((t-10.2-(((i*53)%97)/97*.45))/4.2);
   ctx.clearRect(0,0,w,h);
   const rot=elapsed*.34,cr=Math.cos(rot),sr=Math.sin(rot),scale=Math.min(w,h)*.355;
   for(let i=0;i<count;i++){
@@ -87,9 +87,10 @@ function initOneWorldParticleTagline(section){
    const edge=Math.max(w,h)*(.58+(i%7)*.075);
    const fromX=Math.cos(angle)*edge;
    const fromY=Math.sin(angle)*edge;
-   const bounce=Math.max(0,Math.min(1,gather));
-   const inX=fromX+(tx-fromX)*bounce;
-   const inY=fromY+(ty-fromY)*bounce;
+   const gather=gatherFor(i);
+   const form=returnFor(i);
+   const inX=fromX+(tx-fromX)*gather;
+   const inY=fromY+(ty-fromY)*gather;
    const x=inX+(sx-inX)*form;
    const y=inY+(sy-inY)*form;
    const depth=.48+((rz+1)/2)*.52;
