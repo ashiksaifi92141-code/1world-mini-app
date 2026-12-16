@@ -33,7 +33,7 @@ function initOneWorldParticleTagline(section){
  if(!ctx)return;
  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const phrases=['CONNECT. CREATE. LIVE.','BE PRESENT. BE CONNECTED.'];
- const count=460, golden=Math.PI*(3-Math.sqrt(5));
+ const count=1500, golden=Math.PI*(3-Math.sqrt(5));
  const seeds=Array.from({length:count},(_,i)=>{
   const y=1-(i/(count-1))*2,r=Math.sqrt(1-y*y),a=golden*i;
   return {x:Math.cos(a)*r,y:y,z:Math.sin(a)*r,phase:Math.random()*Math.PI*2};
@@ -59,9 +59,9 @@ function initOneWorldParticleTagline(section){
   o.textAlign='center';o.textBaseline='middle';o.fillStyle='#fff';
   lines.forEach((t,i)=>o.fillText(t,w/2,h/2-totalH/2+lineH*(i+.5),maxW));
   const pixels=o.getImageData(0,0,off.width,off.height).data,pts=[];
-  const step=Math.max(3,Math.round(w/155));
+  const step=2;
   for(let y=0;y<off.height;y+=step)for(let x=0;x<off.width;x+=step){
-   if(pixels[(y*off.width+x)*4+3]>100)pts.push({x:x-w/2,y:y-h/2});
+   if(pixels[(y*off.width+x)*4+3]>145)pts.push({x:x-w/2,y:y-h/2});
   }
   if(!pts.length)return seeds.map(()=>({x:0,y:0}));
   return Array.from({length:count},(_,i)=>pts[Math.floor(i*pts.length/count)]||pts[i%pts.length]);
@@ -84,9 +84,9 @@ function initOneWorldParticleTagline(section){
    const tx=target[i].x,ty=target[i].y;
    const x=sx+(tx-sx)*textMix,y=sy+(ty-sy)*textMix;
    const depth=.48+((rz+1)/2)*.52;
-   const radius=(.8+depth*1.05)*(1-textMix*.12);
-   const alpha=(.3+depth*.65);
-   ctx.beginPath();ctx.fillStyle='rgba(235,242,252,'+alpha+')';ctx.shadowColor='rgba(190,215,250,'+(depth*.48)+')';ctx.shadowBlur=depth*5;
+   const radius=textMix>.55?.72+depth*.28:.62+depth*.42;
+   const alpha=textMix>.55?.88+depth*.12:.68+depth*.3;
+   ctx.beginPath();ctx.fillStyle='rgba(235,242,252,'+alpha+')';ctx.shadowColor='rgba(190,215,250,'+(depth*.48)+')';ctx.shadowBlur=textMix>.55?0.6:1.4;
    ctx.arc(w/2+x,h/2+y,radius,0,Math.PI*2);ctx.fill();
   }
   ctx.shadowBlur=0;
