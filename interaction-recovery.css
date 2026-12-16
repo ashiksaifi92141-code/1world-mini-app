@@ -1,63 +1,71 @@
-/* 1WORLD interaction recovery + unified iOS graphite glass dock.
-   Scoped to hit targets and the fixed navigation; does not alter feature logic. */
-html,body{ -webkit-tap-highlight-color:transparent; }
-button,[role="button"],a{ pointer-events:auto; }
-.app-shell,.main-content,.page{ pointer-events:auto; }
-#modal:not(.open){ pointer-events:none!important; }
-#modal.open{ pointer-events:auto!important; }
-#modal:not(.open) .modal-panel{ pointer-events:none!important; }
+/* 1WORLD iOS Telegram tap-layer recovery — preserve intended app stacking. */
+html,body{-webkit-tap-highlight-color:transparent}
+#app.app-shell{isolation:auto!important;pointer-events:auto!important}
+#app>.topbar{pointer-events:auto!important}
+#app>.main-content{position:relative!important;z-index:1!important;pointer-events:auto!important;touch-action:pan-y!important}
+#app>.main-content>.page.active{position:relative!important;z-index:1!important;pointer-events:auto!important}
+#app>.main-content>.page:not(.active){pointer-events:none!important}
+#app button,#app a,#app [role="button"],.bottom-nav button{
+ pointer-events:auto!important;
+ touch-action:manipulation!important;
+ -webkit-tap-highlight-color:transparent!important;
+}
+#modal:not(.open){
+ display:none!important;
+ visibility:hidden!important;
+ opacity:0!important;
+ pointer-events:none!important;
+}
+#modal.open{
+ display:flex!important;
+ visibility:visible!important;
+ pointer-events:auto!important;
+}
+#modal.open>.modal-panel{pointer-events:auto!important}
 .bottom-nav{
-  position:fixed!important;
-  z-index:35!important;
-  isolation:isolate!important;
-  pointer-events:auto!important;
-  background:linear-gradient(145deg,rgba(33,39,43,.82),rgba(12,16,20,.76))!important;
-  border:1px solid rgba(220,230,238,.19)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.035),0 14px 36px rgba(0,0,0,.42)!important;
-  -webkit-backdrop-filter:blur(28px) saturate(165%)!important;
-  backdrop-filter:blur(28px) saturate(165%)!important;
-  touch-action:manipulation!important;
+ position:fixed!important;
+ z-index:80!important;
+ isolation:isolate!important;
+ pointer-events:auto!important;
+ touch-action:manipulation!important;
+ background:linear-gradient(145deg,rgba(33,39,43,.86),rgba(12,16,20,.82))!important;
+ border:1px solid rgba(220,230,238,.19)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 36px rgba(0,0,0,.42)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(165%)!important;
+ backdrop-filter:blur(28px) saturate(165%)!important;
 }
 .bottom-nav::before,.bottom-nav::after{pointer-events:none!important}
 .bottom-nav>.nav-item{
-  position:relative!important;
-  z-index:2!important;
-  display:flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  flex:1 1 0!important;
-  min-width:0!important;
-  pointer-events:auto!important;
-  touch-action:manipulation!important;
-  -webkit-tap-highlight-color:transparent!important;
+ position:relative!important;
+ z-index:2!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ flex:1 1 0!important;
+ min-width:0!important;
+ pointer-events:auto!important;
+ touch-action:manipulation!important;
 }
 .bottom-nav>.nav-item::before{
-  content:""!important;
-  position:absolute!important;
-  z-index:-1!important;
-  inset:2px 7px!important;
-  display:block!important;
-  border-radius:17px!important;
-  opacity:0!important;
-  pointer-events:none!important;
-  background:linear-gradient(145deg,rgba(255,255,255,.23),rgba(255,255,255,.075) 58%,rgba(173,190,220,.10))!important;
-  border:1px solid rgba(235,242,250,.25)!important;
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.22),0 4px 14px rgba(0,0,0,.2)!important;
-  -webkit-backdrop-filter:blur(18px) saturate(170%)!important;
-  backdrop-filter:blur(18px) saturate(170%)!important;
-  transform:scale(.94)!important;
-  transition:opacity .24s ease,transform .32s cubic-bezier(.2,.8,.2,1)!important;
+ content:""!important;
+ position:absolute!important;
+ z-index:-1!important;
+ inset:2px 7px!important;
+ border-radius:17px!important;
+ opacity:0!important;
+ pointer-events:none!important;
+ background:linear-gradient(145deg,rgba(255,255,255,.23),rgba(255,255,255,.075) 58%,rgba(173,190,220,.10))!important;
+ border:1px solid rgba(235,242,250,.25)!important;
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.22),0 4px 14px rgba(0,0,0,.2)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(170%)!important;
+ backdrop-filter:blur(18px) saturate(170%)!important;
+ transform:scale(.94)!important;
+ transition:opacity .24s ease,transform .32s cubic-bezier(.2,.8,.2,1)!important;
 }
 .bottom-nav>.nav-item.active::before{opacity:1!important;transform:scale(1)!important}
-.bottom-nav>.nav-item .nav-icon,.bottom-nav>.nav-item small{
-  position:relative!important;z-index:1!important;pointer-events:none!important;
-}
-.bottom-nav>.nav-item .nav-icon{
-  color:inherit!important;stroke:currentColor!important;fill:none!important;
-}
+.bottom-nav>.nav-item .nav-icon,.bottom-nav>.nav-item small{position:relative!important;z-index:1!important;pointer-events:none!important}
+.bottom-nav>.nav-item .nav-icon{color:inherit!important;stroke:currentColor!important;fill:none!important}
 .bottom-nav>.nav-item.active{color:#fff!important}
 .bottom-nav>.nav-item:not(.active){color:rgba(226,233,239,.68)!important}
 .bottom-nav>.nav-item small{color:inherit!important}
-@media(prefers-reduced-motion:reduce){
- .bottom-nav>.nav-item::before{transition:none!important}
-}
+@media(prefers-reduced-motion:reduce){.bottom-nav>.nav-item::before{transition:none!important}}
