@@ -675,3 +675,28 @@ html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .o
   #page-live .one-live-hero .one-live-orbit span::before,
   #page-live .one-live-hero .one-live-orbit span::after{animation:none;opacity:.65;}
 }
+
+
+/* Premium, readable Join Live action — retain the existing data-join-live handler */
+#page-live .one-live-card-info{gap:9px!important}
+#page-live .one-live-join{
+  flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:8px!important;min-width:94px!important;min-height:42px!important;padding:0 11px!important;
+  border:1px solid rgba(220,226,235,.34)!important;border-radius:13px!important;
+  background:linear-gradient(145deg,rgba(66,74,87,.96),rgba(25,30,38,.98))!important;
+  color:#f7f8fa!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",sans-serif!important;
+  font-size:11px!important;font-weight:650!important;letter-spacing:-.02em!important;line-height:1!important;
+  white-space:nowrap!important;text-shadow:0 1px 1px rgba(0,0,0,.45)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.19),0 4px 12px rgba(0,0,0,.32),0 0 12px rgba(190,202,220,.08)!important;
+  -webkit-font-smoothing:antialiased!important;transition:transform .22s ease,box-shadow .22s ease,background .22s ease!important;
+}
+#page-live .one-live-join i{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;width:22px!important;height:22px!important;
+ border-radius:8px!important;border:1px solid rgba(255,255,255,.25)!important;
+ background:linear-gradient(145deg,#e9edf2,#aeb7c3)!important;color:#171c24!important;
+ font-size:15px!important;font-style:normal!important;font-weight:800!important;line-height:1!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 5px rgba(0,0,0,.28)!important;
+}
+#page-live .one-live-join:active{transform:translateY(1px) scale(.97)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 4px rgba(0,0,0,.35)!important}
+#page-live .one-live-join:disabled{opacity:.55!important;filter:saturate(.65)!important}
+@media(max-width:390px){#page-live .one-live-join{min-width:86px!important;min-height:40px!important;padding:0 8px!important;gap:6px!important;font-size:10px!important}#page-live .one-live-join i{width:20px!important;height:20px!important}}
