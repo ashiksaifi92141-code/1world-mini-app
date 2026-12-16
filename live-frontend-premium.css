@@ -241,3 +241,42 @@
  #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode),
  #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .modal-panel{height:100dvh!important;min-height:100dvh!important}
 }
+
+
+/* 1WORLD FIX: setup sheet must occupy the actual #modal viewport, not a card */
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode){
+  position:fixed!important;inset:0!important;z-index:9999!important;
+  display:block!important;width:100%!important;height:100%!important;height:100dvh!important;
+  min-height:100%!important;max-width:none!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;overflow:hidden!important;
+  align-items:unset!important;justify-content:unset!important;background:#080a0d!important;
+}
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) > #modal-panel,
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .modal-panel{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;min-width:100%!important;max-width:none!important;
+  height:100%!important;height:100dvh!important;min-height:100%!important;max-height:none!important;
+  margin:0!important;padding:calc(env(safe-area-inset-top) + 30px) 22px calc(env(safe-area-inset-bottom) + 30px)!important;
+  box-sizing:border-box!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;transform:none!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  background:#080a0d!important;
+}
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) #modal-content,
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .one-live-setup{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  margin:0!important;border:0!important;border-radius:0!important;box-sizing:border-box!important;
+}
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .one-live-setup{
+  min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 60px)!important;
+  padding:clamp(34px,7vh,70px) 0 28px!important;
+}
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) select,
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) #one-live-room-category{
+  appearance:none!important;-webkit-appearance:none!important;
+  background:#15191f!important;background-image:none!important;
+  padding-right:18px!important;
+}
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) select::-ms-expand{display:none!important}
+html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .one-live-setup select::after{content:none!important}
