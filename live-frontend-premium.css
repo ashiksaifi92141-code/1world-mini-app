@@ -580,3 +580,26 @@ html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .o
   }
   #page-live .one-live-hero .one-live-start{order:5!important;align-self:flex-start!important;margin-top:0!important}
 }
+
+
+/* Seamless blend between Live page intro and the hero section */
+#page-live .page-intro{
+  position:relative!important;z-index:2!important;
+  border:0!important;border-bottom:0!important;outline:0!important;
+  box-shadow:none!important;
+  background:#0b0d11!important;background-image:none!important;
+  margin:0!important;
+}
+#page-live .page-intro::before,
+#page-live .page-intro::after{border:0!important;box-shadow:none!important}
+#page-live .one-live-home{
+  position:relative!important;z-index:1!important;
+  border:0!important;outline:0!important;box-shadow:none!important;
+  background:#0b0d11!important;background-image:none!important;
+  margin-top:-2px!important;
+}
+#page-live .one-live-hero{
+  border-top:0!important;outline:0!important;
+  box-shadow:none!important;
+  background:linear-gradient(180deg,#0b0d11 0%,#0c0e12 42%,#090a0d 100%)!important;
+}
