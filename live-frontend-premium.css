@@ -621,8 +621,12 @@ html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .o
     line-height:1.48!important;
   }
   #page-live .one-live-hero .one-live-orbit{
-    width:clamp(164px,48vw,190px)!important;
-    height:clamp(164px,48vw,190px)!important;
+    width:100%!important;
+    max-width:100%!important;
+    height:auto!important;
+    aspect-ratio:1 / 1!important;
+    flex:0 0 auto!important;
+    box-sizing:border-box!important;
     margin:0 auto 14px!important;
   }
   #page-live .one-live-hero .one-live-start{
