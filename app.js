@@ -1591,7 +1591,7 @@ document.addEventListener('click',async e=>{
   })();return
  }
  if(e.target.id==='new-person'){renderNewPeople();return}
-});
+},true);
 function renderNewPeople(){const el=$('#new-person-list'),input=$('#new-person');if(!el||!input)return;const q=input.value.toLowerCase();el.innerHTML=discoverProfiles.filter(p=>(p.display_name+' '+p.username).toLowerCase().includes(q)).map(p=>'<button class="conversation" data-chat-user="'+esc(p.id)+'">'+(p.avatar_url?'<img class="avatar" src="'+esc(p.avatar_url)+'" alt="">':avatar((p.display_name||p.username||'1').charAt(0).toUpperCase()))+'<span class="conversation-copy"><b>'+esc(p.display_name||p.username)+'</b><small>@'+esc(p.username)+'</small></span></button>').join('')||'<div class="empty-state">No registered members found.</div>'}
 function openLanguagePicker(){
  const choices=[
