@@ -5864,3 +5864,40 @@ html[data-theme] body #modal.chat-fullscreen .chat-history > .message-bubble{
   appearance:none!important;
   display:none!important;
 }
+
+
+/* 1WORLD Live directory: compact premium glass Join button */
+.one-live-home .one-live-card-info .one-live-join{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:104px!important;
+  height:42px!important;
+  padding:0 16px!important;
+  border:1px solid rgba(210,220,238,.24)!important;
+  border-radius:13px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(135,151,178,.075))!important;
+  color:#f4f6fb!important;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif!important;
+  font-size:14px!important;
+  line-height:1!important;
+  font-weight:800!important;
+  letter-spacing:-.025em!important;
+  white-space:nowrap!important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+  backdrop-filter:blur(18px) saturate(145%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 5px 16px rgba(0,0,0,.18)!important;
+  transition:background .22s ease,border-color .22s ease,transform .22s ease,box-shadow .22s ease!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+.one-live-home .one-live-card-info .one-live-join i{display:none!important}
+.one-live-home .one-live-card-info .one-live-join:active{
+  transform:scale(.96)!important;
+  background:rgba(205,218,240,.18)!important;
+  border-color:rgba(225,233,246,.38)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 8px rgba(0,0,0,.16)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .one-live-home .one-live-card-info .one-live-join{transition:none!important}
+}
