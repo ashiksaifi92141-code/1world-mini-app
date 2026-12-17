@@ -59,3 +59,14 @@
   #modal.live-stream-mode .ow-live-end-summary .ow-live-membership-hero{padding:14px!important}
   #modal.live-stream-mode .ow-live-end-summary .ow-live-sheet-body{padding-top:12px!important}
 }
+
+
+/* Compact metallic icon treatment for Live Studio settings */
+.ow-host-settings-list button{display:grid!important;grid-template-columns:42px minmax(0,1fr)!important;grid-template-rows:auto auto!important;column-gap:14px!important;align-items:center!important;min-height:76px!important;padding:13px 15px!important;text-align:left!important;border-radius:19px!important;border:1px solid rgba(255,255,255,.12)!important;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 7px 20px rgba(0,0,0,.12)!important;transition:transform .18s ease,border-color .18s ease,background .18s ease!important}
+.ow-host-settings-list button:active{transform:scale(.985)!important;background:rgba(255,255,255,.10)!important}
+.ow-host-settings-list button .ow-host-tool-icon{grid-column:1;grid-row:1 / span 2;display:grid;place-items:center;width:38px;height:38px;border-radius:13px;color:#f4f6fb;background:linear-gradient(150deg,#535b69 0%,#252b35 48%,#11151c 100%);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 1px rgba(255,255,255,.38),inset 0 -3px 5px rgba(0,0,0,.48),0 3px 8px rgba(0,0,0,.35)}
+.ow-host-settings-list button .ow-host-tool-icon svg{width:19px;height:19px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
+.ow-host-settings-list button>span{grid-column:2;grid-row:1;font-size:15px!important;line-height:1.2!important;font-weight:650!important;letter-spacing:-.25px!important;color:#f7f8fb!important}
+.ow-host-settings-list button>small{grid-column:2;grid-row:2;margin-top:4px!important;font-size:11px!important;line-height:1.35!important;font-weight:450!important;color:rgba(224,229,239,.68)!important}
+.ow-host-settings-summary>div{border-radius:17px!important}
+@media(max-width:380px){.ow-host-settings-list button{grid-template-columns:38px minmax(0,1fr)!important;column-gap:11px!important;padding:12px!important}.ow-host-settings-list button .ow-host-tool-icon{width:35px;height:35px;border-radius:12px}.ow-host-settings-list button>span{font-size:14px!important}}
