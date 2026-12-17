@@ -956,3 +956,24 @@ html body #modal.live-stream-mode:not(.live-host-mode):not(.live-viewer-mode) .o
  #modal.live-stream-mode.live-host-mode .one-live-host-controls{min-height:72px!important}
  #modal.live-stream-mode.live-host-mode .ow-host-moderation-hint{bottom:calc(158px + env(safe-area-inset-bottom))!important}
 }
+
+
+/* Host layout final alignment: clear Telegram navigation chrome */
+#modal.live-stream-mode.live-host-mode .one-live-host-top{top:calc(104px + env(safe-area-inset-top))!important;z-index:20!important}
+#modal.live-stream-mode.live-host-mode .one-live-host-title{top:calc(166px + env(safe-area-inset-top))!important;z-index:19!important}
+#modal.live-stream-mode.live-host-mode .one-live-host-status{top:calc(207px + env(safe-area-inset-top))!important;z-index:18!important}
+#modal.live-stream-mode.live-host-mode .one-live-creator-glass{top:calc(250px + env(safe-area-inset-top))!important;max-height:36vh!important;z-index:15!important}
+#modal.live-stream-mode.live-host-mode .one-live-host-chat-label{display:flex!important;align-items:center!important;gap:12px!important;min-height:42px!important;visibility:visible!important;opacity:1!important}
+#modal.live-stream-mode.live-host-mode .one-live-host-chat-label b{display:block!important;visibility:visible!important;opacity:1!important;color:#f4f6f8!important;font-size:14px!important;font-weight:650!important}
+@media(max-width:430px){
+ #modal.live-stream-mode.live-host-mode .one-live-host-top{top:calc(104px + env(safe-area-inset-top))!important}
+ #modal.live-stream-mode.live-host-mode .one-live-host-title{top:calc(166px + env(safe-area-inset-top))!important}
+ #modal.live-stream-mode.live-host-mode .one-live-host-status{top:calc(207px + env(safe-area-inset-top))!important}
+ #modal.live-stream-mode.live-host-mode .one-live-creator-glass{top:calc(250px + env(safe-area-inset-top))!important;max-height:34vh!important}
+}
+@media(max-height:760px){
+ #modal.live-stream-mode.live-host-mode .one-live-host-top{top:calc(92px + env(safe-area-inset-top))!important}
+ #modal.live-stream-mode.live-host-mode .one-live-host-title{top:calc(151px + env(safe-area-inset-top))!important}
+ #modal.live-stream-mode.live-host-mode .one-live-host-status{top:calc(190px + env(safe-area-inset-top))!important}
+ #modal.live-stream-mode.live-host-mode .one-live-creator-glass{top:calc(228px + env(safe-area-inset-top))!important;max-height:30vh!important}
+}
