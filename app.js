@@ -30,13 +30,12 @@ const creators=[{name:'Maya Kapoor',user:'@mayak',initial:'M',bio:'Design & slow
 let posts=[{id:1,name:'Maya Kapoor',user:'@mayak',initial:'M',photo:creators[0].photo,place:'Mumbai, India',time:'12 min ago',text:'A slower morning, a little sunlight and nowhere else to be. ☀️',image:photo('photo-1490750967868-88aa4486c946'),likes:248,comments:['This feels so peaceful ✨','Love this light.'],liked:false,saved:false},{id:2,name:'Arjun Mehta',user:'@arjunm',initial:'A',photo:creators[1].photo,place:'Jaipur, India',time:'1 hour ago',text:'Found a quiet corner of the city that feels like a different world. 🌿',image:photo('photo-1518005020951-eccb494ad742'),likes:132,comments:['Adding this to my list!'],liked:false,saved:false},{id:3,name:'Noor Ali',user:'@noor.a',initial:'N',photo:creators[2].photo,place:'New Delhi, India',time:'3 hours ago',text:'Somewhere between the clouds and the city. ✨',image:photo('photo-1470770841072-f978cf4d019e'),likes:391,comments:['Beautiful view.','Where is this?'],liked:false,saved:false}];
 let chats=[{name:'Maya Kapoor',initial:'M',photo:creators[0].photo,last:'That sunset photo is unreal ✨',time:'2m',unread:true},{name:'Arjun Mehta',initial:'A',photo:creators[1].photo,last:'Are we still on for tomorrow?',time:'18m',unread:true},{name:'Noor Ali',initial:'N',photo:creators[2].photo,last:'Sent you a voice note',time:'1h'},{name:'Design Circle',initial:'D',last:'Kiara: added a new reference',time:'3h'},{name:'Leo Martin',initial:'L',photo:creators[3].photo,last:'Sounds perfect!',time:'1d'}];
 let requests=[{name:'Sana Malik',initial:'S',last:'Hey! I loved your recent post.',time:'1h'},{name:'Rohan Verma',initial:'R',last:'Would love to connect.',time:'4h'}];
-let following=new Set(),discoverProfiles=[],discoverSearchResults=null,discoverSearchTimer=null,discoverSearchSeq=0,userReels=[],reelSocial={},activeTab='home',feedMode='for-you',inboxMode='primary',profileMode='posts',mediaUrl=null,mediaType='',myName='Ashiqq Khan',myHandle='ashiqq',myBio='Creating my own little universe. ✦',myPosts=[],liveRooms=[],messages={},cloudConversations=[],activeConversationId=null,activeMessageChannel=null,avatarUrl='',coverUrl='',myStory=null;
+let following=new Set(),discoverProfiles=[],discoverSearchResults=null,discoverSearchTimer=null,discoverSearchSeq=0,userReels=[],reelSocial={},activeTab='home',feedMode='for-you',inboxMode='primary',profileMode='posts',mediaUrl=null,mediaType='',myName='',myHandle='',myBio='',myPosts=[],liveRooms=[],messages={},cloudConversations=[],activeConversationId=null,activeMessageChannel=null,avatarUrl='',coverUrl='',myStory=null;
 const REEL_LIBRARY_KEY='1world-user-reels-v1',REEL_SOCIAL_KEY='1world-reel-social-v1';
 try{reelSocial=JSON.parse(localStorage.getItem(REEL_SOCIAL_KEY)||'{}')||{}}catch{reelSocial={}}
 let myWebsite='';
 const PROFILE_DETAILS_KEY='1world-profile-details-v1';
-try{const savedProfile=JSON.parse(localStorage.getItem(PROFILE_DETAILS_KEY)||'null');if(savedProfile){myName=savedProfile.name||myName;myHandle=savedProfile.handle||myHandle;myBio=savedProfile.bio??myBio;myWebsite=savedProfile.website||''}}catch(error){console.warn('Could not restore profile details:',error)}
-function saveProfileDetails(){localStorage.setItem(PROFILE_DETAILS_KEY,JSON.stringify({name:myName,handle:myHandle,bio:myBio,website:myWebsite}))}
+function saveProfileDetails(){try{localStorage.setItem(PROFILE_DETAILS_KEY,JSON.stringify({name:myName,handle:myHandle,bio:myBio,website:myWebsite}))}catch(error){console.warn('Could not save profile details:',error)}}
 function normalizeWebsite(value){let v=value.trim();if(!v)return '';if(!/^https?:\/\//i.test(v))v='https://'+v;try{const u=new URL(v);if(!['http:','https:'].includes(u.protocol)||!u.hostname.includes('.'))return null;return u.href}catch{return null}}
 
 let appTheme='light',appLanguage='en';
@@ -325,36 +324,49 @@ function openAccount(){
 }
 function openAuthModal(mode='signup'){
  const signup=mode==='signup';
- openModal('<div class="auth-screen"><p class="auth-kicker">1WORLD · YOUR WORLD, YOUR WAY</p><h2 id="modal-title">'+(signup?'Create your account':'Welcome back')+'</h2><p class="auth-copy">'+(signup?'Join 1WORLD with your email address.':'Sign in to continue to your 1WORLD account.')+'</p>'+
- (signup?'<label for="auth-name">Your name</label><input id="auth-name" name="name" autocomplete="name" maxlength="60" placeholder="Full name" required>':'')+
- '<label for="auth-email">Email address</label><input id="auth-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>'+
- '<label for="auth-password">Password</label><input id="auth-password" name="password" type="password" autocomplete="'+(signup?'new-password':'current-password')+'" minlength="8" placeholder="At least 8 characters" required>'+
- '<button class="modal-primary" id="auth-submit" type="submit" form="auth-form">'+(signup?'Create account':'Sign in')+'</button>'+
- '<form id="auth-form" class="auth-form" novalidate></form>'+
- '<p class="auth-switch">'+(signup?'Already have an account? <button type="button" data-auth-mode="signin">Sign in</button>':'New to 1WORLD? <button type="button" data-auth-mode="signup">Create account</button>')+'</p><p class="auth-footnote">Your password is securely handled by Supabase. Never share it with anyone.</p></div>');
+ openModal('<div class="auth-screen"><p class="auth-kicker">1WORLD · YOUR WORLD, YOUR WAY</p><h2 id="modal-title">'+(signup?'Create your account':'Welcome back')+'</h2><p class="auth-copy">'+(signup?'Sign up with your name, mobile number and email. We will send a one-time code to your email.':'Enter your email and we will send you a one-time sign-in code.')+'</p>'+
+ (signup?'<form id="auth-form" class="auth-form" novalidate><label for="auth-name">Full name</label><input id="auth-name" name="name" autocomplete="name" maxlength="60" placeholder="Your full name" required><label for="auth-phone">Mobile number</label><input id="auth-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" placeholder="+91 98765 43210" required>':'<form id="auth-form" class="auth-form" novalidate>')+
+ '<label for="auth-email">Email address</label><input id="auth-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>'+
+ '<button class="modal-primary" id="auth-submit" type="submit">'+(signup?'Send email OTP':'Send sign-in OTP')+'</button></form>'+
+ '<p class="auth-switch">'+(signup?'Already have an account? <button type="button" data-auth-mode="signin">Sign in</button>':'New to 1WORLD? <button type="button" data-auth-mode="signup">Create account</button>')+'</p><p class="auth-footnote">Your verification code will be sent to your email address.</p></div>');
  $('#modal').classList.add('auth-mode');
  const form=$('#auth-form');
  form.addEventListener('submit',async e=>{
   e.preventDefault();
-  const button=$('#auth-submit'),email=$('#auth-email')?.value.trim().toLowerCase(),password=$('#auth-password')?.value,name=$('#auth-name')?.value.trim()||'';
-  if(!email||!password||(signup&&!name)){toast('Please complete all required fields');return}
-  if(password.length<8){toast('Password must be at least 8 characters');return}
+  const button=$('#auth-submit'),email=$('#auth-email')?.value.trim().toLowerCase(),name=$('#auth-name')?.value.trim()||'',phone=$('#auth-phone')?.value.trim()||'';
+  const digits=phone.replace(/\\D/g,'');
+  if(!email||!/^\\S+@\\S+\\.\\S+$/.test(email)||(signup&&(!name||digits.length<8||digits.length>15))){toast(signup?'Enter your name, a valid mobile number and email address.':'Enter a valid email address.');return}
   const sb=authClient();if(!sb){toast('Account service is not available. Refresh and try again.');return}
-  button.disabled=true;button.textContent=signup?'Creating account…':'Signing in…';
+  button.disabled=true;button.textContent='Sending code…';
   try{
-   if(signup){
-    const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,data:{display_name:name}}});
-    if(error)throw error;
-    if(data.session&&data.user){
-     authUser=data.user;await ensureAuthProfile(data.user,name);await Promise.all([loadCloudPosts(),loadCloudStories()]);closeModal();renderAll();toast('Your 1WORLD account is ready');
-    }else{
-     openModal('<div class="auth-screen"><p class="auth-kicker">1WORLD · EMAIL VERIFICATION</p><h2 id="modal-title">Check your email</h2><p class="auth-copy">We sent a confirmation link to <b>'+esc(email)+'</b>. Open that email, confirm your address, then return to 1WORLD and sign in.</p><button class="modal-primary" data-auth-mode="signin">Continue to sign in</button></div>');$('#modal').classList.add('auth-mode');
-    }
-   }else{
-    const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
-    authUser=data.user;await ensureAuthProfile(data.user);await Promise.all([loadCloudPosts(),loadCloudStories()]);closeModal();renderAll();toast('Signed in successfully');
-   }
-  }catch(error){console.error('1WORLD auth:',error);toast(error.message||'Could not complete account request');button.disabled=false;button.textContent=signup?'Create account':'Sign in'}
+   const options=signup?{shouldCreateUser:true,data:{display_name:name,phone_number:phone}}:{shouldCreateUser:false};
+   const {error}=await sb.auth.signInWithOtp({email,options});
+   if(error)throw error;
+   openEmailOtpStep({email,name,phone,signup});
+  }catch(error){console.error('1WORLD email OTP:',error);toast(error.message||'Could not send the email code');button.disabled=false;button.textContent=signup?'Send email OTP':'Send sign-in OTP'}
+ });
+}
+function openEmailOtpStep({email,name,phone,signup}){
+ openModal('<div class="auth-screen"><p class="auth-kicker">1WORLD · EMAIL VERIFICATION</p><h2 id="modal-title">Enter your email code</h2><p class="auth-copy">We sent a one-time code to <b>'+esc(email)+'</b>. Enter the code from that email to '+(signup?'create your account.':'sign in.')+'</p><form id="auth-otp-form" class="auth-form" novalidate><label for="auth-email-otp">6-digit email code</label><input id="auth-email-otp" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required><button class="modal-primary" id="auth-otp-submit" type="submit">Verify and continue</button></form><p class="auth-switch"><button type="button" id="auth-resend-otp">Resend code</button> · <button type="button" data-auth-mode="'+(signup?'signup':'signin')+'">Change details</button></p></div>');
+ $('#modal').classList.add('auth-mode');
+ const form=$('#auth-otp-form');
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();const button=$('#auth-otp-submit'),token=$('#auth-email-otp')?.value.trim();
+  if(!/^\\d{6}$/.test(token||'')){toast('Enter the 6-digit code from your email.');return}
+  const sb=authClient();button.disabled=true;button.textContent='Verifying…';
+  try{
+   const {data,error}=await sb.auth.verifyOtp({email,token,type:'email'});if(error)throw error;
+   authUser=data.user||data.session?.user||null;
+   if(!authUser)throw new Error('Verification succeeded but no account session was returned. Please sign in again.');
+   await ensureAuthProfile(authUser,name);
+   await Promise.all([loadCloudPosts(),loadCloudPeople(),loadCloudStories(),loadCloudConversations()]);
+   closeModal();renderAll();toast(signup?'Your 1WORLD account is ready':'Signed in successfully');
+  }catch(error){console.error('1WORLD OTP verification:',error);toast(error.message||'That code could not be verified. Try again.');button.disabled=false;button.textContent='Verify and continue'}
+ });
+ $('#auth-resend-otp')?.addEventListener('click',async()=>{
+  const button=$('#auth-resend-otp');button.disabled=true;
+  try{const options=signup?{shouldCreateUser:true,data:{display_name:name,phone_number:phone}}:{shouldCreateUser:false};const {error}=await authClient().auth.signInWithOtp({email,options});if(error)throw error;toast('A new code has been sent to your email.')}
+  catch(error){toast(error.message||'Could not resend code.')}finally{button.disabled=false}
  });
 }
 const signedMediaUrlCache=new Map();
