@@ -322,32 +322,75 @@ function openAccount(){
  '</div>');
  $('#modal').classList.add('auth-mode');
 }
+async function isUsernameAvailable(username){
+ const normalized=String(username||'').trim().toLowerCase();
+ if(!/^[a-z0-9._]{3,20}$/.test(normalized))return false;
+ const {data,error}=await authClient().from('profiles').select('id').ilike('username',normalized).limit(1);
+ if(error)throw error;
+ return !data?.length;
+}
+function usernameMessage(error){
+ const message=String(error?.message||'').toLowerCase();
+ if(message.includes('profiles_username_lower_unique')||message.includes('profiles_username_key')||message.includes('duplicate key')||message.includes('unique constraint'))return 'This username is already taken. Try a different one.';
+ return error?.message||'Something went wrong. Please try again.';
+}
 function openAuthModal(mode='signup'){
  const signup=mode==='signup';
- openModal('<div class="auth-screen"><p class="auth-kicker">1WORLD · YOUR WORLD, YOUR WAY</p><h2 id="modal-title">'+(signup?'Create your account':'Welcome back')+'</h2><p class="auth-copy">'+(signup?'Sign up with your name, mobile number and email. We will send a one-time code to your email.':'Enter your email and we will send you a one-time sign-in code.')+'</p>'+
- (signup?'<form id="auth-form" class="auth-form" novalidate><label for="auth-name">Full name</label><input id="auth-name" name="name" autocomplete="name" maxlength="60" placeholder="Your full name" required><label for="auth-phone">Mobile number</label><input id="auth-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" placeholder="+91 98765 43210" required>':'<form id="auth-form" class="auth-form" novalidate>')+
+ openModal('<div class="auth-screen"><p class="auth-kicker">1WORLD · YOUR WORLD, YOUR WAY</p><h2 id="modal-title">'+(signup?'Create your account':'Welcome back')+'</h2><p class="auth-copy">'+(signup?'Create your identity on 1WORLD. We will send a 6-digit verification code to your email.':'Enter your email and we will send a one-time sign-in code.')+'</p>'+
+ (signup?'<form id="auth-form" class="auth-form" novalidate><label for="auth-name">Full name</label><input id="auth-name" name="name" autocomplete="name" maxlength="60" placeholder="Your full name" required><label for="auth-username">Username</label><input id="auth-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="your.username" required><small id="auth-username-status" class="auth-footnote">3–20 characters · letters, numbers, dots and underscores</small><label for="auth-password">Password</label><input id="auth-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>':'<form id="auth-form" class="auth-form" novalidate>')+
  '<label for="auth-email">Email address</label><input id="auth-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>'+
- '<button class="modal-primary" id="auth-submit" type="submit">'+(signup?'Send email OTP':'Send sign-in OTP')+'</button></form>'+
- '<p class="auth-switch">'+(signup?'Already have an account? <button type="button" data-auth-mode="signin">Sign in</button>':'New to 1WORLD? <button type="button" data-auth-mode="signup">Create account</button>')+'</p><p class="auth-footnote">Your verification code will be sent to your email address.</p></div>');
+ '<button class="modal-primary" id="auth-submit" type="submit">'+(signup?'Create account & send OTP':'Send sign-in OTP')+'</button></form>'+
+ '<p class="auth-switch">'+(signup?'Already have an account? <button type="button" data-auth-mode="signin">Sign in</button>':'New to 1WORLD? <button type="button" data-auth-mode="signup">Create account</button>')+'</p><p class="auth-footnote">No mobile number required. Your verification code will be sent to your email.</p></div>');
  $('#modal').classList.add('auth-mode');
+ const usernameInput=$('#auth-username'),usernameStatus=$('#auth-username-status');
+ let usernameTimer=null,usernameCheckSequence=0,usernameAvailable=false;
+ if(usernameInput){
+  usernameInput.addEventListener('input',()=>{
+   const value=usernameInput.value.trim().toLowerCase();usernameInput.value=value;usernameAvailable=false;
+   if(usernameTimer)clearTimeout(usernameTimer);
+   if(!value){usernameStatus.textContent='3–20 characters · letters, numbers, dots and underscores';usernameStatus.dataset.state='';return}
+   if(!/^[a-z0-9._]{3,20}$/.test(value)){usernameStatus.textContent='Use 3–20 letters, numbers, dots or underscores.';usernameStatus.dataset.state='invalid';return}
+   usernameStatus.textContent='Checking username…';usernameStatus.dataset.state='checking';
+   const sequence=++usernameCheckSequence;
+   usernameTimer=setTimeout(async()=>{
+    try{
+     const available=await isUsernameAvailable(value);
+     if(sequence!==usernameCheckSequence||usernameInput.value!==value)return;
+     usernameAvailable=available;usernameStatus.textContent=available?'Username available.':'This username is already taken. Try a different one.';
+     usernameStatus.dataset.state=available?'available':'taken';
+    }catch(error){console.warn('1WORLD username check:',error);if(sequence===usernameCheckSequence)usernameStatus.textContent='Could not check username. Try again.'}
+   },350);
+  });
+ }
  const form=$('#auth-form');
  form.addEventListener('submit',async e=>{
   e.preventDefault();
-  const button=$('#auth-submit'),email=$('#auth-email')?.value.trim().toLowerCase(),name=$('#auth-name')?.value.trim()||'',phone=$('#auth-phone')?.value.trim()||'';
-  const digits=phone.replace(/\\D/g,'');
-  if(!email||!/^\\S+@\\S+\\.\\S+$/.test(email)||(signup&&(!name||digits.length<8||digits.length>15))){toast(signup?'Enter your name, a valid mobile number and email address.':'Enter a valid email address.');return}
+  const button=$('#auth-submit'),email=$('#auth-email')?.value.trim().toLowerCase(),name=$('#auth-name')?.value.trim()||'',username=usernameInput?.value.trim().toLowerCase()||'',password=$('#auth-password')?.value||'';
+  if(!email||!/^\\S+@\\S+\\.\\S+$/.test(email)){toast('Enter a valid email address.');return}
+  if(signup&&(!name||name.length>60)){toast('Enter your full name.');return}
+  if(signup&&!/^[a-z0-9._]{3,20}$/.test(username)){toast('Username must be 3–20 characters using letters, numbers, dots or underscores.');return}
+  if(signup&&password.length<8){toast('Password must be at least 8 characters.');return}
   const sb=authClient();if(!sb){toast('Account service is not available. Refresh and try again.');return}
-  button.disabled=true;button.textContent='Sending code…';
+  button.disabled=true;button.textContent=signup?'Checking username…':'Sending code…';
   try{
-   const options=signup?{shouldCreateUser:true,data:{display_name:name,phone_number:phone}}:{shouldCreateUser:false};
-   const {error}=await sb.auth.signInWithOtp({email,options});
-   if(error)throw error;
-   openEmailOtpStep({email,name,phone,signup});
-  }catch(error){console.error('1WORLD email OTP:',error);toast(error.message||'Could not send the email code');button.disabled=false;button.textContent=signup?'Send email OTP':'Send sign-in OTP'}
+   if(signup){
+    const available=await isUsernameAvailable(username);
+    if(!available){usernameAvailable=false;if(usernameStatus){usernameStatus.textContent='This username is already taken. Try a different one.';usernameStatus.dataset.state='taken'}throw new Error('This username is already taken. Try a different one.')}
+    usernameAvailable=true;
+    const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:name,username}}});
+    if(error)throw error;
+    if(data?.session){authUser=data.user||data.session.user;await ensureAuthProfile(authUser,name,username);await Promise.all([loadCloudPosts(),loadCloudPeople(),loadCloudStories(),loadCloudConversations()]);closeModal();renderAll();toast('Your 1WORLD account is ready');return}
+    openEmailOtpStep({email,name,username,signup:true});
+   }else{
+    const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+    if(error)throw error;
+    openEmailOtpStep({email,name:'',username:'',signup:false});
+   }
+  }catch(error){console.error('1WORLD email OTP:',error);toast(usernameMessage(error));button.disabled=false;button.textContent=signup?'Create account & send OTP':'Send sign-in OTP'}
  });
 }
-function openEmailOtpStep({email,name,phone,signup}){
- openModal('<div class="auth-screen"><p class="auth-kicker">1WORLD · EMAIL VERIFICATION</p><h2 id="modal-title">Enter your email code</h2><p class="auth-copy">We sent a one-time code to <b>'+esc(email)+'</b>. Enter the code from that email to '+(signup?'create your account.':'sign in.')+'</p><form id="auth-otp-form" class="auth-form" novalidate><label for="auth-email-otp">6-digit email code</label><input id="auth-email-otp" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required><button class="modal-primary" id="auth-otp-submit" type="submit">Verify and continue</button></form><p class="auth-switch"><button type="button" id="auth-resend-otp">Resend code</button> · <button type="button" data-auth-mode="'+(signup?'signup':'signin')+'">Change details</button></p></div>');
+function openEmailOtpStep({email,name,username='',signup}){
+ openModal('<div class="auth-screen"><p class="auth-kicker">1WORLD · EMAIL VERIFICATION</p><h2 id="modal-title">Enter your email code</h2><p class="auth-copy">We sent a 6-digit code to <b>'+esc(email)+'</b>. Enter it here to '+(signup?'create your account.':'sign in.')+'</p><form id="auth-otp-form" class="auth-form" novalidate><label for="auth-email-otp">6-digit email code</label><input id="auth-email-otp" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required><button class="modal-primary" id="auth-otp-submit" type="submit">Verify and continue</button></form><p class="auth-switch"><button type="button" id="auth-resend-otp">Resend code</button> · <button type="button" data-auth-mode="'+(signup?'signup':'signin')+'">Change details</button></p></div>');
  $('#modal').classList.add('auth-mode');
  const form=$('#auth-otp-form');
  form.addEventListener('submit',async e=>{
@@ -355,18 +398,20 @@ function openEmailOtpStep({email,name,phone,signup}){
   if(!/^\\d{6}$/.test(token||'')){toast('Enter the 6-digit code from your email.');return}
   const sb=authClient();button.disabled=true;button.textContent='Verifying…';
   try{
-   const {data,error}=await sb.auth.verifyOtp({email,token,type:'email'});if(error)throw error;
+   const {data,error}=await sb.auth.verifyOtp({email,token,type:signup?'signup':'email'});if(error)throw error;
    authUser=data.user||data.session?.user||null;
    if(!authUser)throw new Error('Verification succeeded but no account session was returned. Please sign in again.');
-   await ensureAuthProfile(authUser,name);
+   await ensureAuthProfile(authUser,name,username);
    await Promise.all([loadCloudPosts(),loadCloudPeople(),loadCloudStories(),loadCloudConversations()]);
    closeModal();renderAll();toast(signup?'Your 1WORLD account is ready':'Signed in successfully');
-  }catch(error){console.error('1WORLD OTP verification:',error);toast(error.message||'That code could not be verified. Try again.');button.disabled=false;button.textContent='Verify and continue'}
+  }catch(error){console.error('1WORLD OTP verification:',error);toast(usernameMessage(error));button.disabled=false;button.textContent='Verify and continue'}
  });
  $('#auth-resend-otp')?.addEventListener('click',async()=>{
   const button=$('#auth-resend-otp');button.disabled=true;
-  try{const options=signup?{shouldCreateUser:true,data:{display_name:name,phone_number:phone}}:{shouldCreateUser:false};const {error}=await authClient().auth.signInWithOtp({email,options});if(error)throw error;toast('A new code has been sent to your email.')}
-  catch(error){toast(error.message||'Could not resend code.')}finally{button.disabled=false}
+  try{
+   const result=signup?await authClient().auth.resend({type:'signup',email}):await authClient().auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+   if(result.error)throw result.error;toast('A new 6-digit code has been sent to your email.');
+  }catch(error){toast(error.message||'Could not resend code.')}finally{button.disabled=false}
  });
 }
 const signedMediaUrlCache=new Map();
@@ -418,7 +463,7 @@ document.addEventListener('error',event=>{
   el.classList.add('media-failed');el.parentElement?.classList.add('media-load-failed');
  });
 },true);
-async function ensureAuthProfile(user,preferredName=''){
+async function ensureAuthProfile(user,preferredName='',preferredUsername=''){
  const sb=authClient();if(!sb||!user)return null;
  const fields='id,username,display_name,bio,avatar_url,cover_url,website_url,is_creator';
  const {data:existing,error:readError}=await sb.from('profiles').select(fields).eq('id',user.id).maybeSingle();
@@ -426,10 +471,10 @@ async function ensureAuthProfile(user,preferredName=''){
  let profile=existing;
  if(!profile){
   const displayName=preferredName||user.user_metadata?.display_name||user.email?.split('@')[0]||'1WORLD User';
-  const raw=(user.user_metadata?.username||user.email?.split('@')[0]||'user').toLowerCase().replace(/[^a-z0-9._]/g,'').slice(0,22);
+  const raw=(preferredUsername||user.user_metadata?.username||user.email?.split('@')[0]||'user').toLowerCase().replace(/[^a-z0-9._]/g,'').slice(0,20);
   const base=raw.length>=3?raw:'user'+user.id.slice(0,5);
   let username=base;
-  const {data:used}=await sb.from('profiles').select('id').eq('username',username).maybeSingle();
+  const {data:used}=await sb.from('profiles').select('id').ilike('username',username).maybeSingle();
   if(used&&used.id!==user.id)username=(base.slice(0,22)+'_'+user.id.slice(0,5)).slice(0,30);
   const {data:created,error:createError}=await sb.from('profiles').insert({id:user.id,username,display_name:displayName,bio:''}).select(fields).single();
   if(createError)throw createError;profile=created;
